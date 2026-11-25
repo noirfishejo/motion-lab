@@ -115,6 +115,9 @@ export async function initStoryMotion() {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!window.gsap || !window.ScrollTrigger || reduce) return;
   const small = matchMedia('(max-width: 599px)').matches;
+  // 後面的段落疊在前面上面。要在建立任何固定（pin）之前設好：ScrollTrigger 會記住固定前的樣式，
+  // 重新計算時把樣式還原成記住的那一份，之後才加的 z-index 會被洗掉（最新練習因此跑到分類段下面）
+  box.querySelectorAll('.story-section').forEach((sec, i) => { sec.style.zIndex = i + 1; });
 
   // ── 是什麼 ──
   const statement = box.querySelector('.statement');
@@ -195,7 +198,6 @@ export async function initStoryMotion() {
   // 最新練習本身的固定時間多延長一個螢幕高，下一段往上拉一個螢幕高（見 initLatestCarousel），所以這裡不用另外固定
   // （不能在外面再包一層固定：ScrollTrigger 固定外層時會給它 transform，裡面固定住的區塊就會跑掉，變成一片空白）
   const layers = [...box.querySelectorAll('.story-section')];
-  layers.forEach((sec, i) => { sec.style.zIndex = i + 1; }); // 後面的段落疊在前面上面
   layers.forEach((sec, i) => {
     const next = layers[i + 1];
     if (!next) return;

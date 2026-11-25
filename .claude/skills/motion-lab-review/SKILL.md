@@ -32,6 +32,7 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
   用 `resize_window`；手機一定要看「矮」的（375×667、橫拿），固定住的區塊只有一個螢幕高，最容易擠壓、重疊。
 - 每個寬度：中文、英文（網址加 `?lang=en`／`?lang=zh-TW`）各看一次。
 - 亮色、暗色各看一次（`resize_window` 的 colorScheme，或把 `html[data-theme]` 改掉）。
+- 快速檢查多個頁面×寬度：用隱藏的 iframe（`position:fixed; left:-5000px; width:<寬度>`）載入各頁量 `scrollWidth`，比一個一個 resize 快；記得分批跑，單次 javascript_tool 最多 45 秒。
 - 每個寬度都要確認：`document.documentElement.scrollWidth === innerWidth`（沒有橫向溢出）、文字沒被裁切、沒有元件互相重疊。
 
 ## 3. 捲動與動態：一定要「真的捲」
@@ -42,6 +43,7 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
   window.__lenis.scrollTo(y);            // 不要加 immediate，讓它真的捲
   await new Promise(r => setTimeout(r, 1600));
   ```
+- 首頁整頁掃一遍（每 220～260px 停一次，取畫面上、中、下三個點）：該在最上層的段落要真的在最上層、不能有空白。
 - 有固定（pin）的段落，在 10%、50%、90% 和結束後各量一次：固定中的區塊 `getBoundingClientRect().top` 應該是 0；
   下一段蓋上來時，蓋上來那段的 bottom 要 ≥ 被蓋住那段的 bottom（不能露出下面的內容）。
 - 列出所有固定：`ScrollTrigger.getAll().filter(s => s.pin).map(s => [s.pin.className, s.start, s.end])`。
@@ -49,6 +51,8 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
 
 ### 這個網站踩過的坑（檢查時特別注意）
 - **不要巢狀固定**：在已經固定的區塊外面再包一層固定，外層會被加 transform，裡面固定的區塊就跑掉、捲到一片空白。要延長，就延長同一個固定、下一段用負 margin 拉上來。
+- **疊放順序（z-index）等樣式要在建立 pin 之前設好**：ScrollTrigger 會記住固定前的樣式，重新計算時還原，之後才加的 z-index 會被洗掉（最新練習因此跑到分類段下面）。檢查方法：一路捲，在畫面上中下取點，用 `elementFromPoint` 比對「應該在最上層的段落」和實際拿到的段落。
+- **直拿的平板（834×1112）**：左右排的版面在很高的畫面會留一大片空白，要看是不是該改成上下排。
 - **transform 不能有 CSS transition**，否則 GSAP 每一格的位移都被延遲（頁首語言、配色按鈕的磁吸因此失效過）。transition 只在需要的那一次用 class 加上去。
 - **模組最上層呼叫的函式，用到的 `let`／`const` 要宣告在呼叫之前**（TDZ）：作品頁的 `filterTl`、練習頁的 ease 比對規則都因此壞過，症狀是整塊內容沒出現。看主控台的 ReferenceError。
 - **中文拆字**：SplitText 用 words 拆中文會變成一大塊、換行亂掉，中文要用 chars。

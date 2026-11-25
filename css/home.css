@@ -163,8 +163,9 @@
 .carousel-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .carousel-count{position:absolute;right:0;bottom:0;font:400 12px/1 var(--font-mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .carousel-index{color:var(--text)}
-/* 手機、窄平板：上下排；固定住的區塊只有一個螢幕高，所以每一塊的高度都要跟著螢幕高度縮，不能被擠壓或重疊 */
-@media (max-width:833px){
+/* 手機、窄平板、直拿的平板：上下排；固定住的區塊只有一個螢幕高，所以每一塊的高度都要跟著螢幕高度縮，不能被擠壓或重疊
+   （直拿的平板用左右排，縮圖會太小、下面空一大塊） */
+@media (max-width:833px),(max-width:1100px) and (orientation:portrait){
   .story-latest.is-carousel{gap:14px;padding-top:calc(var(--header-h) + 20px);padding-bottom:20px}
   .story-latest .story-head-row{flex-wrap:nowrap;align-items:center}
   .story-latest .story-head h2{font-size:clamp(22px,6.4vw,30px)}
