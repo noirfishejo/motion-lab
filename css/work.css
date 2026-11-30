@@ -288,3 +288,4 @@ html.nav-init body,html.nav-init .works-nav{transition:none!important}
   ::view-transition-new(root){animation:vt-in .3s var(--ease-out) both}
 }
 @keyframes vt-in{from{opacity:0;transform:translateY(8px)}}
+.works-nav:focus{outline:none} /* 手指點開側欄時焦點放在側欄本身（js/work.js），整個側欄不需要焦點框 */

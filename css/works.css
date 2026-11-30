@@ -161,9 +161,9 @@
 .work-card:focus-visible{outline-offset:6px}
 
 .work-meta{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding-top:16px}
-.work-meta h3{font:500 var(--fs-h3)/1.35 var(--font-display);letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden} /* 標題最多 2 行、簡介最多 3 行，超過用「…」；完整文字仍在頁面裡，讀屏唸得到 */
+.work-meta h3{font:500 var(--fs-h3)/1.35 var(--font-display);letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden} /* 標題、簡介都最多 2 行，超過用「…」；完整文字仍在頁面裡，讀屏唸得到 */
 .work-meta .topic{font:400 12px/1.8 var(--font-mono);color:var(--accent-fg);text-align:right;white-space:nowrap}
-.work-meta p{grid-column:1/-1;color:var(--muted);font-size:var(--fs-small);max-width:52ch;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.work-meta p{grid-column:1/-1;color:var(--muted);font-size:var(--fs-small);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden} /* 撐滿卡片寬度、最多 2 行 */
 .work-meta .tags{grid-column:1/-1;margin-top:6px}
 
 .empty{color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
