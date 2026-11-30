@@ -73,7 +73,7 @@ function renderFilters() {
   const count = topic => WORKS.filter(w => topic === 'all' || w.topic === topic).length;
   nav.innerHTML = ['all', ...TOPICS].map(topic => `
     <button type="button" data-topic="${topic}" aria-pressed="${topic === 'all'}">
-      ${t(topic === 'all' ? 'home.filter.all' : `topic.${topic}`)}<sup>${count(topic)}</sup>
+      ${t(topic === 'all' ? 'home.filter.all' : `topic.${topic}`)}<sup><span class="visually-hidden">, </span>${count(topic)}</sup>
     </button>`).join('');
   // 選中的分類下方：一條會滑動的底線（練習 15）
   moveFilterLine = slidingIndicator(nav, b => b.getAttribute('aria-pressed') === 'true', 14);
@@ -251,7 +251,7 @@ function updateChipCounts(topic, query) {
   if (window.gsap) { gsap.killTweensOf(chips); gsap.set(chips, { clearProps: 'opacity,transform' }); } // 連續快速切換：上一次的動畫直接結束
   const apply = () => {
     chips.forEach(c => {
-      c.querySelector('sup').textContent = counts[c.dataset.tech] || 0;
+      c.querySelector('sup').lastChild.textContent = counts[c.dataset.tech] || 0; // 只換數字，留著前面讀屏用的逗號
       c.hidden = !show(c);
     });
     syncChips(); // 記住的 GSAP 功能回到有它的分類：重新顯示成選中
@@ -306,7 +306,7 @@ function setupRefine() {
   WORKS.forEach(w => { counts[w.tech] = (counts[w.tech] || 0) + 1; });
   const techs = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
   const chips = document.getElementById('techChips');
-  chips.innerHTML = techs.map(tech => `<button type="button" class="chip" data-tech="${tech}" aria-pressed="false">${tech}<sup>${counts[tech]}</sup></button>`).join('');
+  chips.innerHTML = techs.map(tech => `<button type="button" class="chip" data-tech="${tech}" aria-pressed="false">${tech}<sup><span class="visually-hidden">, </span><span>${counts[tech]}</span></sup></button>`).join('');
   updateChipCounts('all', ''); // 先跑一次（全部都有，不會藏任何標籤）：之後的切換才播遞補動畫
   chips.addEventListener('click', e => {
     const chip = e.target.closest('.chip');

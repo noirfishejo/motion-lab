@@ -25,6 +25,7 @@ const status = document.getElementById('manageStatus');
 let works = [];
 let filter = 'all';
 const changed = new Set();   // 這次打開頁面後改過的練習（提醒推送用）
+let lastAction = '';         // 剛剛做了什麼（寫進 role=status，讀屏軟體才會唸；Toast 是 aria-hidden）
 
 await initI18n();
 initHeader();
@@ -61,7 +62,7 @@ function setup() {
 function renderFilters() {
   filterBox.innerHTML = FILTERS.map(f => `
     <button type="button" role="radio" class="manage-filter-btn" data-filter="${f}" aria-checked="${f === filter}">
-      <span>${t(`manage.filter.${f}`)}</span><sup data-count></sup>
+      <span>${t(`manage.filter.${f}`)}</span><sup><span class="visually-hidden">, </span><span data-count></span></sup>
     </button>`).join('');
   const move = slidingIndicator(filterBox, b => b.getAttribute('aria-checked') === 'true');
   filterBox.addEventListener('click', e => {
@@ -148,11 +149,13 @@ async function toggle(row, w) {
     });
     if (!res.ok) throw new Error(res.status);
     changed.has(w.id) ? changed.delete(w.id) : changed.add(w.id);   // 切回原狀等於沒改
-    toast(t(hidden ? 'manage.toast.hidden' : 'manage.toast.shown', { name: pick(w.short || w.title) }));
+    lastAction = t(hidden ? 'manage.toast.hidden' : 'manage.toast.shown', { name: pick(w.short || w.title) });
+    toast(lastAction);
   } catch {
     w.hidden = !hidden;
     paint(row, w);
-    toast(t('manage.toast.error'), 'error');
+    lastAction = t('manage.toast.error');
+    toast(lastAction, 'error');
   } finally {
     sw.removeAttribute('aria-busy');
     // 在「顯示中／已隱藏」篩選下切換：這一列不會馬上消失（免得點完就不見、找不到剛剛點的），只更新數字和提示
@@ -181,7 +184,7 @@ function render(refilter = true) {
     else { stopEmpty(empty); empty.innerHTML = `<p class="manage-empty-text">${t(`manage.empty.${filter}`)}</p>`; }
   }
   const hiddenCount = works.filter(w => w.hidden).length;
-  status.innerHTML = `<span>${t('manage.summary', { shown: works.length - hiddenCount, hidden: hiddenCount })}</span>` +
+  status.innerHTML = (lastAction ? `<span class="visually-hidden">${esc(lastAction)}。</span>` : '') + `<span>${t('manage.summary', { shown: works.length - hiddenCount, hidden: hiddenCount })}</span>` +
     (changed.size ? `<span class="manage-push"><i class="ph-light ph-upload-simple" aria-hidden="true"></i>${t('manage.push', { n: changed.size })}</span>` : '');
 }
 

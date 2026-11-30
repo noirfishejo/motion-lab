@@ -186,5 +186,6 @@
   "manage.toast.error": "存不進去，請確認本機預覽還開著",
   "manage.empty.all": "還沒有練習。",
   "manage.empty.shown": "所有練習都隱藏了。",
-  "manage.empty.hidden": "沒有隱藏的練習，全部都顯示在網站上。"
+  "manage.empty.hidden": "沒有隱藏的練習，全部都顯示在網站上。",
+  "works.gridTitle": "作品列表"
 }
