@@ -1,0 +1,107 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+  --success: #4CC38A;
+  --danger: #FF7A7A;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --success: #0B7354;
+  --danger: #C0262D;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+
+.stage { min-height: 100vh; display: grid; align-content: center; gap: 16px; width: min(100%, 760px); margin: 0 auto; padding: 20px clamp(16px, 4vw, 32px); }
+
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.head h1 { font: 500 clamp(22px, 4vw, 32px)/1.15 "Poppins", sans-serif; letter-spacing: -0.02em; }
+.tokens { margin-top: 6px; font: 400 12px/1 "JetBrains Mono", monospace; color: var(--accent-fg); }
+
+/* 切換整組 token：選中的用強調色填滿 */
+.set { display: inline-flex; border: 1px solid var(--line-strong); }
+.set button { min-height: 34px; padding: 0 14px; border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+.set button + button { border-left: 1px solid var(--line-strong); }
+.set button[aria-checked="true"] { background: var(--accent); color: #fff; }
+.set button:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cell { display: grid; grid-template-rows: auto 1fr; background: var(--surface); border: 1px solid var(--line); }
+.effect { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--line); }
+.effect code { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--accent-fg); }
+.play { width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); font-size: 16px; cursor: pointer; }
+.play:hover { color: var(--text); background: var(--surface-2); }
+.play:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
+.demo { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; gap: 8px; min-height: 96px; padding: 16px 12px; } /* minmax(0, 1fr)：欄寬不被裡面的輸入框撐開 */
+
+/* 元件 */
+.toast { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--surface-2); border: 1px solid var(--line-strong); font-size: 14px; }
+.toast i { font-size: 18px; color: var(--success); }
+
+.field { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 240px; padding: 0 10px; border-bottom: 1px solid var(--danger); }
+.field i { font-size: 18px; color: var(--muted); }
+.field input { flex: 1; min-width: 0; width: 0; height: 38px; border: 0; background: none; color: var(--text); font: 400 14px/1 "Inter Tight", sans-serif; outline: none; }
+.err { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--danger); }
+
+.like { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); background: none; cursor: pointer; font-size: 14px; }
+.like i { font-size: 20px; }
+.like[aria-pressed="true"], .like[aria-pressed="true"] i { color: var(--accent-fg); }
+.like:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+/* 閃一下：一層淡色底蓋在列上，只動它的透明度（不改背景色） */
+.saved { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 14px; color: var(--muted); }
+.saved i { position: relative; font-size: 18px; color: var(--success); }
+.saved .flash { position: absolute; inset: 0; background: var(--surface-2); border: 1px solid var(--line-strong); opacity: 0; }
+.saved > :not(.flash) { position: relative; }
+
+.play-all { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); background: none; cursor: pointer; font-size: 14px; }
+.play-all:hover { border-color: var(--text); }
+.play-all:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+/* 窄螢幕：維持 2 × 2，縮小內距和字，四格在手機的預覽框裡一眼看得完 */
+@media (max-width: 520px) {
+  .stage { gap: 10px; padding: 12px; }
+  .grid { gap: 8px; }
+  .effect { padding: 2px 2px 2px 8px; }
+  .effect code { font-size: 10px; }
+  .play { width: 28px; height: 28px; }
+  .demo { min-height: 0; padding: 10px 6px; gap: 4px; }
+  .toast, .saved { padding: 8px 10px; font-size: 13px; }
+  .field input { height: 32px; font-size: 13px; }
+  .err { font-size: 11px; }
+  .like { min-height: 34px; padding: 0 10px; font-size: 13px; }
+  .play-all { min-height: 34px; font-size: 13px; }
+}

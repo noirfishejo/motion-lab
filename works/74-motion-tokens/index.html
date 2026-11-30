@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Motion tokens as reusable effects</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <header class="head">
+      <div>
+        <h1>Motion tokens</h1>
+        <p class="tokens" aria-live="polite"><span class="tok-dur">0.35s</span> · <span class="tok-ease">expo.out</span></p>
+      </div>
+      <!-- 切換整組 token：四個元件的動態一起改變 -->
+      <div class="set" role="radiogroup" aria-label="Motion set">
+        <button type="button" role="radio" aria-checked="true" data-set="crisp">Crisp</button>
+        <button type="button" role="radio" aria-checked="false" data-set="gentle">Gentle</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 每格：效果名稱、用到這個效果的元件、播放鈕 -->
+      <section class="cell">
+        <p class="effect"><code>effects.enter</code><button class="play" type="button" data-play="enter" aria-label="Play enter"><i class="ph-light ph-play" aria-hidden="true"></i></button></p>
+        <div class="demo"><div class="toast" id="toast"><i class="ph-light ph-check-circle" aria-hidden="true"></i>Saved</div></div>
+      </section>
+      <section class="cell">
+        <p class="effect"><code>effects.shake</code><button class="play" type="button" data-play="shake" aria-label="Play shake"><i class="ph-light ph-play" aria-hidden="true"></i></button></p>
+        <div class="demo">
+          <label class="field" id="field"><i class="ph-light ph-envelope-simple" aria-hidden="true"></i><input type="email" value="eve@" aria-label="Email" aria-describedby="field-err" readonly></label>
+          <p class="err" id="field-err"><i class="ph-light ph-warning-circle" aria-hidden="true"></i>Invalid email</p>
+        </div>
+      </section>
+      <section class="cell">
+        <p class="effect"><code>effects.pop</code><button class="play" type="button" data-play="pop" aria-label="Play pop"><i class="ph-light ph-play" aria-hidden="true"></i></button></p>
+        <div class="demo"><button class="like" type="button" id="like" aria-pressed="false" aria-label="Like"><i class="ph-light ph-heart" aria-hidden="true"></i><span>128</span></button></div>
+      </section>
+      <section class="cell">
+        <p class="effect"><code>effects.flash</code><button class="play" type="button" data-play="flash" aria-label="Play flash"><i class="ph-light ph-play" aria-hidden="true"></i></button></p>
+        <div class="demo"><div class="saved" id="saved"><span class="flash" aria-hidden="true"></span><i class="ph-light ph-cloud-check" aria-hidden="true"></i><span>All saved</span></div></div>
+      </section>
+    </div>
+
+    <button class="play-all" type="button" id="playAll"><i class="ph-light ph-play" aria-hidden="true"></i>Play all</button>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
