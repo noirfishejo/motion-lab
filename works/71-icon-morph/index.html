@@ -23,7 +23,7 @@
 <body>
   <main class="stage">
     <!-- 圖示的路徑都來自 Phosphor Icons 官方的 Light 版本（@phosphor-icons/core 2.1.1），不是手繪的；
-         另一個狀態的路徑放在 script.js，MorphSVG 把目前的形狀補間過去 -->
+         script.js 載入時會從官方外框算出「中心線」，用寬 12 的筆畫畫（和官方圖示重疊），變形時線條粗細才會一致 -->
     <div class="grid">
       <section class="card">
         <button class="morph-btn" type="button" id="play" aria-label="Play">
@@ -56,7 +56,12 @@
       <section class="card">
         <!-- 已收藏用 Fill 版：設計規範裡唯一允許實心圖示的情況（「選中」） -->
         <button class="morph-btn" type="button" id="save" aria-label="Save" aria-pressed="false">
-          <svg viewBox="0 0 256 256" aria-hidden="true"><path class="shape" d="M184,34H72A14,14,0,0,0,58,48V224a6,6,0,0,0,9.18,5.09l60.81-38,60.83,38A6,6,0,0,0,198,224V48A14,14,0,0,0,184,34Zm2,179.17-54.83-34.26a6,6,0,0,0-6.36,0L70,213.17V48a2,2,0,0,1,2-2H184a2,2,0,0,1,2,2Z"/></svg>
+          <svg viewBox="0 0 256 256" aria-hidden="true">
+            <!-- 已收藏的實心書籤（官方 Fill 版），平常被遮罩藏住，收藏時由下往上露出 -->
+            <defs><clipPath id="saveClip"><rect class="save-clip" x="0" y="256" width="256" height="256"/></clipPath></defs>
+            <path class="save-fill" clip-path="url(#saveClip)" d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/>
+            <path class="shape" d="M184,34H72A14,14,0,0,0,58,48V224a6,6,0,0,0,9.18,5.09l60.81-38,60.83,38A6,6,0,0,0,198,224V48A14,14,0,0,0,184,34Zm2,179.17-54.83-34.26a6,6,0,0,0-6.36,0L70,213.17V48a2,2,0,0,1,2-2H184a2,2,0,0,1,2,2Z"/>
+          </svg>
         </button>
         <p class="pair">Save <span>⇄</span> Saved</p>
         <p class="state" aria-hidden="true">Not saved</p>
