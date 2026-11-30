@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理作品｜Motion Lab</title>
+  <meta name="description" content="Motion Lab">
+  <!-- 只在自己電腦上用的管理頁：不要被搜尋引擎收錄 -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- 配色：先套用記住的設定（沒有就跟著系統），在畫面出現前完成，避免閃一下 -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&family=Noto+Sans+TC:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/manage.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="nav.skip"></a>
+
+  <header class="site-header is-scrolled">
+    <div class="container">
+      <a class="logo" href="index.html" data-i18n-attr="aria-label:nav.home">
+        <span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Motion Lab</span>
+      </a>
+      <div class="header-end">
+        <button class="icon-toggle lang-toggle" type="button" id="langToggle" data-i18n="lang.switch" data-i18n-attr="aria-label:lang.switchLabel;data-tip:lang.switchTip"></button>
+        <button class="icon-toggle" type="button" id="themeToggle"><i class="ph-light ph-sun" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="container manage">
+    <div class="page-head">
+      <h1 data-i18n="manage.title"></h1>
+      <p class="page-lead" data-i18n="manage.lead"></p>
+    </div>
+
+    <!-- 不是在自己電腦上（localhost＋serve.py）開的時候：只顯示這段說明 -->
+    <div class="panel manage-off" id="manageOff" hidden>
+      <i class="ph-light ph-lock-simple" aria-hidden="true"></i>
+      <div>
+        <p class="panel-title" data-i18n="manage.off.title"></p>
+        <p class="manage-off-text" id="manageOffText"></p>
+      </div>
+    </div>
+
+    <div class="manage-body" id="manageBody" hidden>
+      <div class="manage-bar">
+        <!-- 篩選：全部／顯示中／已隱藏（數字跟著搜尋重算） -->
+        <div class="manage-filter" role="radiogroup" id="manageFilter" data-i18n-attr="aria-label:manage.filter.label"></div>
+        <label class="manage-search">
+          <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+          <input type="search" id="manageSearch" autocomplete="off" data-i18n-attr="aria-label:manage.search;placeholder:manage.search">
+        </label>
+      </div>
+
+      <!-- 這次改了幾個、提醒推送；讀屏軟體也會唸 -->
+      <p class="manage-status" id="manageStatus" role="status"></p>
+
+      <ol class="manage-list" id="manageList"></ol>
+      <div class="manage-empty" id="manageEmpty" hidden></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span data-i18n="footer.left"></span>
+      <a href="#main" data-to-top data-i18n="footer.right"></a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script type="module" src="js/manage.js"></script>
+</body>
+</html>

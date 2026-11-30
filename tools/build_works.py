@@ -39,6 +39,8 @@ def build():
     for path in meta_files():
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
+        if data.get('hidden'):
+            continue  # 管理頁（manage.html）設成隱藏的練習：不放進列表，網站上看不到
         works.append({'id': os.path.basename(os.path.dirname(path)),
                       **{k: v for k, v in data.items() if k not in DETAIL}})
     # 一個練習一行：檔案比較小，改一個練習時版本紀錄也只差一行

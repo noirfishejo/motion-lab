@@ -148,6 +148,7 @@ export function initHeader() {
   const header = document.querySelector('.site-header');
   if (!header) return;
   setupNav(header);
+  addManageLink(header);
   const count = header.querySelector('[data-works-count]');
   if (count) count.textContent = String(WORKS.length).padStart(2, '0');
 
@@ -166,6 +167,22 @@ export function initHeader() {
     e.preventDefault();
     scrollToY(0);
   }));
+}
+
+// ── 管理頁入口：只在自己電腦上（localhost）出現，線上網站和手機上看不到 ──
+function addManageLink(header) {
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
+  const end = header.querySelector('.header-end');
+  if (!end) return;
+  const here = location.pathname.endsWith('/manage.html');
+  const a = document.createElement('a');
+  a.className = 'icon-toggle';
+  a.href = 'manage.html';
+  a.setAttribute('aria-label', t('manage.link'));
+  a.dataset.tip = t('manage.link');
+  if (here) a.setAttribute('aria-current', 'page');
+  a.innerHTML = '<i class="ph-light ph-gear-six" aria-hidden="true"></i>';
+  end.prepend(a);
 }
 
 // ── 亮色／深色切換 ──

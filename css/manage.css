@@ -1,0 +1,73 @@
+/* ═══════════════════════════════════════════════
+   管理頁（manage.html）：只在自己電腦上用的練習清單，切換顯示／隱藏
+   Operate 介面：一列一個練習、對齊整齊，強調色只給開關（正在操作的東西）
+   ═══════════════════════════════════════════════ */
+.manage{padding-top:calc(var(--header-h) + 40px);display:grid;gap:24px}
+
+/* 不在本機時的說明 */
+.manage-off{grid-template-columns:auto minmax(0,1fr);align-items:start;gap:16px}
+.manage-off > i{font-size:28px;color:var(--muted)}
+.manage-off-text{margin-top:6px;color:var(--muted);line-height:1.7}
+
+.manage-body{display:grid;gap:12px}
+
+/* ── 工具列：篩選（左）＋搜尋（右），和作品頁篩選列同一種底線語彙 ── */
+.manage-bar{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:0 24px;border-bottom:1px solid var(--line)}
+.manage-filter{position:relative;display:flex}
+.manage-filter-btn{display:inline-flex;align-items:baseline;gap:6px;height:48px;padding:0 14px;color:var(--muted);font:400 14px/1 var(--font-body);transition:color var(--dur-fast)}
+.manage-filter-btn:first-child{padding-left:0}
+.manage-filter-btn:hover,.manage-filter-btn[aria-checked="true"]{color:var(--text)}
+.manage-filter-btn sup{font:400 var(--fs-label)/1 var(--font-mono);color:var(--muted)}
+.manage-filter .slide-line{bottom:-1px}
+
+.manage-search{position:relative;display:flex;align-items:center;gap:8px;flex:0 1 280px;min-width:0}
+.manage-search i{font-size:16px;color:var(--muted)}
+.manage-search input{flex:1;min-width:0;height:48px;border:0;background:transparent;color:var(--text);font:400 14px/1 var(--font-body);outline:none;border-radius:0}
+.manage-search input::placeholder{color:var(--muted)}
+.manage-search:focus-within i{color:var(--accent-fg)}
+.manage-search::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent-fg);transform:scaleX(0);transform-origin:left;transition:transform var(--dur) var(--ease-out);pointer-events:none}
+.manage-search:focus-within::after{transform:none}
+
+/* 摘要與推送提醒 */
+.manage-status{display:flex;flex-wrap:wrap;gap:4px 16px;min-height:20px;font:400 var(--fs-small)/1.5 var(--font-mono);color:var(--muted)}
+.manage-push{display:inline-flex;align-items:center;gap:6px;color:var(--warning)}
+.manage-push i{font-size:16px}
+
+/* ── 清單：縮圖｜名稱｜分類、日期、tech｜開啟｜開關 ── */
+.manage-list{list-style:none;border-top:1px solid var(--line)}
+.manage-row{display:grid;grid-template-columns:96px minmax(0,1fr) auto auto auto;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.manage-row[hidden]{display:none}
+.manage-thumb{width:96px;height:60px;object-fit:cover;background:var(--surface);border:1px solid var(--line)}
+.manage-name{display:grid;gap:4px;min-width:0}
+.manage-short{font-size:15px;color:var(--text)}
+.manage-title{font-size:var(--fs-small);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.manage-meta{display:flex;gap:16px;font:400 12px/1 var(--font-mono);color:var(--muted);white-space:nowrap}
+.manage-tech{min-width:88px;color:var(--accent-fg)}
+.manage-switch{min-width:104px;justify-content:flex-start}
+.manage-switch-text{min-width:4.5em}
+
+/* 已隱藏：縮圖、名稱、資訊變淡（開關和開啟按鈕不變淡，仍然清楚可以點） */
+.manage-thumb,.manage-name,.manage-meta{transition:opacity var(--dur) var(--ease-out),filter var(--dur) var(--ease-out)}
+.manage-row.is-hidden .manage-thumb{opacity:.35;filter:grayscale(1)}
+.manage-row.is-hidden .manage-name,.manage-row.is-hidden .manage-meta{opacity:.5}
+.manage-row.is-hidden .manage-tech{color:var(--muted)}
+
+.manage-empty-text{padding:40px 0;color:var(--muted);text-align:center}
+
+/* 平板：分類、日期收起來，只留 tech */
+@media (max-width:1023px){
+  .manage-meta > :not(.manage-tech){display:none}
+}
+/* 手機：縮圖變小，tech 也收起來；工具列上下排 */
+@media (max-width:599px){
+  .manage-row{grid-template-columns:64px minmax(0,1fr) auto auto;gap:12px}
+  .manage-thumb{width:64px;height:40px}
+  .manage-meta{display:none}
+  .manage-switch{min-width:0}
+  .manage-switch-text{display:none}
+  .manage-search{flex-basis:100%;border-top:1px solid var(--line)}
+  .manage-filter-btn{height:var(--tap)}
+}
+@media (prefers-reduced-motion:reduce){
+  .manage-thumb,.manage-name,.manage-meta{transition:none}
+}
