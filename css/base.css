@@ -50,6 +50,9 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
 .site-header .header-end .icon-toggle:hover{background:var(--surface-2)}
 .site-header .header-end .icon-toggle > *{display:inline-block;opacity:.72;transition:opacity var(--dur-fast)} /* 只過渡透明度；位移交給磁吸（GSAP） */
 .site-header .header-end .icon-toggle:hover > *{opacity:1}
+/* 開著的開關（目前只有「使用系統游標」）：圖示全亮＋下緣一條強調色線，和頁首選單「目前頁面」的亮線同一種語彙 */
+.site-header .header-end .icon-toggle[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--accent-fg)}
+.site-header .header-end .icon-toggle[aria-pressed="true"] > *{opacity:1}
 /* 頁首的小圖示按鈕（作品列表開關）：平常低調，滑過才變亮 */
 .icon-toggle{
   display:grid;place-items:center;width:32px;height:32px;margin-left:-7px; /* 圖示本身對齊 gutter：(32 − 18) ÷ 2 = 7 */

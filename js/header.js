@@ -4,6 +4,7 @@
 import { WORKS } from './works.js';
 import { t, lang, setLang } from './i18n.js';
 import { scrollToY } from './smooth.js';
+import { customCursorAvailable, prefersSystemCursor } from './interactions.js';
 
 // ── 主選單：參考 santalarch.com 的「尺規」頁首 ──
 // · 頁首底部是一條橫跨整頁的細線，每個選單項目的左邊是一條和底線相接的刻度
@@ -159,6 +160,7 @@ export function initHeader() {
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  setupCursorToggle();
   setupTheme();
   document.getElementById('langToggle')?.addEventListener('click', () => setLang(lang === 'en' ? 'zh-TW' : 'en'));
 
@@ -183,6 +185,35 @@ function addManageLink(header) {
   if (here) a.setAttribute('aria-current', 'page');
   a.innerHTML = '<i class="ph-light ph-gear-six" aria-hidden="true"></i>';
   end.prepend(a);
+}
+
+// ── 游標切換：網站的 8px 方塊 ↔ 系統游標 ──
+// 視力較弱、在系統裡把游標放大的人，看不清楚網站的小方塊；瀏覽器偵測不到系統的游標大小，
+// 所以在頁首放一顆開關，按下去改用系統游標（記住設定，所有頁面都套用）。
+// 只在網站會用自訂游標時出現（有滑鼠、沒開減少動態）；那些情況本來就是系統游標，不需要開關
+function setupCursorToggle() {
+  const theme = document.getElementById('themeToggle');
+  if (!theme || !customCursorAvailable()) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'icon-toggle cursor-toggle';
+  btn.id = 'cursorToggle';
+  btn.setAttribute('aria-label', t('cursor.label'));
+  btn.innerHTML = '<i class="ph-light ph-cursor" aria-hidden="true"></i>';
+  theme.before(btn);
+  // aria-pressed＝正在用系統游標；提示文字說明「按下去會怎樣」
+  const render = () => {
+    const system = prefersSystemCursor();
+    btn.setAttribute('aria-pressed', system);
+    btn.dataset.tip = t(system ? 'cursor.toSite' : 'cursor.toSystem');
+  };
+  render();
+  btn.addEventListener('click', () => {
+    const system = !prefersSystemCursor();
+    try { system ? localStorage.setItem('cursor', 'system') : localStorage.removeItem('cursor'); } catch {}
+    document.dispatchEvent(new Event('cursorchange'));
+    render();
+  });
 }
 
 // ── 亮色／深色切換 ──

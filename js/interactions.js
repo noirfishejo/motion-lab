@@ -17,43 +17,66 @@ const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').match
 // · 移到可以點的東西上：方塊放大成外框，把它框起來
 // · 移到作品卡上：變成實心方塊，裡面是「眼睛」圖示（看作品）
 // · 預覽、程式碼、輸入框：換回系統游標（打字需要文字游標；iframe 裡也收不到滑鼠位置）
+// · 頁首的游標按鈕可以整個改回系統游標（記住設定）
 const LAG = 0.16; // 方塊追上滑鼠要幾秒：0 是完全貼著，越大越滑順但越不精準（建議 0.1～0.25）
 
-export function initCursor() {
-  if (!window.gsap || reduce() || !finePointer()) return;
-  const el = document.createElement('div');
-  el.className = 'cursor';
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<i class="ph-light ph-eye"></i>';
-  document.body.append(el);
-  document.documentElement.classList.add('has-cursor'); // CSS：這時才把系統游標藏起來
+// 頁首的游標開關（js/header.js）：選了「系統游標」就記在 localStorage，並發出 cursorchange 讓這裡即時切換
+// （系統把游標放大的人看不清楚 8px 方塊；瀏覽器偵測不到系統的游標大小設定，只能讓使用者自己選）
+export const customCursorAvailable = () => !!window.gsap && !reduce() && finePointer();
+export function prefersSystemCursor() {
+  try { return localStorage.getItem('cursor') === 'system'; } catch { return false; }
+}
 
-  const moveX = gsap.quickTo(el, 'x', { duration: LAG, ease: 'power3.out' });
-  const moveY = gsap.quickTo(el, 'y', { duration: LAG, ease: 'power3.out' });
-  let first = true;
+export function initCursor() {
+  if (!customCursorAvailable()) return;
+  const root = document.documentElement;
+  let el = null, on = false;
 
   const setState = target => {
     const native = !!target.closest('iframe, .CodeMirror, input, textarea, select, .preview-frame');
     const card = !native && !!target.closest('.work-card');
     const link = !native && !card && !!target.closest('a, button, [role="tab"], [role="switch"], [role="option"], label, summary');
-    document.documentElement.classList.toggle('cursor-native', native);
+    root.classList.toggle('cursor-native', native);
     el.classList.toggle('is-hidden', native);
     el.classList.toggle('is-card', card);
     el.classList.toggle('is-link', link);
   };
 
-  document.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    if (first) { gsap.set(el, { x: e.clientX, y: e.clientY }); first = false; }
-    moveX(e.clientX);
-    moveY(e.clientY);
-    el.classList.add('is-visible');
-    setState(e.target);
-  }, { passive: true });
-  // 游標離開視窗，或移進 iframe（之後就收不到移動事件了）時藏起來
-  document.addEventListener('pointerout', e => { if (!e.relatedTarget || e.relatedTarget.tagName === 'IFRAME') el.classList.remove('is-visible'); });
-  document.addEventListener('pointerdown', () => gsap.to(el, { scale: 0.8, duration: 0.15, ease: 'power2.out' }));
-  document.addEventListener('pointerup', () => gsap.to(el, { scale: 1, duration: 0.5, ease: 'expo.out' }));
+  // 第一次啟用才建立方塊和監聽；之後切換只開關 on
+  const build = () => {
+    el = document.createElement('div');
+    el.className = 'cursor';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<i class="ph-light ph-eye"></i>';
+    document.body.append(el);
+    const moveX = gsap.quickTo(el, 'x', { duration: LAG, ease: 'power3.out' });
+    const moveY = gsap.quickTo(el, 'y', { duration: LAG, ease: 'power3.out' });
+    let first = true;
+    document.addEventListener('pointermove', e => {
+      if (!on || e.pointerType !== 'mouse') return;
+      if (first) { gsap.set(el, { x: e.clientX, y: e.clientY }); first = false; }
+      moveX(e.clientX);
+      moveY(e.clientY);
+      el.classList.add('is-visible');
+      setState(e.target);
+    }, { passive: true });
+    // 游標離開視窗，或移進 iframe（之後就收不到移動事件了）時藏起來
+    document.addEventListener('pointerout', e => { if (!e.relatedTarget || e.relatedTarget.tagName === 'IFRAME') el.classList.remove('is-visible'); });
+    document.addEventListener('pointerdown', () => on && gsap.to(el, { scale: 0.8, duration: 0.15, ease: 'power2.out' }));
+    document.addEventListener('pointerup', () => on && gsap.to(el, { scale: 1, duration: 0.5, ease: 'expo.out' }));
+  };
+  const enable = () => {
+    if (!el) build();
+    on = true;
+    root.classList.add('has-cursor'); // CSS：這時才把系統游標藏起來
+  };
+  const disable = () => {
+    on = false;
+    root.classList.remove('has-cursor', 'cursor-native');
+    el?.classList.remove('is-visible');
+  };
+  if (!prefersSystemCursor()) enable();
+  document.addEventListener('cursorchange', () => (prefersSystemCursor() ? disable() : enable()));
 }
 
 // ── 提示框（取代瀏覽器的 title）──────────────────
