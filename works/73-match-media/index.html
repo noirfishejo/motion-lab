@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Responsive and reduced motion variants</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <header class="head">
+      <h1>One intro, three versions</h1>
+      <p class="status" aria-live="polite">Now: <strong class="status-name">—</strong></p>
+    </header>
+
+    <!-- 三個版本：目前生效的那一個會亮起來（窄螢幕只顯示上面那行狀態） -->
+    <ol class="branches" aria-hidden="true">
+      <li data-branch="desktop"><i class="ph-light ph-desktop"></i><span><b>≥ 600px</b> Slide in from the side</span></li>
+      <li data-branch="mobile"><i class="ph-light ph-device-mobile"></i><span><b>&lt; 600px</b> Rise one by one</span></li>
+      <li data-branch="reduce"><i class="ph-light ph-eye-slash"></i><span><b>Reduced motion</b> Fade only</span></li>
+    </ol>
+
+    <ul class="cards">
+      <li class="card"><i class="ph-light ph-compass" aria-hidden="true"></i><span class="card-num">01</span><span class="card-title">Plan</span></li>
+      <li class="card"><i class="ph-light ph-hammer" aria-hidden="true"></i><span class="card-num">02</span><span class="card-title">Build</span></li>
+      <li class="card"><i class="ph-light ph-rocket-launch" aria-hidden="true"></i><span class="card-num">03</span><span class="card-title">Ship</span></li>
+    </ul>
+
+    <div class="controls">
+      <button class="btn" type="button" id="replay"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i>Replay</button>
+      <!-- 系統的「減少動態」沒辦法在網頁裡切換：用這個開關模擬 -->
+      <button class="btn switch" type="button" id="reduceToggle" aria-pressed="false"><span class="knob" aria-hidden="true"></span>Preview reduced motion</button>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

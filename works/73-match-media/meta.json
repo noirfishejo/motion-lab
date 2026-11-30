@@ -1,0 +1,70 @@
+{
+  "title": {
+    "zh-TW": "進場動畫依裝置與減少動態切換版本",
+    "en": "Intro animation variants by screen and reduced motion"
+  },
+  "short": {
+    "zh-TW": "依裝置切換",
+    "en": "Media variants"
+  },
+  "summary": {
+    "zh-TW": "同一組卡片的進場動畫有三個版本：寬螢幕從側邊滑進來、窄螢幕從下面一張張升起、減少動態只淡入。畫面上會亮出目前生效的版本；改變預覽寬度（例如全螢幕），GSAP 會自動清掉舊版本、換成新的重播。「預覽減少動態」開關可以模擬系統設定。示範會切到減少動態再切回來。",
+    "en": "One set of cards with three intro versions: sliding in from the side on wide screens, rising one by one on narrow ones, and fading only with reduced motion. The active version lights up; change the preview width (try fullscreen) and GSAP reverts the old version and replays the new one. A 'Preview reduced motion' switch simulates the system setting. The demo switches to reduced motion and back."
+  },
+  "topic": "transitions",
+  "tech": "matchMedia",
+  "tags": [
+    "gsap.matchMedia",
+    "conditions",
+    "revert",
+    "prefers-reduced-motion",
+    "responsive"
+  ],
+  "date": "2026-11-30",
+  "thumb": ".stage",
+  "thumbAt": 0.5,
+  "useCases": [
+    "brand",
+    "saas",
+    "app"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "mm.add({ isWide, isNarrow, reduceMotion }, ctx => { … })",
+      "text": {
+        "zh-TW": "把每種條件寫成一個名字和一段 media query，回呼裡用 ctx.conditions 看現在哪些成立，再決定做哪個版本。比起自己判斷寬度、監聽 resize，條件一變 GSAP 就會自動重新執行這一段。",
+        "en": "Each condition gets a name and a media query; inside the callback ctx.conditions says which are true, and you pick the version. Compared with measuring width and listening to resize yourself, GSAP re-runs this block automatically whenever a condition changes."
+      }
+    },
+    {
+      "code": "mm.revert()",
+      "text": {
+        "zh-TW": "條件改變時，GSAP 會先把上一個版本建立的動畫全部停掉、把寫上去的樣式還原，再跑新的版本。所以寬版留下的 x、rotation 不會殘留到窄版；切到減少動態後，卡片上只剩 opacity。這裡的「預覽減少動態」是手動呼叫 revert 再重建一次。",
+        "en": "When a condition changes, GSAP first kills everything the previous version created and restores the styles it wrote, then runs the new version — so the wide version's x and rotation never leak into the narrow one, and after switching to reduced motion only opacity remains on the cards. The 'Preview reduced motion' switch calls revert manually and rebuilds."
+      }
+    },
+    {
+      "code": "reduceMotion: '(prefers-reduced-motion: reduce)'",
+      "text": {
+        "zh-TW": "減少動態也只是另一個條件，和寬度寫在一起：開了就只淡入、不移動。不用在每段動畫前面加 if，也不會漏掉某個地方。系統的設定沒辦法在網頁裡切換，所以另外做一個開關來預覽；實際上線時只看系統設定就好。",
+        "en": "Reduced motion is just another condition next to the widths: when on, cards fade without moving. No if-check before every animation and nothing gets missed. The system setting can't be toggled from a page, so a switch previews it here; in production, the system setting alone decides."
+      }
+    },
+    {
+      "code": "return () => { intro = null; }",
+      "text": {
+        "zh-TW": "mm.add 的回呼可以回傳一個函式，在這個版本被換掉時執行。動畫和樣式 GSAP 會自己還原，這裡適合清掉自己加的東西，例如事件監聽、計時器或指向舊動畫的變數。",
+        "en": "The mm.add callback can return a function that runs when this version is swapped out. GSAP restores animations and styles itself, so this is the place to clean up your own additions — event listeners, timers, or variables pointing at the old animation."
+      }
+    },
+    {
+      "code": "SLIDE = 60 · RISE = 32",
+      "text": {
+        "zh-TW": "不同版本不只方向不同，距離也不同：手機畫面小，移動 60px 已經是半張卡片，看起來會太用力，所以窄版只升 32px。CSS 的排版斷點和 matchMedia 用同一個數字（600px），版面和動畫才會同時切換。",
+        "en": "Versions differ in distance as well as direction: on a small screen 60px is half a card and feels heavy, so the narrow version rises only 32px. The CSS layout breakpoint and the matchMedia query share one number (600px) so layout and motion switch together."
+      }
+    }
+  ]
+}
