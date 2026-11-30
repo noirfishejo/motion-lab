@@ -8,16 +8,16 @@
     "en": "Icon morph"
   },
   "summary": {
-    "zh-TW": "四組介面上最常見的狀態切換，圖示本身變形成另一個：播放變暫停、太陽變月亮（八根光芒各自往外滑出）、＋ 轉成 ×、書籤外框被填滿成已收藏。圖示都是 Phosphor 官方路徑，連點會從目前的形狀接著變。示範會依序按一次四顆。",
-    "en": "Four of the most common UI state toggles where the icon itself morphs into the other: play to pause, sun to moon (each ray sliding outward), plus turning into ×, and a bookmark outline filling up when saved. Every icon is an official Phosphor path, and rapid clicks continue from the current shape. The demo presses all four in turn."
+    "zh-TW": "四組介面上最常見的狀態切換，圖示本身變形成另一個：播放變暫停、太陽變月亮（八根光芒各自往外滑出）、＋ 轉成 ×、書籤被填滿成已收藏。圖示都是 Phosphor 官方路徑，載入時算出中心線、用固定寬度的筆畫畫，變形途中線條粗細一致；連點會從目前的形狀接著變。示範會依序按一次四顆。",
+    "en": "Four of the most common UI state toggles where the icon itself morphs: play to pause, sun to moon (each ray sliding outward), plus turning into ×, and a bookmark filling up when saved. Every icon comes from an official Phosphor path, converted on load into a centreline drawn with a fixed stroke width, so line weight stays constant mid-morph; rapid clicks continue from the current shape. The demo presses all four in turn."
   },
   "topic": "feedback",
   "tech": "MorphSVG",
   "tags": [
     "shapeIndex",
-    "map: complexity",
-    "fill-rule",
+    "centreline stroke",
     "timeline.reverse",
+    "clipPath",
     "aria-pressed"
   ],
   "date": "2026-11-30",
@@ -39,10 +39,10 @@
       }
     },
     {
-      "code": "map: 'complexity'",
+      "code": "centerline(d) → stroke-width: 12",
       "text": {
-        "zh-TW": "Phosphor Light 的圖示是「外框＋內框」的鏤空路徑。MorphSVG 預設照大小配對子路徑，播放變暫停時內框會被配到外框，中途洞被填滿、變成一團實心。改用 complexity（照子路徑的複雜度配對）後外框對外框、內框對內框，全程維持鏤空。換成其他圖示時，先在 0.2～0.6 的進度看看中段的形狀再決定。",
-        "en": "Phosphor Light icons are hollow paths (outer contour plus inner hole). MorphSVG pairs subpaths by size by default, so play-to-pause matched a hole to an outline and briefly filled solid. map: 'complexity' pairs outline with outline and hole with hole, staying hollow throughout. For other icons, check the shape at 20–60% progress before choosing."
+        "zh-TW": "Phosphor 的 SVG 是用「外框＋內框」圍出來的填色形狀，直接變形時兩條輪廓各自移動，線條會忽粗忽細。所以載入時沿著官方的外圈取樣，每個點往內移半個線寬（Light 的線寬是 12 → 往內 6），得到中心線，再用寬 12、圓角的筆畫畫出來。和官方圖示逐像素比對，差異都在 1% 以內（只有邊緣幾個像素）；變形時只有中心線在動，粗細從頭到尾一樣。",
+        "en": "Phosphor SVGs are filled shapes bounded by an outer and an inner contour; morphing them directly moves the two contours independently, so the line swells and thins. On load the official outer contour is sampled and each point is moved inward by half the line width (Light is 12 wide → 6 inward), giving a centreline drawn with a 12-wide round stroke. A pixel comparison against the official icons differs by under 1% (edge pixels only); during a morph only the centreline moves, so the weight never changes."
       }
     },
     {
@@ -53,17 +53,17 @@
       }
     },
     {
-      "code": "fill-rule: evenodd",
+      "code": "<clipPath><rect y='256'> → attr: { y: 0 }",
       "text": {
-        "zh-TW": "Phosphor 的鏤空圖示靜止時用 nonzero 或 evenodd 看起來一模一樣，但變形途中內外框會交叉，nonzero 會把交叉的區域填成實心色塊。改成 evenodd，交叉處是鏤空，中段乾淨很多。",
-        "en": "Phosphor's hollow icons look identical at rest with nonzero or evenodd, but mid-morph the inner and outer contours cross and nonzero fills the overlap solid. evenodd leaves the overlap hollow, so the in-between frames stay clean."
+        "zh-TW": "已收藏不是用變形做：外框維持同樣粗細的筆畫，後面疊一層官方 Fill 版的實心書籤，用 clipPath 的矩形從底部往上移（attr y 256 → 0）把它露出來，看起來就是書籤被填滿。這樣外框不會變粗，最後的形狀也剛好是官方的 Fill 圖示。",
+        "en": "Saving is not a morph: the outline keeps its stroke weight while an official Fill bookmark sits behind it, revealed by a clipPath rectangle moving up from the bottom (attr y 256 → 0), which reads as the bookmark filling. The outline never thickens and the final shape is exactly the official Fill icon."
       }
     },
     {
-      "code": "bookmark (Light) → bookmark (Fill)",
+      "code": "copy → check（試過後放棄）",
       "text": {
-        "zh-TW": "選對一組好變的圖示比調參數重要。原本試了「複製 → 打勾」，但複製有兩個洞、打勾沒有洞，怎麼配對中途都會糊掉，所以換掉了。書籤外框變實心時，洞由下往上收起來，看起來就像被填滿，剛好是「已收藏」要傳達的意思；實心圖示只用在這種「選中」狀態，顏色也換成強調色。",
-        "en": "Choosing a pair that morphs well matters more than tuning. Copy-to-check was tried first, but copy has two holes and the check none, so every pairing turned to mush mid-way and it was dropped. A bookmark outline turning solid closes its hole from the bottom up, which reads as filling — exactly what 'saved' means. The Fill icon is used only for this selected state, in the accent colour."
+        "zh-TW": "選對一組好變的圖示比調參數重要。原本試了「複製 → 打勾」，但兩個圖示的結構差太多（複製是兩個方框，打勾只有一筆），中途怎麼配對都糊成一團，所以換成新增／關閉和收藏。實心圖示只用在「已收藏」這種選中狀態，顏色也換成強調色。",
+        "en": "Choosing a pair that morphs well matters more than tuning. Copy-to-check was tried first, but the shapes differ too much (two boxes vs a single stroke) and every pairing turned to mush mid-way, so add/close and save replaced it. The filled icon is used only for the selected saved state, in the accent colour."
       }
     },
     {

@@ -56,7 +56,11 @@ body {
 }
 .morph-btn:hover { background: var(--surface-2); border-color: var(--text); }
 .morph-btn:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 3px; }
-.morph-btn svg { width: 56%; height: 56%; overflow: visible; fill: currentColor; fill-rule: evenodd; } /* evenodd：靜止時圖示一樣，變形途中內外框交叉的地方是鏤空，不會暫時變成實心色塊 */
+.morph-btn svg { width: 56%; height: 56%; overflow: visible; }
+/* 圖示用「中心線＋固定寬度的筆畫」畫（script.js 從官方外框算出中心線）：寬 12 是 Phosphor Light 的線寬，
+   畫出來和官方圖示重疊；變形時只有中心線在動，線條粗細從頭到尾都一樣 */
+.morph-btn .shape, .morph-btn .ray { fill: none; stroke: currentColor; stroke-width: 12; stroke-linejoin: round; stroke-linecap: round; }
+.morph-btn .save-fill { fill: currentColor; }
 /* 已收藏：實心書籤用強調色（「選中」的狀態才用強調色） */
 .morph-btn[aria-pressed="true"] { color: var(--accent-fg); }
 
