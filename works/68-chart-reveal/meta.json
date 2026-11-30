@@ -1,0 +1,70 @@
+{
+  "title": {
+    "zh-TW": "圖表長條依序長出與折線描繪",
+    "en": "Chart bars grow and line draws in"
+  },
+  "short": {
+    "zh-TW": "圖表進場",
+    "en": "Chart reveal"
+  },
+  "summary": {
+    "zh-TW": "捲到圖表時，今年的長條一根接一根從底部長出來，去年的折線從左描到右，點跟著線一個個出現，總數和成長率一起跑上去。滑過或用方向鍵看每個月的數值，其他長條變淡；切換營收／訂單時長條直接長到新高度、折線變形過去。示範會停在八月，再切到訂單。",
+    "en": "When the chart scrolls into view, this year's bars grow up one after another, last year's line draws from left to right with its dots popping in as it passes, and the total and growth count up. Hover or use the arrow keys to read each month while the other bars dim; switching between revenue and orders grows the bars to their new heights and morphs the line. The demo stops on August, then switches to orders."
+  },
+  "topic": "graphics",
+  "tech": "DrawSVG",
+  "tags": [
+    "ScrollTrigger",
+    "scaleY",
+    "stagger",
+    "attr: d",
+    "role=\"radiogroup\""
+  ],
+  "date": "2026-11-30",
+  "thumb": ".chart",
+  "thumbAt": 2.6,
+  "useCases": [
+    "saas",
+    "content",
+    "trust"
+  ],
+  "cost": "light",
+  "costNote": "svg",
+  "notes": [
+    {
+      "code": "scaleY: i => set.now[i] / set.max",
+      "text": {
+        "zh-TW": "長條本身是整個圖表那麼高，用 scaleY 從底部縮成數值的比例（transform-origin 在底部）。只動 transform，十幾根一起長也不用重排版面；切換資料組時同一個寫法直接長到新高度。函式值讓每一根拿自己的數字。",
+        "en": "Each bar is the full chart height and scaleY shrinks it from the bottom to its value's share (transform-origin at the base). Only transform changes, so a dozen bars grow without layout work, and switching data sets reuses the same line to grow to new heights. The function value hands each bar its own number."
+      }
+    },
+    {
+      "code": "drawSVG: '0%' → '100%' · stagger: DRAW / dots.length",
+      "text": {
+        "zh-TW": "折線用 DrawSVG 從左描到右，點的 stagger 設成「描線時間 ÷ 點數」、和描線同一個起點，線畫到哪個點、那個點才冒出來。SVG 不用 viewBox 拉伸，而是用量到的實際像素畫：拉伸會讓線變粗變細，DrawSVG 量的長度也會不準。",
+        "en": "DrawSVG draws the line left to right, and the dots' stagger is draw time ÷ dot count from the same start, so each dot pops as the line reaches it. The SVG is drawn in measured pixels rather than a stretched viewBox: stretching would distort the stroke width and throw off DrawSVG's length."
+      }
+    },
+    {
+      "code": "gsap.to(path, { attr: { d: toD(pts) } })",
+      "text": {
+        "zh-TW": "切換資料組時折線不重畫，而是變形過去：兩組資料的點數一樣、path 的結構（M、L 的順序）也一樣，GSAP 會把 d 字串裡的數字一個個補間。點用 attr 的 cx、cy 跟著移，和線同時到。",
+        "en": "Switching data sets morphs the line instead of redrawing it: both sets have the same number of points and the same path structure (M then L), so GSAP tweens each number inside the d string. The dots follow via attr cx/cy and land with the line."
+      }
+    },
+    {
+      "code": "ScrollTrigger.create({ start: 'top 85%', once: true })",
+      "text": {
+        "zh-TW": "捲到圖表時才播一次進場，之後不再重播（once）。進場還沒播完就切換資料，先用 intro.progress(1) 讓它跳到結尾，再從那裡長到新的高度，兩段動畫不會互搶。",
+        "en": "The entrance plays once when the chart scrolls into view and never replays (once). If the data set switches mid-entrance, intro.progress(1) jumps it to the end first, so the two animations never fight."
+      }
+    },
+    {
+      "code": "pointermove → Math.floor(x / width × 12)",
+      "text": {
+        "zh-TW": "滑過時整欄都是感應範圍，不只長條本身，矮的長條也好指。其他長條變淡、這一欄的點放大，提示放在前半年的右邊、後半年的左邊，不會超出圖表。圖表可以用 Tab 聚焦、方向鍵一欄一欄看，數值也寫進 aria-live；另外有一份讀屏用的表格。",
+        "en": "The whole column is the hover target, not just the bar, so short bars are easy to hit. Other bars dim and this month's dot grows, with the tooltip placed right of the column in the first half of the year and left in the second, so it never leaves the chart. The chart takes Tab focus and arrow keys step through months, announcing values via aria-live, and a screen-reader table is included."
+      }
+    }
+  ]
+}

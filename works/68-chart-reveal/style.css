@@ -1,0 +1,115 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+  --success: #4CC38A;
+  --plot-h: clamp(140px, 42vh, 320px);
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --success: #0B7354;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.stage { min-height: 100vh; display: grid; align-content: center; padding: 16px; }
+.chart { width: min(100%, 760px); margin: 0 auto; }
+
+/* ── 標題、總數、切換 ── */
+.chart-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; margin-bottom: 14px; }
+.chart-title { font: 400 13px/1.2 "Inter Tight", sans-serif; color: var(--muted); }
+.hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
+.hero-num { font: 500 clamp(28px, 6vw, 44px)/1 "Poppins", sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.hero-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+.hero-delta i, .delta-num { color: var(--success); }
+
+.switch { display: inline-flex; border: 1px solid var(--line-strong); }
+.switch button {
+  min-height: 32px; padding: 0 12px;
+  border: 0; background: none; color: var(--muted); font: 400 13px/1 "Inter Tight", sans-serif; cursor: pointer;
+}
+.switch button + button { border-left: 1px solid var(--line-strong); }
+.switch button[aria-checked="true"] { background: var(--accent); color: #fff; }
+.switch button:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+.legend { display: flex; align-items: center; gap: 6px; font: 400 12px/1 "JetBrains Mono", monospace; color: var(--muted); margin-bottom: 20px; } /* 最上面的刻度數字會往上凸半格，留空間不貼到圖例 */
+.key { display: inline-block; }
+.key-bar { width: 10px; height: 10px; background: var(--accent); }
+.key-line { width: 16px; height: 2px; background: var(--text); margin-left: 12px; }
+
+/* ── 圖表 ── */
+.plot { position: relative; height: var(--plot-h); margin-left: 36px; } /* 左邊留給 y 軸刻度 */
+.plot:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 6px; }
+
+/* 格線：很淡，刻度數字在左邊外面 */
+.grid { position: absolute; inset: 0; }
+.grid-row { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.grid-row:last-child { border-top-color: var(--line-strong); } /* 基準線 0 */
+.grid-label {
+  position: absolute; right: calc(100% + 8px); top: 0; transform: translateY(-50%);
+  font: 400 11px/1 "JetBrains Mono", monospace; color: var(--muted); white-space: nowrap;
+}
+
+/* 長條：每個月一欄，欄裡的長條佔一定比例，欄和欄之間自然留空 */
+.bars { position: absolute; inset: 0; display: flex; }
+.col { flex: 1; display: flex; justify-content: center; align-items: flex-end; height: 100%; }
+/* 長條本身是整個圖表那麼高，用 scaleY（從底部）縮成數值的高度：只動 transform，不改 height */
+.bar { width: 56%; max-width: 28px; height: 100%; background: var(--accent); transform-origin: 50% 100%; transform: scaleY(0); }
+
+/* 折線：SVG 用實際的像素大小（JS 量好），線不會被拉變形，DrawSVG 也量得準 */
+.line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.line-path { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.dot { fill: var(--text); stroke: var(--bg); stroke-width: 2; } /* 一圈底色當間隔，點壓在長條上也看得清楚 */
+
+/* 數值提示：跟著目前那一欄 */
+.tip {
+  position: absolute; top: 0; left: 0; z-index: 2;
+  min-width: 120px; padding: 8px 10px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  font-size: 12px; line-height: 1.5; white-space: nowrap;
+  pointer-events: none; visibility: hidden;
+}
+.tip b { display: block; font: 400 11px/1.4 "JetBrains Mono", monospace; color: var(--muted); }
+.tip .row { display: flex; align-items: center; gap: 6px; }
+.tip .row strong { margin-left: auto; padding-left: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.x-axis { display: flex; margin: 8px 0 0 36px; }
+.x-axis span { flex: 1; text-align: center; font: 400 11px/1 "JetBrains Mono", monospace; color: var(--muted); }
+/* 窄螢幕月份只留第一個字母 */
+.x-axis .m-short { display: none; }
+@media (max-width: 520px) {
+  .x-axis .m-long { display: none; }
+  .x-axis .m-short { display: inline; }
+}
