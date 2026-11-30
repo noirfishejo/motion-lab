@@ -1,0 +1,110 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+  --shadow: rgba(0, 0, 0, 0.6);
+  --card-w: min(78vw, 300px);
+  --card-h: min(400px, calc(100vh - 130px));
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --shadow: rgba(20, 21, 24, 0.22);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.tag { font: 400 11px/1 "JetBrains Mono", monospace; color: var(--accent-fg); letter-spacing: 0.04em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.stage { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 36px; padding: 16px; } /* gap 留給轉到側面時變大的近邊，不壓到提示 */
+
+.scene { position: relative; }
+
+.card {
+  display: block; position: relative;
+  width: var(--card-w); height: var(--card-h);
+  border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left;
+  /* 透視要放在「轉的那層」的直接父層：放在更外面會被中間這層壓平，看不出近大遠小。數字越小越誇張 */
+  perspective: 1400px;
+  cursor: grab;
+  touch-action: pan-y; /* 橫向拖給卡片，直向還是可以捲動頁面 */
+  -webkit-user-select: none; user-select: none;
+}
+.card:active { cursor: grabbing; }
+.card:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 6px; }
+
+/* 真正轉的那層：preserve-3d 讓兩面都在同一個 3D 空間 */
+.card-inner { position: absolute; inset: 0; transform-style: preserve-3d; }
+.face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; /* 轉到背後的那面藏起來 */
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  overflow: hidden;
+}
+.back { transform: rotateY(180deg); } /* 背面先轉半圈放好，整張翻過來時剛好正對你 */
+
+/* 正面：上面是「照片」（用細線紋路代替圖片），下面是名稱 */
+.front { display: grid; grid-template-rows: 1fr auto; }
+.photo {
+  display: grid; place-items: center;
+  background: repeating-linear-gradient(-45deg, var(--surface-2) 0 10px, var(--surface) 10px 20px);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted); font-size: clamp(56px, 16vh, 96px);
+}
+.front-text { display: grid; gap: 8px; padding: 16px 18px 18px; }
+.title { font: 500 clamp(18px, 4vh, 22px)/1.2 "Poppins", sans-serif; letter-spacing: -0.01em; }
+
+/* 背面：說明和三個數字 */
+.back { display: grid; align-content: start; gap: 10px; padding: 18px; }
+.desc { font-size: 14px; line-height: 1.55; color: var(--muted); }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: auto; border-top: 1px solid var(--line); }
+.back { grid-template-rows: auto auto 1fr auto; }
+.facts span { display: grid; gap: 4px; padding-top: 12px; font-size: 12px; color: var(--muted); }
+.facts b { font: 500 16px/1.1 "Poppins", sans-serif; color: var(--text); }
+
+/* 卡片下面的影子：卡片轉到側面時跟著變窄（GSAP 改 scaleX） */
+.shadow {
+  position: absolute; left: 10%; right: 10%; bottom: -18px; height: 28px;
+  background: radial-gradient(closest-side, var(--shadow), transparent);
+  pointer-events: none;
+}
+
+.hint { font-size: 13px; color: var(--muted); text-align: center; }
+
+/* 示範的假游標 */
+.ghost {
+  position: absolute; left: 50%; top: 55%; z-index: 2;
+  margin: -16px 0 0 -16px; font-size: 32px; color: var(--text);
+  pointer-events: none; visibility: hidden;
+}
