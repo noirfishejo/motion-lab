@@ -2,9 +2,11 @@
 // 會動的圖示：Phosphor 官方的 SVG（Light），不是自己畫的
 // · Phosphor 的 SVG 是填色的外框，所以「畫出來」的做法是：先用細線沿著外框描一圈，再把裡面填滿
 // · 每個圖示另外有一個小動作（motion），滑過卡片時播：眨眼、搖鈴、彈一下……
-// · 讀不到 SVG（離線）時維持原本的圖示字型，只是不會描邊
+// · SVG 存在專案的 icons/（來自 @phosphor-icons/core@2.1.1 的 assets/light），不依賴外部 CDN
+//   新增圖示：從 https://unpkg.com/@phosphor-icons/core@2.1.1/assets/light/<名稱>-light.svg 下載放進 icons/
+// · 讀不到 SVG 時維持原本的圖示字型，只是不會描邊
 // ═══════════════════════════════════════════════
-const BASE = 'https://unpkg.com/@phosphor-icons/core@2.1.1/assets/light/';
+const BASE = 'icons/';
 const cache = new Map();
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 

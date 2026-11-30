@@ -7,6 +7,7 @@
 #   2. 練習資料：meta.json 必填欄位、中英文都有、short 中文 8 個字以內、分類合法、有縮圖
 #   3. 設計規範：元件 CSS 不寫死顏色（tokens.css 以外）、沒有圓角、不用已移除的 token
 #   4. 連結：頁面裡連到的 .html 檔都存在
+#   5. 會動的圖示：資料裡用到的 icon 都有存在 icons/<名稱>-light.svg
 # 有問題時列出來並回傳 1；全部通過回傳 0
 # ═══════════════════════════════════════════════
 import json, re, sys
@@ -86,8 +87,14 @@ for f in list(ROOT.glob('*.html')) + list((ROOT / 'js').glob('*.js')):
         if not (ROOT / href).exists():
             bad(f'{f.relative_to(ROOT)}：連到不存在的 {href}')
 
+# ── 5. 會動的圖示（js/icons.js 從 icons/ 讀 SVG） ──
+for f in (ROOT / 'js').glob('*.js'):
+    for name in set(re.findall(r"icon: '([a-z0-9-]+)'", f.read_text(encoding='utf-8'))):
+        if not (ROOT / 'icons' / f'{name}-light.svg').exists():
+            bad(f'{f.relative_to(ROOT)}：圖示 {name} 沒有存在 icons/（從 @phosphor-icons/core 的 assets/light 下載 {name}-light.svg）')
+
 if problems:
     print(f'有 {len(problems)} 個問題：')
     for p in problems: print('  · ' + p)
     sys.exit(1)
-print('靜態檢查全部通過：語系、練習資料、設計規範、連結')
+print('靜態檢查全部通過：語系、練習資料、設計規範、連結、圖示')
