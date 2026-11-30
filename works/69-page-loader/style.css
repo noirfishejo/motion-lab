@@ -1,0 +1,76 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+  --pad: clamp(16px, 5vw, 48px);
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.tag { font: 400 12px/1.4 "JetBrains Mono", monospace; color: var(--accent-fg); }
+
+/* ── 真正的頁面 ── */
+.page { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; padding: var(--pad); }
+.nav { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.nav .tag { color: var(--muted); }
+.brand { font: 500 15px/1 "Poppins", sans-serif; }
+.hero { align-self: center; display: grid; justify-items: start; gap: 16px; padding: 24px 0; }
+.hero-title { font: 500 clamp(36px, 8vw, 88px)/1.02 "Poppins", sans-serif; letter-spacing: -0.035em; }
+/* 每行的遮罩：overflow 藏住還在下面的字；下緣多留一點，g、y 的尾巴不會被切到 */
+.line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.line > span { display: block; }
+.hero-sub { max-width: 40ch; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.replay {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 0 14px; margin-top: 4px;
+  border: 1px solid var(--line-strong); background: none; color: var(--text);
+  font: 400 14px/1 "Inter Tight", sans-serif; cursor: pointer;
+}
+.replay i { font-size: 18px; }
+.replay:hover { border-color: var(--text); }
+.replay:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+/* ── 載入畫面：蓋住整頁 ── */
+.loader { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; }
+/* 兩片布幕各佔一半，拉開時往兩側滑出（xPercent），中間那條縫是唯一的分隔線 */
+.curtain { position: absolute; top: 0; bottom: 0; width: 50.5%; background: var(--surface); } /* 多 0.5% 互相蓋住，接縫不會透出一條細縫 */
+.curtain-l { left: 0; border-right: 1px solid var(--line); }
+.curtain-r { right: 0; }
+.loader-inner { position: relative; display: grid; justify-items: center; gap: 14px; }
+.count { display: flex; align-items: flex-start; font: 500 clamp(72px, 20vw, 168px)/0.9 "Poppins", sans-serif; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.pct { font-size: 0.32em; line-height: 1.4; color: var(--muted); margin-left: 4px; }
+/* 細進度線：用 scaleX 長，和數字同一個進度 */
+.meter { width: min(220px, 50vw); height: 2px; background: var(--line); }
+.meter i { display: block; height: 100%; background: var(--accent-fg); transform: scaleX(0); transform-origin: left center; }
+.label { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--muted); font-variant-numeric: tabular-nums; }

@@ -1,0 +1,68 @@
+{
+  "title": {
+    "zh-TW": "頁面載入進度百分比與布幕拉開",
+    "en": "Page loader with percentage and curtain reveal"
+  },
+  "short": {
+    "zh-TW": "載入布幕",
+    "en": "Loader curtain"
+  },
+  "summary": {
+    "zh-TW": "工作室首頁先蓋著載入畫面，大數字照實際載好的資源數跑到 100%（中途平滑追上、不跳號），下面一條細線同步前進。到 100% 時數字往上退出，左右兩片布幕向兩側拉開，後面的大標一行行從遮罩升起。按「Replay loader」可以再看一次。",
+    "en": "A studio homepage starts behind a loader: a large number counts to 100% following how many assets have actually loaded (catching up smoothly rather than jumping), with a thin meter in step. At 100% the number exits upward, two curtains slide apart, and the headline rises line by line from its masks. Press Replay loader to watch again."
+  },
+  "topic": "transitions",
+  "tech": "Timeline",
+  "tags": [
+    "xPercent",
+    "overwrite",
+    "role=\"progressbar\"",
+    "aria-busy",
+    "mask"
+  ],
+  "date": "2026-11-30",
+  "thumbAt": 3.35,
+  "useCases": [
+    "brand",
+    "launch"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "gsap.to(shown, { p: loaded / total, overwrite: true })",
+      "text": {
+        "zh-TW": "數字不直接等於「載好幾個」，而是用 tween 在 0.6 秒內追過去：資源常常一次到好幾個，直接顯示會一下從 25 跳到 62。overwrite: true 讓新的目標直接接手正在追的那一段，不會排隊越追越慢。只有整數變了才改文字和 aria-valuenow。",
+        "en": "The number isn't set straight to the loaded count; a tween catches up over 0.6s, because assets often land in bursts and showing them directly jumps from 25 to 62. overwrite: true lets each new target take over the chase in progress instead of queueing. Text and aria-valuenow only change when the integer does."
+      }
+    },
+    {
+      "code": "if (minDone && allDone) reveal()",
+      "text": {
+        "zh-TW": "兩個條件都滿足才拉開：資源全部載好（而且數字真的追到 100），以及載入畫面至少停了 MIN_SHOW 秒。快取命中時資源一瞬間就好，沒有最短時間的話載入畫面會一閃而過，比沒有更突兀。",
+        "en": "The curtain opens only when both are true: every asset has loaded (and the number has actually reached 100), and the loader has been up for at least MIN_SHOW seconds. With a warm cache everything loads instantly, and without a minimum the loader would just flash, which is worse than none."
+      }
+    },
+    {
+      "code": "xPercent: -101 / 101, ease: 'expo.inOut'",
+      "text": {
+        "zh-TW": "兩片布幕各佔一半多一點（50.5%），互相蓋住接縫，靜止時不會透出細縫；拉開時各往外走 101%，邊框也一起出畫面。用 expo.inOut 而不是 expo.out：布幕很大，起步太快像被扯開，慢起慢停比較像拉開。",
+        "en": "Each curtain is slightly over half (50.5%) so they overlap at the seam and no hairline shows at rest; opening moves each 101% outward so the border leaves too. expo.inOut instead of expo.out: the panels are large, and a sudden start reads as torn away, while easing in and out reads as drawn open."
+      }
+    },
+    {
+      "code": "`-=${OPEN * 0.6}`",
+      "text": {
+        "zh-TW": "標題不等布幕完全拉開才出現，而是在拉開約四成時就從遮罩升起，兩段疊在一起比較緊湊。每行包一層 overflow: hidden 的遮罩，字從 yPercent: 110 升到 0；遮罩下緣多留一點，g、y 的尾巴不會被切掉。",
+        "en": "The headline doesn't wait for the curtains to finish; it starts rising from its masks about 40% of the way in, overlapping the two beats for a tighter reveal. Each line sits in an overflow: hidden mask and rises from yPercent: 110 to 0, with a little extra room at the bottom so descenders aren't clipped."
+      }
+    },
+    {
+      "code": "run.kill(); gsap.killTweensOf(shown); revealTl.kill()",
+      "text": {
+        "zh-TW": "重播時要停掉三樣東西：這一輪假資源的計時器（run）、數字追趕的 tween、還有拉開的動畫。漏掉任何一個，上一輪的 tween 跑完就會觸發一次多餘的拉開。拉開的動畫獨立成一條，因為 run 在最後一個計時器就播完了，之後再往裡面加動畫，時間點會對不上。",
+        "en": "Replaying stops three things: this round's fake-asset timers (run), the number's catch-up tween, and the reveal. Miss one and the previous round finishes and fires an extra reveal. The reveal is its own timeline because run completes at its last timer, so anything added later would be mistimed."
+      }
+    }
+  ]
+}
