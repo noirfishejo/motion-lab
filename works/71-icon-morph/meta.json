@@ -1,0 +1,70 @@
+{
+  "title": {
+    "zh-TW": "圖示形狀變形切換狀態",
+    "en": "Icon shape morph between states"
+  },
+  "short": {
+    "zh-TW": "圖示變形",
+    "en": "Icon morph"
+  },
+  "summary": {
+    "zh-TW": "四組介面上最常見的狀態切換，圖示本身變形成另一個：播放變暫停、太陽變月亮（光芒縮回）、＋ 轉成 ×、書籤外框被填滿成已收藏。圖示都是 Phosphor 官方路徑，連點會從目前的形狀接著變。示範會依序按一次四顆。",
+    "en": "Four of the most common UI state toggles where the icon itself morphs into the other: play to pause, sun to moon (rays retracting), plus turning into ×, and a bookmark outline filling up when saved. Every icon is an official Phosphor path, and rapid clicks continue from the current shape. The demo presses all four in turn."
+  },
+  "topic": "feedback",
+  "tech": "MorphSVG",
+  "tags": [
+    "shapeIndex",
+    "map: complexity",
+    "svgOrigin",
+    "aria-pressed",
+    "Phosphor"
+  ],
+  "date": "2026-11-30",
+  "thumb": ".grid",
+  "thumbAt": 2.6,
+  "useCases": [
+    "app",
+    "saas",
+    "content"
+  ],
+  "cost": "light",
+  "costNote": "svg",
+  "notes": [
+    {
+      "code": "morphSVG: { shape: d, shapeIndex: 'auto' }",
+      "text": {
+        "zh-TW": "MorphSVG 把目前的路徑補間成另一段路徑，兩個圖示的點數、子路徑數量不一樣也可以。shape 直接給路徑字串，不需要把另一個圖示也放進 HTML。shapeIndex: 'auto' 讓它找起點對齊得最好的方式，形狀才不會在中途扭成一團。",
+        "en": "MorphSVG tweens the current path into another, even when the two icons have different point and subpath counts. shape takes the path string directly, so the other icon never has to be in the HTML. shapeIndex: 'auto' picks the best starting-point alignment so the shape doesn't twist into a knot mid-way."
+      }
+    },
+    {
+      "code": "map: 'complexity'",
+      "text": {
+        "zh-TW": "Phosphor Light 的圖示是「外框＋內框」的鏤空路徑。MorphSVG 預設照大小配對子路徑，播放變暫停時內框會被配到外框，中途洞被填滿、變成一團實心。改用 complexity（照子路徑的複雜度配對）後外框對外框、內框對內框，全程維持鏤空。換成其他圖示時，先在 0.2～0.6 的進度看看中段的形狀再決定。",
+        "en": "Phosphor Light icons are hollow paths (outer contour plus inner hole). MorphSVG pairs subpaths by size by default, so play-to-pause matched a hole to an outline and briefly filled solid. map: 'complexity' pairs outline with outline and hole with hole, staying hollow throughout. For other icons, check the shape at 20–60% progress before choosing."
+      }
+    },
+    {
+      "code": "rays: scale 0.4, opacity 0, svgOrigin: '128 128'",
+      "text": {
+        "zh-TW": "太陽有十段子路徑（八根光芒＋圓環的內外框），月亮只有兩段，硬變會很亂。所以把官方路徑拆成「圓環」和「光芒」兩個 path（只是分開原本的子路徑，形狀沒改）：圓環變形成月亮，光芒以圖示中心（svgOrigin）縮小淡出，再整個轉一點角度，像太陽落下。",
+        "en": "The sun has ten subpaths (eight rays plus the ring's inner and outer contour) while the moon has two, so a direct morph gets messy. The official path is split into a ring and a rays path (just separating existing subpaths, shapes untouched): the ring morphs into the moon while the rays shrink and fade around the icon's centre (svgOrigin), with a slight rotation like a setting sun."
+      }
+    },
+    {
+      "code": "bookmark (Light) → bookmark (Fill)",
+      "text": {
+        "zh-TW": "選對一組好變的圖示比調參數重要。原本試了「複製 → 打勾」，但複製有兩個洞、打勾沒有洞，怎麼配對中途都會糊掉，所以換掉了。書籤外框變實心時，洞由下往上收起來，看起來就像被填滿，剛好是「已收藏」要傳達的意思；實心圖示只用在這種「選中」狀態，顏色也換成強調色。",
+        "en": "Choosing a pair that morphs well matters more than tuning. Copy-to-check was tried first, but copy has two holes and the check none, so every pairing turned to mush mid-way and it was dropped. A bookmark outline turning solid closes its hole from the bottom up, which reads as filling — exactly what 'saved' means. The Fill icon is used only for this selected state, in the accent colour."
+      }
+    },
+    {
+      "code": "aria-label / aria-pressed / aria-expanded",
+      "text": {
+        "zh-TW": "播放、主題這類按鈕，名稱寫「按下去會怎樣」（Play → Pause）；收藏是開關，用 aria-pressed；新增展開東西，用 aria-expanded。狀態文字在按下的當下就換，另外寫進 aria-live。開「減少動態」時變形時間是 0，圖示直接換成另一個。",
+        "en": "Action buttons like play and theme are named for what pressing will do (Play → Pause); save is a toggle so it uses aria-pressed; add opens something so it uses aria-expanded. Status text updates on press and is announced via aria-live. With reduced motion the morph duration is 0 and the icon simply swaps."
+      }
+    }
+  ]
+}

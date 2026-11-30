@@ -1,0 +1,73 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; width: min(100%, 880px); }
+.card {
+  display: grid; justify-items: center; gap: 10px; text-align: center;
+  padding: 24px 16px 20px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.morph-btn {
+  display: grid; place-items: center;
+  width: clamp(84px, 12vw, 112px); height: clamp(84px, 12vw, 112px);
+  border: 1px solid var(--line-strong); background: none; color: var(--text); cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.morph-btn:hover { background: var(--surface-2); border-color: var(--text); }
+.morph-btn:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 3px; }
+.morph-btn svg { width: 56%; height: 56%; overflow: visible; fill: currentColor; }
+/* 已收藏：實心書籤用強調色（「選中」的狀態才用強調色） */
+.morph-btn[aria-pressed="true"] { color: var(--accent-fg); }
+
+.pair { font: 500 15px/1.2 "Poppins", sans-serif; }
+.pair span { color: var(--muted); margin: 0 4px; }
+.state { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--accent-fg); letter-spacing: 0.04em; }
+
+/* 窄一點排成 2 × 2，按鈕也縮小，四張在手機的預覽框裡也放得下 */
+@media (max-width: 640px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .card { padding: 14px 10px 12px; gap: 8px; }
+  .morph-btn { width: 64px; height: 64px; }
+  .pair { font-size: 13px; }
+}
