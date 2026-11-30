@@ -66,13 +66,13 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
 .site-header .container{align-self:stretch} /* 撐滿頁首的高度：刻度才會一路碰到最底下的線 */
 .site-header .container > *{align-self:center}
 .site-header .container > .site-nav,.site-header .container > .header-end{align-self:stretch}
-.site-nav{flex:1;min-width:0;margin-left:clamp(16px,6vw,96px)}
+.site-nav{--nav-pad:clamp(10px,1.4vw,16px);flex:1;min-width:0;margin-left:clamp(16px,6vw,96px)}
 .site-nav ol{list-style:none;height:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)} /* 有幾項就分成幾格 */
 .site-nav li{position:relative;display:flex}
 /* 連結撐滿整格（從這一格的刻度到下一格的刻度）：點擊範圍大，反白也是整格 */
 /* 刻度：貼著項目左邊，從底線往上長；目前這一頁和滑過時變長、變亮 */
 .site-nav li::after{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--line);transform-origin:50% 100%;transition:transform .9s var(--ease-out) calc(var(--i, 0) * 70ms);z-index:1} /* 刻度撐滿整格高（和右邊按鈕的分隔線一樣） */
-.site-nav a{position:relative;flex:1;display:flex;align-items:center;height:100%;padding:0 16px;font-size:14px;line-height:1;color:var(--text);white-space:nowrap;overflow:hidden;isolation:isolate}
+.site-nav a{position:relative;flex:1;display:flex;align-items:center;height:100%;padding:0 var(--nav-pad);font-size:14px;line-height:1;color:var(--text);white-space:nowrap;overflow:hidden;isolation:isolate}
 /* 反白：一塊主文字色的底由下往上長滿這一格，文字換成背景色 */
 .site-nav a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--text);transform:scaleY(0);transform-origin:50% 100%;transition:transform .5s var(--ease-out)}
 .site-nav a:hover::before,.site-nav a:focus-visible::before{transform:scaleY(1)}
@@ -128,7 +128,12 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
   .site-nav{display:none}
   .menu-toggle{display:grid;color:var(--text)}
 }
-@media (min-width:600px){.site-menu{display:none}}
+/* 寬度夠、但選單文字放不下時（例如較長的語系、右邊按鈕比較多）：header.js 在 <html> 加 nav-compact，改用漢堡選單
+   尺規選單只是藏起來（visibility），仍然佔著位置：header.js 才量得到每一格的寬度，判斷什麼時候放得下、可以換回來 */
+html.nav-compact .site-nav{visibility:hidden}
+html.nav-compact .nav-fill{opacity:0}
+html.nav-compact .menu-toggle{display:grid;color:var(--text)}
+@media (min-width:600px){html:not(.nav-compact) .site-menu{display:none}}
 @media (prefers-reduced-motion:reduce){
   .site-nav a::before,.nav-roll span,.site-nav li::after{transition:none}
 }

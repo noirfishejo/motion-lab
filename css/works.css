@@ -72,7 +72,7 @@
 .refine{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:var(--grid-gap)}
 .tech-filter{display:flex;align-items:center;gap:12px;min-width:0}
 .tech-label{flex:none;font:400 var(--fs-label)/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.tech-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.tech-chips{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0} /* relative：數字前讀屏用的隱藏文字（絕對定位）以這一排為基準，才會被裁在這一排裡；不加的話會把整頁撐寬、可以往右捲 */
 .tech-chips::-webkit-scrollbar{display:none}
 .tech-chips .chip{flex:none}
 .tech-chips .chip sup{margin-left:3px;font-size:9px;color:var(--muted)}
