@@ -1,0 +1,108 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+  --pad: clamp(16px, 4vw, 40px);
+  --axis-y: 20px;          /* 軸線離時間軸頂端多遠 */
+  --ms-w: min(46vw, 320px); /* 每一年的寬度＝點和點的間距；不超過半個畫面，亮著的那年才一直完整看得到 */
+  --play-x: calc(50vw - var(--ms-w) / 2); /* 讀取線的位置：點在這裡時，那一年的卡片剛好置中 */
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.tag { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--accent-fg); }
+
+/* ── 固定的那一段：一個畫面高，上面標題和尺規、下面是時間軸 ── */
+.timeline {
+  height: 100vh; height: 100svh;
+  display: grid; grid-template-rows: auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr); /* 不加的話，固定結束後欄寬會被很長的軌道撐開，尺規也跟著變寬 */
+  gap: clamp(12px, 3vh, 32px);
+  padding: clamp(16px, 5vh, 48px) 0 0;
+  overflow: hidden;
+}
+.tl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 var(--pad); }
+.tl-head h1 { font: 500 clamp(24px, 4vw, 40px)/1.1 "Poppins", sans-serif; letter-spacing: -0.02em; }
+
+/* ── 年份尺規 ── */
+.ruler { position: relative; margin: 0 var(--pad); border-bottom: 1px solid var(--line); }
+.ruler-list { list-style: none; display: flex; justify-content: space-between; }
+.year {
+  min-width: 24px; min-height: 36px; padding: 8px 4px;
+  border: 0; background: none; cursor: pointer;
+  font: 400 12px/1 "JetBrains Mono", monospace; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.year:hover { color: var(--text); }
+.year.is-active { color: var(--text); }
+.year:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
+/* 窄螢幕只留後兩位數（讀屏仍然讀 aria-label 的完整年份） */
+@media (max-width: 479px) { .y-cent { display: none; } }
+/* 目前年份的亮線：位置和寬度由 GSAP 滑過去 */
+.ruler-ind { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--accent-fg); }
+
+/* ── 時間軸 ── */
+/* 時間軸在剩下的高度裡垂直置中 */
+.stage { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding-bottom: clamp(16px, 5vh, 48px); }
+.rail { position: relative; }
+/* 固定的讀取線：離它最近的點就是「現在」 */
+.playhead {
+  position: absolute; left: var(--play-x); top: calc(var(--axis-y) - 14px); z-index: 1;
+  width: 1px; height: 28px; background: var(--accent-fg);
+}
+.track {
+  position: relative;   /* 每個年份的 offsetLeft 以軌道為準 */
+  display: flex; width: max-content;
+  padding-left: var(--play-x); /* 第一個點一開始就在讀取線上 */
+  padding-right: 50vw;
+  will-change: transform;
+}
+.axis { position: absolute; top: var(--axis-y); height: 1px; background: var(--line-strong); } /* left／width 由 JS 量好：從第一個點到最後一個點 */
+/* 走過的那段軸線：scaleX 跟著捲動從左邊長出來 */
+.axis-fill { position: absolute; inset: -0.5px 0; background: var(--accent-fg); transform: scaleX(0); transform-origin: left center; }
+
+/* 每個年份：點在左緣，寬度剛好接到下一個點，所以點和點的間距都一樣 */
+.ms { position: relative; flex: none; width: var(--ms-w); padding: calc(var(--axis-y) + 28px) 16px 0 0; }
+.ms-dot {
+  position: absolute; left: -5px; top: calc(var(--axis-y) - 5px); z-index: 2;
+  width: 11px; height: 11px;
+  background: var(--bg); border: 1px solid var(--line-strong);
+}
+.ms.is-past .ms-dot { background: var(--accent-fg); border-color: var(--accent-fg); }
+.ms.is-active .ms-dot { background: var(--accent); border-color: var(--accent-fg); }
+.ms-body { display: grid; gap: 8px; opacity: 0.35; }
+.ms-year { font: 500 clamp(28px, 6vh, 48px)/1 "Poppins", sans-serif; letter-spacing: -0.03em; }
+.ms-body h2 { font: 500 17px/1.3 "Inter Tight", sans-serif; }
+.ms-body p { max-width: 30ch; font-size: clamp(13px, 1.4vw + 8px, 14px); line-height: 1.55; color: var(--muted); }
+
+.outro { min-height: 60vh; display: grid; place-items: center; padding: 24px; color: var(--muted); text-align: center; }

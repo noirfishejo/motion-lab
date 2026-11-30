@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Horizontal timeline with year highlight</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <!-- 整段固定在畫面上，往下捲時時間軸往左走；中間那條線經過的年份就是「現在」 -->
+    <section class="timeline" aria-labelledby="tl-title">
+      <header class="tl-head">
+        <h1 id="tl-title">Our story</h1>
+        <span class="tag">2019 — 2026</span>
+      </header>
+
+      <!-- 年份尺規：目前年份底下的亮線會滑過去；點年份直接捲到那一年 -->
+      <nav class="ruler" aria-label="Jump to year">
+        <ol class="ruler-list">
+          <li><button class="year" type="button" aria-label="2019"><span class="y-cent">20</span>19</button></li>
+          <li><button class="year" type="button" aria-label="2020"><span class="y-cent">20</span>20</button></li>
+          <li><button class="year" type="button" aria-label="2021"><span class="y-cent">20</span>21</button></li>
+          <li><button class="year" type="button" aria-label="2022"><span class="y-cent">20</span>22</button></li>
+          <li><button class="year" type="button" aria-label="2023"><span class="y-cent">20</span>23</button></li>
+          <li><button class="year" type="button" aria-label="2024"><span class="y-cent">20</span>24</button></li>
+          <li><button class="year" type="button" aria-label="2025"><span class="y-cent">20</span>25</button></li>
+          <li><button class="year" type="button" aria-label="2026"><span class="y-cent">20</span>26</button></li>
+        </ol>
+        <span class="ruler-ind" aria-hidden="true"></span>
+      </nav>
+
+      <div class="stage">
+        <div class="rail">
+        <div class="playhead" aria-hidden="true"></div>
+        <div class="track">
+          <div class="axis" aria-hidden="true"><div class="axis-fill"></div></div>
+          <article class="ms">
+            <span class="ms-dot" aria-hidden="true"></span>
+            <div class="ms-body"><span class="ms-year">2019</span><h2>Studio opens</h2><p>Two designers, one desk and a lot of keyframes.</p></div>
+          </article>
+          <article class="ms">
+            <span class="ms-dot" aria-hidden="true"></span>
+            <div class="ms-body"><span class="ms-year">2020</span><h2>First client app</h2><p>A banking app where every transition had a job.</p></div>
+          </article>
+          <article class="ms">
+            <span class="ms-dot" aria-hidden="true"></span>
+            <div class="ms-body"><span class="ms-year">2021</span><h2>Design system</h2><p>Tokens for colour, type and, finally, motion.</p></div>
+          </article>
+          <article class="ms">
+            <span class="ms-dot" aria-hidden="true"></span>
+            <div class="ms-body"><span class="ms-year">2022</span><h2>Motion team</h2><p>Three people whose only job is how things move.</p></div>
+          </article>
+          <article class="ms">
+            <span class="ms-dot" aria-hidden="true"></span>
+            <div class="ms-body"><span class="ms-year">2023</span><h2>Open-source kit</h2><p>Our easing presets, free for anyone to use.</p></div>
+          </article>
+          <article class="ms">
+            <span class="ms-dot" aria-hidden="true"></span>
+            <div class="ms-body"><span class="ms-year">2024</span><h2>100 projects</h2><p>From onboarding flows to full product launches.</p></div>
+          </article>
+          <article class="ms">
+            <span class="ms-dot" aria-hidden="true"></span>
+            <div class="ms-body"><span class="ms-year">2025</span><h2>New studio</h2><p>More desks, a bigger screen, the same keyframes.</p></div>
+          </article>
+          <article class="ms">
+            <span class="ms-dot" aria-hidden="true"></span>
+            <div class="ms-body"><span class="ms-year">2026</span><h2>Motion Lab</h2><p>Every practice we learned from, in one place.</p></div>
+          </article>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="outro"><p>And the next chapter starts here.</p></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
