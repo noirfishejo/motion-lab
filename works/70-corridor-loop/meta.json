@@ -1,0 +1,68 @@
+{
+  "title": {
+    "zh-TW": "3D 走廊無限捲動與鏡頭轉向",
+    "en": "3D corridor infinite scroll with camera turns"
+  },
+  "short": {
+    "zh-TW": "3D 走廊",
+    "en": "3D corridor"
+  },
+  "summary": {
+    "zh-TW": "畫面是一條 CSS 3D 走廊，滾輪或滑動推著鏡頭往前飛：五個步驟一站一站出現，飛行途中鏡頭往旁邊轉、上下傾，兩側飄著動態用語；停手時自動停到最近一站。最後一站之後接回第一站，永遠走不完。方向鍵和右下角按鈕也能前後跳。示範會自己往前飛兩站。",
+    "en": "The view is a CSS 3D corridor and the wheel or a swipe pushes the camera forward: five steps appear one station at a time, the camera turns and tilts in flight, and motion terms float along the sides; letting go settles on the nearest station. After the last station it loops back to the first, so it never ends. Arrow keys and the corner buttons step back and forth. The demo flies forward two stations."
+  },
+  "topic": "scroll",
+  "tech": "Observer",
+  "tags": [
+    "gsap.ticker",
+    "perspective",
+    "preserve-3d",
+    "modulo loop",
+    "onStop"
+  ],
+  "date": "2026-11-30",
+  "thumbAt": 1.0,
+  "useCases": [
+    "brand",
+    "launch"
+  ],
+  "cost": "medium",
+  "costNote": "3d",
+  "notes": [
+    {
+      "code": "rel = mod(it.z - camZ + BEHIND, L) - BEHIND",
+      "text": {
+        "zh-TW": "無限循環的關鍵只有這一行：每個東西「在鏡頭前面多遠」用走廊總長 L 取餘數。剛經過鏡頭的東西（rel 小於 −BEHIND）會直接繞到最遠處，鏡頭的位置可以一直往前加，走廊永遠走不完，也沒有接縫。遠處用透明度做成霧，繞過去的那一瞬間看不到。",
+        "en": "The whole loop is this line: each item's distance ahead of the camera is taken modulo the corridor length L. Anything just passed (rel below −BEHIND) wraps to the far end, so the camera position can grow forever with no seam. Distance fades into fog, so the wrap itself is never visible."
+      }
+    },
+    {
+      "code": "Observer.create({ type: 'wheel,touch', wheelSpeed: -1, onStop })",
+      "text": {
+        "zh-TW": "頁面本身不捲動，Observer 把滾輪和觸控滑動統一成 deltaY，直接加到鏡頭的目標位置，所以不需要很長的捲動條，也天生沒有盡頭。wheelSpeed: -1 讓「滾輪往下」和「手指往上滑」同方向。onStop 在停手 0.18 秒後把目標對齊到最近一站，鏡頭不會停在兩站中間。",
+        "en": "The page itself never scrolls: Observer turns wheel and touch into one deltaY added straight to the camera target, so there's no tall scroll track and no end. wheelSpeed: -1 makes wheel-down and swipe-up go the same way. onStop snaps the target to the nearest station 0.18s after input stops, so the camera never rests between stations."
+      }
+    },
+    {
+      "code": "cam += gap * (1 - Math.exp(-FOLLOW * dt))",
+      "text": {
+        "zh-TW": "鏡頭用 gsap.ticker 每一格往目標靠近一點，離得越遠走越快、快到時自然慢下來。用 1 − e^(−速度 × 時間) 而不是固定比例，60fps 和 120fps 的螢幕走的距離一樣。目標被滾輪一直改也不用重建補間，比每次 gsap.to 輕。",
+        "en": "Each ticker frame moves the camera part of the way to its target, fast when far and easing in as it arrives. Using 1 − e^(−rate × time) instead of a fixed fraction keeps 60fps and 120fps screens moving the same distance, and a target the wheel keeps changing needs no new tween, which is lighter than calling gsap.to each time."
+      }
+    },
+    {
+      "code": "translateZ(persp) rotateY(yaw) … translateZ(-persp)",
+      "text": {
+        "zh-TW": "每一站左右上下錯開，鏡頭飛過去時往那一側轉、上下傾、微微側滾，sin(π × 進度) 讓停在站前面時是 0、飛到一半時最大。旋轉前先往前推一個 perspective 的距離再推回來，中心就在「眼睛」，看起來像轉頭，而不是整個世界繞著畫面轉。",
+        "en": "Stations are offset left/right and up/down, so the camera turns toward each, tilts and rolls slightly in flight; sin(π × progress) is 0 at a station and peaks halfway. Translating forward by the perspective distance before rotating and back after puts the pivot at the eye, so it reads as turning your head rather than the world spinning around the screen."
+      }
+    },
+    {
+      "code": "if (|px| − half < textBox.w && |py| < textBox.h) o *= 0.06",
+      "text": {
+        "zh-TW": "飄浮的字只是氣氛：先估它投影到畫面上的位置（perspective ÷ (perspective + 距離)），落在站點文字的範圍裡就幾乎透明，不和正在讀的字疊在一起。下一站在停站時也藏著，飛過去的路上才浮現。開「減少動態」時不進 3D，五站照順序排成一般頁面。",
+        "en": "Floating words are atmosphere only: their projected screen position (perspective ÷ (perspective + distance)) is estimated, and if it lands on the station text they go nearly transparent so nothing overlaps what you're reading. The next station stays hidden while you're parked and fades in during the flight. With reduced motion, there's no 3D; the five steps lay out as a normal page."
+      }
+    }
+  ]
+}

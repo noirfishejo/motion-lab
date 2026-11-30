@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>3D corridor infinite scroll</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 有動態時：畫面固定成 3D 空間，滾輪／滑動＝鏡頭往前飛，最後一站之後接回第一站
+       減少動態時：不進 3D，五站照順序排成一般的頁面（script.js 加上 is-3d 才進 3D） -->
+  <main class="corridor">
+    <h1 class="sr-only">Our method in five steps</h1>
+    <div class="stage">
+      <div class="camera">
+        <div class="words" aria-hidden="true"></div>
+        <div class="stations">
+          <section class="station" aria-labelledby="st-0"><p class="kicker"><span>01</span>Observe</p><h2 id="st-0">Watch real hands</h2><p class="text">Record how people actually tap, drag and hesitate before deciding what should move.</p></section>
+          <section class="station" aria-labelledby="st-1"><p class="kicker"><span>02</span>Sketch</p><h2 id="st-1">Draw the path</h2><p class="text">Plot where each element starts and lands. Motion is a route before it is a curve.</p></section>
+          <section class="station" aria-labelledby="st-2"><p class="kicker"><span>03</span>Prototype</p><h2 id="st-2">Build it rough</h2><p class="text">Get the timing on screen fast. Feel beats spec when you judge an ease.</p></section>
+          <section class="station" aria-labelledby="st-3"><p class="kicker"><span>04</span>Tune</p><h2 id="st-3">Shave the milliseconds</h2><p class="text">Shorten, soften, remove. Most motion gets better by doing less of it.</p></section>
+          <section class="station" aria-labelledby="st-4"><p class="kicker"><span>05</span>Ship</p><h2 id="st-4">Respect the setting</h2><p class="text">Check reduced motion, slow phones and keyboards, then let it go live.</p></section>
+        </div>
+      </div>
+    </div>
+
+    <!-- 左下角：第幾站；右下角：上一站／下一站 -->
+    <div class="hud">
+      <span class="hud-count" aria-hidden="true"><span class="hud-index">01</span> / 05</span>
+      <span class="hud-name" aria-live="polite">Observe</span>
+      <span class="hud-hint" aria-hidden="true"><i class="ph-light ph-mouse-scroll"></i> Scroll — it loops</span>
+      <span class="hud-nav">
+        <button type="button" class="prev" aria-label="Previous step"><i class="ph-light ph-caret-up" aria-hidden="true"></i></button>
+        <button type="button" class="next" aria-label="Next step"><i class="ph-light ph-caret-down" aria-hidden="true"></i></button>
+      </span>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

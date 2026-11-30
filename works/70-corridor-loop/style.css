@@ -1,0 +1,78 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+  --pad: clamp(16px, 4vw, 40px);
+  --persp: 900px;       /* 透視：數字越小，近大遠小越誇張（script.js 也會讀這個值） */
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── 站點（兩種模式共用） ── */
+.station { width: min(560px, 84vw); display: grid; gap: 12px; }
+.kicker { display: flex; gap: 10px; font: 400 12px/1 "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.kicker span { color: var(--accent-fg); }
+.station h2 { font: 500 clamp(30px, 6vw, 64px)/1.02 "Poppins", sans-serif; letter-spacing: -0.035em; }
+.text { max-width: 34ch; font-size: clamp(14px, 1.6vw, 17px); line-height: 1.65; color: var(--muted); }
+
+/* ── 一般頁面（減少動態、沒有 JS） ── */
+.stations { display: grid; gap: 64px; padding: 48px var(--pad) 96px; }
+.hud, .words { display: none; }
+
+/* ── 3D 模式 ── */
+.is-3d body { overflow: hidden; height: 100vh; touch-action: none; } /* 頁面本身不捲動：滾輪和滑動只推動鏡頭 */
+.is-3d .stage { position: fixed; inset: 0; overflow: hidden; perspective: var(--persp); perspective-origin: 50% 50%; }
+/* 鏡頭：放在畫面正中央、大小 0，所有東西相對它擺放；轉它就是轉動視角 */
+.is-3d .camera { position: absolute; left: 50%; top: 48%; width: 0; height: 0; transform-style: preserve-3d; }
+.is-3d .stations, .is-3d .words { display: block; position: absolute; left: 0; top: 0; padding: 0; transform-style: preserve-3d; }
+.is-3d .station, .is-3d .word { position: absolute; left: 0; top: 0; will-change: transform, opacity; backface-visibility: hidden; }
+
+/* 飄在空間裡的字：只是氣氛，顏色很淡；少數用強調色 */
+.word { font: 400 24px/1 "JetBrains Mono", monospace; color: var(--muted); white-space: nowrap; }
+.word.is-accent { color: var(--accent-fg); }
+
+.is-3d .hud {
+  display: flex; align-items: center; gap: 14px;
+  position: fixed; left: var(--pad); right: var(--pad); bottom: 16px; z-index: 5;
+  font: 400 12px/1.4 "JetBrains Mono", monospace; color: var(--muted);
+}
+.hud-count, .hud-name { color: var(--text); font-variant-numeric: tabular-nums; }
+.hud-hint { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.hud-hint i { font-size: 16px; }
+.hud-nav { display: inline-flex; border: 1px solid var(--line-strong); }
+.hud-nav button { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--text); font-size: 18px; cursor: pointer; }
+.hud-nav button + button { border-left: 1px solid var(--line-strong); }
+.hud-nav button:hover { color: var(--accent-fg); }
+.hud-nav button:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+@media (max-width: 520px) { .hud-hint { display: none; } .hud-nav { margin-left: auto; } }
