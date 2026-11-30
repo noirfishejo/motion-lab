@@ -3,7 +3,7 @@
 // 預覽＋可編輯的程式碼（改了會即時更新預覽）＋復原＋筆記
 // 原始程式碼直接讀 works/<id>/ 的檔案；按「存回檔案」才會寫回（需用 tools/serve.py 開啟）
 // ═══════════════════════════════════════════════
-import { initI18n, t, pick, list } from './i18n.js';
+import { initI18n, t, pick, list, lang } from './i18n.js';
 import { WORKS, TOPICS, searchText, matches } from './works.js';
 import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
@@ -60,6 +60,7 @@ if (!work) {
   await loadCode();
   setupTabs();
   setupCopy();
+  setupShare();
   setupToPreview();
   reveal();
 }
@@ -589,6 +590,19 @@ function setupCopy() {
   bind(document.getElementById('copyBtn'), () => { const v = values()[current] ?? ''; return current === 'js' ? stripDemo(v) : v; }, () => LANG_NAMES[current]);
   bind(document.getElementById('copyAllBtn'), () => buildHtml({ withBase: false, forCopy: true }), () => t('work.copiedAll'));
   labelCopy();
+}
+
+// ── 複製分享連結 ──────────────────────────────────
+// 分享 share/<練習>/（英文 share/<練習>/en/）：那一頁有這個練習自己的分享圖，真人打開會轉回這一頁
+// 在本機或區網開啟時，複製正式網站的網址（貼到社群才抓得到）
+const SITE = 'https://noirfishejo.github.io/motion-lab/';
+function setupShare() {
+  document.getElementById('shareBtn').addEventListener('click', async () => {
+    const base = location.hostname.endsWith('github.io') ? new URL('./', location.href).href : SITE;
+    const url = `${base}share/${work.id}/${lang === 'en' ? 'en/' : ''}`;
+    try { await copyText(url); toast(t('work.shareCopied')); announce(t('work.shareCopied')); }
+    catch { toast(t('work.copyFailed'), 'error'); announce(t('work.copyFailed')); }
+  });
 }
 
 // ── 手機：展開程式碼後，預覽整個捲出畫面時出現「看預覽」按鈕 ──

@@ -10,13 +10,17 @@
 什麼時候會執行：
 · tools/serve.py 啟動時、以及網頁要讀 works-data.js 時（有 meta.json 比它新就自動重新產生）
 · 也可以手動執行：python3 tools/build_works.py
+同時產生每個練習的分享頁 share/<練習>/index.html（中文）、share/<練習>/en/index.html（英文），見 build_share()
 """
-import json, os, glob
+import json, os, glob, shutil
+from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'js', 'works-data.js')
 # 只有作品頁用的欄位：不放進列表資料（作品頁讀 works/<id>/meta.json；縮圖工具也直接讀 meta.json）
 DETAIL = {'notes', 'useCases', 'cost', 'costNote', 'thumbAt', 'thumbEnd'}
+SITE = 'https://noirfishejo.github.io/motion-lab/'
+SHARE = os.path.join(ROOT, 'share')
 
 
 def meta_files():
@@ -51,7 +55,73 @@ def build():
                 '// 要改練習的名稱、說明、筆記：改 works/<練習>/meta.json，'
                 'tools/build_works.py 會重新產生這個檔案（serve.py 會自動執行）。\n'
                 f'export const WORKS = {body};\n')
+    build_share(works)
     return len(works)
+
+
+# ── 每個練習的分享頁 share/<練習>/（中文）和 share/<練習>/en/（英文） ──
+# LINE、Facebook 這類網站抓分享資訊時不會執行 JavaScript，work.html?id= 又是同一個靜態頁，
+# 所以每個練習要有一個自己的小頁面放標題、說明和分享圖（works/<練習>/og.jpg，由 make_og.py 產生）；
+# 真人打開會立刻轉到 work.html?id=（做法和 en/index.html 一樣）。作品頁的「複製分享連結」複製的就是這個網址
+def share_page(w, lang):
+    en = lang == 'en'
+    key = 'en' if en else 'zh-TW'
+    depth = '../../../' if en else '../../'
+    target = f"work.html?id={w['id']}" + ('&lang=en' if en else '')
+    url = f"{SITE}share/{w['id']}/" + ('en/' if en else '')
+    img_name = 'og-en.jpg' if en else 'og.jpg'
+    # 還沒產生練習分享圖時先用全站的
+    img = (f"{SITE}works/{w['id']}/{img_name}" if os.path.exists(os.path.join(ROOT, 'works', w['id'], img_name))
+           else SITE + ('og-en.png' if en else 'og.png'))
+    title = escape(f"{w['title'][key]} · Motion Lab")
+    desc = escape(w['summary'][key])
+    return f'''<!doctype html>
+<html lang="{'en' if en else 'zh-Hant'}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- ⚠ 自動產生的檔案（tools/build_works.py），請不要直接修改；改 works/{w['id']}/meta.json -->
+  <title>{title}</title>
+  <meta name="description" content="{desc}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Motion Lab">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{desc}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{img}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="{'en_US' if en else 'zh_TW'}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="{SITE}{escape(target)}">
+  <meta http-equiv="refresh" content="0; url={depth}{escape(target)}">
+  <script>location.replace('{depth}{target}' + location.hash);</script>
+  <style>body {{ background: #0B0D10; color: #F0F0F0; font-family: sans-serif; }}</style>
+</head>
+<body>
+  <p><a href="{depth}{escape(target)}" style="color: #6E83FF">{escape(w['title'][key])}</a></p>
+</body>
+</html>
+'''
+
+
+def build_share(works):
+    ids = {w['id'] for w in works}
+    os.makedirs(SHARE, exist_ok=True)
+    # 刪掉已隱藏、改名或刪除的練習留下的分享頁
+    for name in os.listdir(SHARE):
+        if name[:1].isdigit() and name not in ids:
+            shutil.rmtree(os.path.join(SHARE, name))
+    for w in works:
+        for lang, sub in (('zh', ''), ('en', 'en')):
+            folder = os.path.join(SHARE, w['id'], sub)
+            os.makedirs(folder, exist_ok=True)
+            path = os.path.join(folder, 'index.html')
+            page = share_page(w, lang)
+            # 內容沒變就不寫，版本紀錄才不會每次都多出幾十個修改
+            if not os.path.exists(path) or open(path, encoding='utf-8').read() != page:
+                with open(path, 'w', encoding='utf-8') as f:
+                    f.write(page)
 
 
 if __name__ == '__main__':

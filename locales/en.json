@@ -190,5 +190,8 @@
   "manage.empty.all": "No practices yet.",
   "manage.empty.shown": "Every practice is hidden.",
   "manage.empty.hidden": "Nothing is hidden — every practice is on the site.",
-  "works.gridTitle": "Practice list"
+  "works.gridTitle": "Practice list",
+  "work.share": "Share link",
+  "work.shareHint": "Copy this practice's share link; social posts show its own preview image",
+  "work.shareCopied": "Share link copied"
 }

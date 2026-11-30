@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>Practice share image</title>
+  <!-- 單一練習的分享預覽圖（分享 share/<練習>/ 網址到 LINE、Facebook、Slack 時顯示）
+       用 Chrome 截成 1200×630，存成 works/<練習>/og.jpg（中文）和 og-en.jpg（英文），執行 python3 tools/make_og.py <練習>
+       網站本身不會用到這一頁；網址參數：?id=<練習>&lang=en
+       數值照 tokens.css 的深色模式（截圖工具讀不到 CSS 變數以外的設定，所以這裡直接寫） -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter+Tight:wght@400&family=JetBrains+Mono&family=Noto+Sans+TC:wght@400;500&display=swap">
+  <style>
+    html, body { margin: 0; }
+    body {
+      width: 1200px; height: 630px; box-sizing: border-box; padding: 64px 64px 64px 72px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 560px; column-gap: 56px;
+      background: #0B0D10; color: #F0F0F0; -webkit-font-smoothing: antialiased;
+      font-family: "Inter Tight", "Noto Sans TC", sans-serif; overflow: hidden;
+    }
+    .text { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 12px; font: 600 26px/1 "Poppins", sans-serif; letter-spacing: -.03em; }
+    .brand i { width: 18px; height: 18px; background: #1733E5; }
+    .main { align-self: center; }
+    .topic { font: 400 17px/1 "JetBrains Mono", "Noto Sans TC", monospace; color: #8F8C85; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 22px; }
+    h1 { margin: 0; font: 500 54px/1.18 "Poppins", "Noto Sans TC", sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; font: 400 17px/1 "JetBrains Mono", monospace; }
+    .tags span { padding: 9px 12px; border: 1px solid #3B3E44; color: #8F8C85; }
+    .tags .tech { border-color: #6E83FF; color: #6E83FF; }
+    .shot { align-self: center; width: 560px; height: 350px; border: 1px solid #3B3E44; background: #14161A; overflow: hidden; }
+    .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  </style>
+</head>
+<body>
+  <div class="text">
+    <div class="brand"><i></i>Motion Lab</div>
+    <div class="main">
+      <p class="topic" id="topic"></p>
+      <h1 id="title"></h1>
+    </div>
+    <div class="tags" id="tags"></div>
+  </div>
+  <div class="shot"><img id="thumb" alt=""></div>
+  <script type="module">
+    const q = new URLSearchParams(location.search);
+    const id = q.get('id');
+    const lang = q.get('lang') === 'en' ? 'en' : 'zh-TW';
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+    const [meta, words] = await Promise.all([
+      fetch(`../works/${id}/meta.json`).then(r => r.json()),
+      fetch(`../locales/${lang}.json`).then(r => r.json()),
+    ]);
+    document.getElementById('topic').textContent = words[`topic.${meta.topic}`] || meta.topic;
+    document.getElementById('title').textContent = meta.title[lang];
+    document.getElementById('thumb').src = `../works/${id}/thumb-dark.jpg`;
+    // 標籤最多放三個（GSAP 功能＋前兩個技巧），太長的不放，避免換到第二排
+    const tags = [meta.tech, ...(meta.tags || []).filter(t => t.length <= 18).slice(0, 2)];
+    document.getElementById('tags').innerHTML = tags.map((t, i) =>
+      `<span${i === 0 ? ' class="tech"' : ''}></span>`).join('');
+    [...document.querySelectorAll('#tags span')].forEach((el, i) => { el.textContent = tags[i]; });
+    // 名稱太長時縮小字級，最多三行
+    await document.fonts.ready;
+    const h1 = document.getElementById('title');
+    let size = 54;
+    while (h1.scrollHeight > size * 1.18 * 3 + 2 && size > 34) { size -= 2; h1.style.fontSize = size + 'px'; }
+  </script>
+</body>
+</html>

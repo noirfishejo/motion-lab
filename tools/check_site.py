@@ -8,6 +8,7 @@
 #   3. 設計規範：元件 CSS 不寫死顏色（tokens.css 以外）、沒有圓角、不用已移除的 token
 #   4. 連結：頁面裡連到的 .html 檔都存在
 #   5. 會動的圖示：資料裡用到的 icon 都有存在 icons/<名稱>-light.svg
+#   6. 分享：顯示中的練習都有分享圖 og.jpg／og-en.jpg 和最新的分享頁 share/<練習>/；隱藏的練習沒有分享頁
 # 有問題時列出來並回傳 1；全部通過回傳 0
 # ═══════════════════════════════════════════════
 import json, re, sys
@@ -93,8 +94,30 @@ for f in (ROOT / 'js').glob('*.js'):
         if not (ROOT / 'icons' / f'{name}-light.svg').exists():
             bad(f'{f.relative_to(ROOT)}：圖示 {name} 沒有存在 icons/（從 @phosphor-icons/core 的 assets/light 下載 {name}-light.svg）')
 
+# ── 6. 練習的分享圖與分享頁（tools/make_og.py、tools/build_works.py 產生） ──
+sys.path.insert(0, str(ROOT / 'tools'))
+import build_works
+shown = set()
+for meta_path in sorted(ROOT.glob('works/[0-9]*/meta.json')):
+    try: m = json.loads(meta_path.read_text(encoding='utf-8'))
+    except Exception: continue
+    if m.get('hidden'): continue
+    d = meta_path.parent
+    shown.add(d.name)
+    w = {'id': d.name, **m}
+    for img in ['og.jpg', 'og-en.jpg']:
+        if not (d / img).exists():
+            bad(f'{d.name}: 沒有分享圖 {img}（python3 tools/make_og.py {d.name}）')
+    for lang, page in (('zh', d.name + '/index.html'), ('en', d.name + '/en/index.html')):
+        f = ROOT / 'share' / page
+        if not f.exists() or f.read_text(encoding='utf-8') != build_works.share_page(w, lang):
+            bad(f'share/{page} 不存在或不是最新（python3 tools/build_works.py）')
+for f in (ROOT / 'share').glob('[0-9]*') if (ROOT / 'share').exists() else []:
+    if f.name not in shown:
+        bad(f'share/{f.name}/ 是隱藏或不存在的練習，不該有分享頁（python3 tools/build_works.py）')
+
 if problems:
     print(f'有 {len(problems)} 個問題：')
     for p in problems: print('  · ' + p)
     sys.exit(1)
-print('靜態檢查全部通過：語系、練習資料、設計規範、連結、圖示')
+print('靜態檢查全部通過：語系、練習資料、設計規範、連結、圖示、分享頁')

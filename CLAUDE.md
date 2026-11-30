@@ -56,7 +56,7 @@
 ## 新增作品
 待做的練習依序列在 `待做練習.md`。請照 `新增作品.md` 的步驟：複製 `works/_template`，填該資料夾的 `meta.json`（serve.py 會自動把列表用的欄位合成 `js/works-data.js`，不要直接改它；重點筆記、適用情境、縮圖設定不放進去，作品頁打開時才讀該練習的 meta.json，所以每頁載入的資料不會隨練習數暴增），再執行 `python3 tools/make_thumbs.py <練習>` 產生首頁縮圖。
 
-首頁縮圖是靜態圖片（每個練習 `thumb-dark.jpg`／`thumb-light.jpg`），滑鼠停在卡片上才載入真的練習。分享預覽圖是根目錄的 `og.png`（中文）和 `og-en.png`（英文），執行 `python3 tools/make_og.py` 產生（練習數量自動帶入）。英文版的分享連結是 `…/motion-lab/en/`（`en/index.html` 放英文的分享資訊，真人打開會轉到 `?lang=en`）。
+首頁縮圖是靜態圖片（每個練習 `thumb-dark.jpg`／`thumb-light.jpg`），滑鼠停在卡片上才載入真的練習。分享預覽圖是根目錄的 `og.png`（中文）和 `og-en.png`（英文），執行 `python3 tools/make_og.py` 產生（練習數量自動帶入）。英文版的分享連結是 `…/motion-lab/en/`（`en/index.html` 放英文的分享資訊，真人打開會轉到 `?lang=en`）。每個練習也有自己的分享圖 `works/<練習>/og.jpg`／`og-en.jpg`（`python3 tools/make_og.py <練習>`，版面 `tools/og-work.html`：深色底、縮圖、名稱、分類、GSAP 功能）；因為社群爬蟲不跑 JS、`work.html?id=` 只會顯示全站圖，`tools/build_works.py` 會替每個顯示中的練習產生靜態分享頁 `share/<練習>/`（英文 `share/<練習>/en/`，放 og meta，真人打開轉到 `work.html?id=`），隱藏的練習沒有分享圖和分享頁；作品頁標題區右邊的「分享連結」按鈕複製這個網址（在本機開時複製正式網站網址）。
 
 ## 版本管理
 - 使用 git，每個改版主題開一個分支。

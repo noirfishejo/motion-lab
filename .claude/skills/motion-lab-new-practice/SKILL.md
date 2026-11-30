@@ -91,9 +91,11 @@ python3 tools/make_thumbs.py <id>
   沒設 `thumbAt` 時是等約 4.5 秒（虛擬時間）後截圖，示範不一定播得到，示範中段最好看的練習直接設 `thumbAt`。
   **`thumbAt` 最多約 4 秒**：工具每 16ms 推一格、整個截圖只有約 4.5 秒，設更大也推不到（「打字效果」踩過）。想截的畫面要排在示範的前 4 秒內。
 ```bash
-python3 tools/make_og.py
+python3 tools/make_og.py <id>
 ```
-- 分享圖（og.png、og-en.png）上的練習數會自動更新。
+- 產生這個練習的分享圖 `works/<id>/og.jpg`、`og-en.jpg`（版面 `tools/og-work.html`，要先有縮圖），並更新全站分享圖（og.png、og-en.png）的練習數，最後重建分享頁 `share/<id>/`、`share/<id>/en/`。
+- 用 Read 打開 `works/<id>/og.jpg`、`og-en.jpg` 看：名稱沒有被截斷、縮圖看得出效果。
+- `share/<id>/` 是 `tools/build_works.py` 產生的，和分享圖一起 commit，不要手改。
 - 從 `待做練習.md` 刪掉這一項（或在開頭的說明補一句「清單外另做了…」）。
 - 新用到的 GSAP 技巧如果改變了動態規則，DESIGN.md 第 8 節和 `js/guide-data.js` 一起更新。
 

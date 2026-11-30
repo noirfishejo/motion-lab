@@ -190,5 +190,8 @@
   "manage.empty.all": "還沒有練習。",
   "manage.empty.shown": "所有練習都隱藏了。",
   "manage.empty.hidden": "沒有隱藏的練習，全部都顯示在網站上。",
-  "works.gridTitle": "作品列表"
+  "works.gridTitle": "作品列表",
+  "work.share": "分享連結",
+  "work.shareHint": "複製這個練習的分享網址，貼到社群會顯示練習的預覽圖",
+  "work.shareCopied": "已複製分享連結"
 }

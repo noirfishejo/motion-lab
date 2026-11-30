@@ -24,6 +24,13 @@
 .work-info p{color:var(--muted);max-width:60ch;font-size:var(--fs-small);line-height:1.7}
 .work-facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .work-facts .date{font:400 12px/1 var(--font-mono);color:var(--muted)}
+/* 分享、收藏：靠右 */
+.work-actions{display:flex;gap:8px;margin-left:auto}
+/* 手機：只留圖示（文字還在，讀屏照樣唸得到），和分類、日期排在同一行 */
+@media (max-width:599px){
+  .work-actions .btn{width:var(--tap);padding:0;justify-content:center}
+  .work-actions .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 
 /* ── 主體 ── */
 .work-body{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
