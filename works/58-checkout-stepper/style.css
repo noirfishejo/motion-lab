@@ -1,0 +1,108 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;      /* 填色：完成的方塊、主要按鈕（上面放白字） */
+  --accent-ink: #FFFFFF;
+  --accent-hover: #2E48F0;
+  --accent-fg: #6E83FF;   /* 深色底上的線和字：連接線、目前步驟的外框 */
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */ /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.stage { width: min(520px, 100%); padding: 32px 16px; }
+.checkout { display: grid; gap: 24px; padding: 24px 20px; background: var(--surface); border: 1px solid var(--line); }
+
+/* ── 步驟條：方塊＋連接線在第一列，名稱在第二列；最後一步沒有線，所以不撐開 ── */
+.steps { list-style: none; display: flex; }
+.step { flex: 1; display: grid; grid-template-columns: auto 1fr; align-items: center; row-gap: 8px; }
+.step:last-child { flex: none; }
+.label { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.step.is-current .label, .step.is-done .label { color: var(--text); }
+
+.marker {
+  position: relative; display: grid; place-items: center;
+  width: 32px; height: 32px; overflow: hidden;
+  border: 1px solid var(--line-strong);
+  font: 400 13px/1 "JetBrains Mono", monospace; color: var(--muted);
+  /* 外框和文字顏色直接換（不加 transition）：換的那一刻方塊會彈一下，已經看得出變化 */
+}
+.step.is-current .marker { border-color: var(--accent-fg); color: var(--text); }
+.step.is-done .marker { border-color: var(--accent); }
+.marker:disabled { cursor: default; }
+.step.is-done .marker:hover .fill { background: var(--accent-hover); }
+/* 方塊裡疊三層：填色（從左邊長出來）、數字（往上離開）、勾勾（由左往右擦出來） */
+.fill { position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+.num, .check { position: relative; grid-area: 1 / 1; }
+.check { font-size: 18px; color: var(--accent-ink); clip-path: inset(0 100% 0 0); }
+
+/* 連接線：灰色底線上面再畫一條藍線（DrawSVG） */
+.link { width: calc(100% - 16px); height: 2px; margin: 0 8px; overflow: visible; }
+.link line { stroke-width: 2; }
+.link-track { stroke: var(--line); }
+.link-line { stroke: var(--accent-fg); }
+
+/* ── 每一步的內容：全部疊在同一格，外框高度固定成最高的那一頁 ── */
+.panes { display: grid; }
+.pane { grid-area: 1 / 1; display: grid; align-content: start; gap: 14px; }
+.pane-title { font: 500 18px/1.3 "Poppins", sans-serif; letter-spacing: -0.01em; }
+.rows { display: grid; border-top: 1px solid var(--line); }
+.rows div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.rows dt { color: var(--muted); }
+.rows dd { text-align: right; }
+.pane-done { justify-items: center; align-content: center; text-align: center; gap: 8px; }
+.done-icon { font-size: 44px; color: var(--accent-fg); }
+.done-text { font: 400 12px/1.4 "JetBrains Mono", monospace; color: var(--muted); }
+
+/* ── 上一步／下一步 ── */
+.actions { display: flex; justify-content: space-between; gap: 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; font-size: 14px; font-weight: 400; transition: background-color .2s, border-color .2s, opacity .2s; }
+.btn-ghost { border: 1px solid var(--line-strong); }
+.btn-ghost:hover { border-color: var(--text); }
+.btn-primary { margin-left: auto; background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn-ghost:disabled:hover { border-color: var(--line-strong); }
+
+/* 很窄的預覽：步驟名稱縮小，方塊之間的線短一點 */
+@media (max-width: 360px) {
+  .checkout { padding: 20px 16px; }
+  .marker { width: 28px; height: 28px; }
+  .link { margin: 0 4px; width: calc(100% - 8px); }
+  .label { font-size: 11px; }
+}

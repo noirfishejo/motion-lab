@@ -53,6 +53,8 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
   `const SHOW_MARKERS = window.SHOW_MARKERS ?? new URLSearchParams(location.search).has('markers');`
 - GSAP 外掛（SplitText、Flip、DrawSVG…）在 index.html 從 CDN 載入並 `gsap.registerPlugin()`；寫法參考 `gsap-core`、`gsap-plugins`、`gsap-scrolltrigger`、`gsap-performance` skill。
 - 中文用 SplitText 時拆 `chars`，不要拆 `words`。
+- **狀態 class（is-current、is-done…）在事件當下就設好，不要放進 timeline 的 `.call()`**；顏色變化也不要靠 CSS transition。
+  縮圖工具的 `thumbAt` 會手動推進 GSAP 時間，`.call()` 可能被跳過、CSS transition 不會前進，縮圖會停在舊狀態（「結帳步驟條」踩過）。
 
 ## 3. 填 meta.json（serve.py 會自動合成 js/works-data.js，不要直接改它）
 | 欄位 | 規則 |
@@ -81,6 +83,7 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
 python3 tools/make_thumbs.py <id>
 ```
 - 用 Read 打開 `works/<id>/thumb-dark.jpg`、`thumb-light.jpg` 看：截到的是不是效果最好看的那一刻；不是的話調 `thumb`／`thumbAt`／`thumbEnd` 再重跑。
+  沒設 `thumbAt` 時是等約 4.5 秒（虛擬時間）後截圖，示範不一定播得到，示範中段最好看的練習直接設 `thumbAt`。
 ```bash
 python3 tools/make_og.py
 ```

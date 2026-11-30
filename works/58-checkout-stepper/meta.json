@@ -1,0 +1,70 @@
+{
+  "title": {
+    "zh-TW": "結帳步驟條逐步畫線",
+    "en": "Checkout stepper progress line"
+  },
+  "short": {
+    "zh-TW": "結帳步驟條",
+    "en": "Checkout stepper"
+  },
+  "summary": {
+    "zh-TW": "四步的結帳流程：按下一步時，這一步的方塊填滿、數字換成勾勾，連接線一路畫到下一步；按上一步線會收回來。點已完成的步驟可以直接跳回去，內容依前進或後退的方向左右滑。示範會往前兩步、退回一步再往前。",
+    "en": "A four-step checkout: on Continue the current square fills, its number turns into a check and the line draws on to the next step; on Back the line retracts. Completed steps can be clicked to jump back, and the content slides in the direction you are going. The demo goes forward twice, back once, then forward again."
+  },
+  "topic": "forms",
+  "tech": "Timeline",
+  "tags": [
+    "DrawSVG",
+    "clip-path",
+    "autoAlpha",
+    "aria-current",
+    "aria-live"
+  ],
+  "date": "2026-11-30",
+  "thumb": ".checkout",
+  "thumbAt": 2.45,
+  "useCases": [
+    "ecommerce",
+    "saas",
+    "app"
+  ],
+  "cost": "light",
+  "costNote": "svg",
+  "notes": [
+    {
+      "code": "drawSVG: '0%' → '100%'",
+      "text": {
+        "zh-TW": "連接線是 SVG 的 line，DrawSVG 只改虛線的長度，線本身不用重算版面；灰色底線一直在，藍線畫在上面，看得出「還差多遠」。往回走時畫回 0%，線就從終點收回起點。",
+        "en": "The connector is an SVG line; DrawSVG only changes the dash length, so nothing reflows. A grey track stays underneath, so you can see how far is left. Going back draws it to 0%, retracting from the end."
+      }
+    },
+    {
+      "code": "complete(i) / undo(i) / activate(i)",
+      "text": {
+        "zh-TW": "每個方塊的變化拆成三個小 timeline，goTo() 再依方向排進同一條：往前是「完成 → 畫線 → 點亮下一步」，往回反過來「收線 → 取消完成」。一次跳好幾步也只是迴圈多排幾段，用 STEP_GAP 錯開。",
+        "en": "Each square's change is its own small timeline, and goTo() sequences them by direction: forward is complete → draw → activate, backward is retract → undo. Jumping several steps just loops over more pieces, offset by STEP_GAP."
+      }
+    },
+    {
+      "code": "tl?.progress(1)",
+      "text": {
+        "zh-TW": "動畫還沒播完又按一次，先把上一條跳到結尾再開始新的；不然兩條 timeline 同時改同一個方塊，數字和勾勾會疊在一起。",
+        "en": "If you click again mid-animation, the previous timeline jumps to its end first; otherwise two timelines would fight over the same square and leave the number and check overlapping."
+      }
+    },
+    {
+      "code": "clipPath: 'inset(0 100% 0 0)'",
+      "text": {
+        "zh-TW": "勾勾用 Phosphor 的圖示字型，不是 SVG 路徑，所以不能描邊；改用 clip-path 由左往右擦出來，看起來一樣是「一筆畫出來」，而且一樣只交給顯示卡處理。",
+        "en": "The check is a Phosphor icon font glyph, not a path, so it can't be stroked; a clip-path wipe from left to right reads the same as drawing it, and stays on the compositor."
+      }
+    },
+    {
+      "code": "display: grid; grid-area: 1 / 1",
+      "text": {
+        "zh-TW": "每一步的內容疊在同一格，外框高度永遠是最高的那一頁，換頁時按鈕不會上下跳。看不到的頁用 autoAlpha 藏起來、加上 inert，鍵盤和讀屏都不會進去。",
+        "en": "All step panes stack in one grid cell, so the card is always as tall as the tallest one and the buttons never jump. Hidden panes use autoAlpha plus inert, so keyboard and screen readers skip them."
+      }
+    }
+  ]
+}

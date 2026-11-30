@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Checkout stepper</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <!-- 結帳步驟條（假資料）：完成的步驟方塊填滿、數字換成勾勾，連接線一路畫到下一步；按上一步時線收回去 -->
+    <section class="checkout" aria-labelledby="checkout-title">
+      <h1 class="sr-only" id="checkout-title">Checkout</h1>
+
+      <ol class="steps">
+        <li class="step">
+          <button class="marker" type="button" aria-label="Cart">
+            <span class="fill"></span><span class="num">1</span><i class="ph-light ph-check check" aria-hidden="true"></i>
+          </button>
+          <svg class="link" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><line class="link-track" x1="0" y1="1" x2="100" y2="1"/><line class="link-line" x1="0" y1="1" x2="100" y2="1"/></svg>
+          <span class="label">Cart</span>
+        </li>
+        <li class="step">
+          <button class="marker" type="button" aria-label="Shipping">
+            <span class="fill"></span><span class="num">2</span><i class="ph-light ph-check check" aria-hidden="true"></i>
+          </button>
+          <svg class="link" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><line class="link-track" x1="0" y1="1" x2="100" y2="1"/><line class="link-line" x1="0" y1="1" x2="100" y2="1"/></svg>
+          <span class="label">Shipping</span>
+        </li>
+        <li class="step">
+          <button class="marker" type="button" aria-label="Payment">
+            <span class="fill"></span><span class="num">3</span><i class="ph-light ph-check check" aria-hidden="true"></i>
+          </button>
+          <svg class="link" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><line class="link-track" x1="0" y1="1" x2="100" y2="1"/><line class="link-line" x1="0" y1="1" x2="100" y2="1"/></svg>
+          <span class="label">Payment</span>
+        </li>
+        <li class="step">
+          <button class="marker" type="button" aria-label="Review">
+            <span class="fill"></span><span class="num">4</span><i class="ph-light ph-check check" aria-hidden="true"></i>
+          </button>
+          <span class="label">Review</span>
+        </li>
+      </ol>
+
+      <!-- 每一步的內容疊在同一格：外框高度＝最高的那一頁，換頁時不會跳 -->
+      <div class="panes">
+        <section class="pane" aria-label="Cart">
+          <h2 class="pane-title">Your cart</h2>
+          <dl class="rows">
+            <div><dt>Linen shirt × 1</dt><dd>$68</dd></div>
+            <div><dt>Canvas tote × 2</dt><dd>$48</dd></div>
+            <div><dt>Subtotal</dt><dd>$116</dd></div>
+          </dl>
+        </section>
+        <section class="pane" aria-label="Shipping">
+          <h2 class="pane-title">Shipping</h2>
+          <dl class="rows">
+            <div><dt>Name</dt><dd>Jamie Lee</dd></div>
+            <div><dt>Address</dt><dd>12 Harbor Rd, Taipei</dd></div>
+            <div><dt>Method</dt><dd>Standard · 3–5 days</dd></div>
+          </dl>
+        </section>
+        <section class="pane" aria-label="Payment">
+          <h2 class="pane-title">Payment</h2>
+          <dl class="rows">
+            <div><dt>Card</dt><dd>Visa ending 4242</dd></div>
+            <div><dt>Billing</dt><dd>Same as shipping</dd></div>
+            <div><dt>Receipt</dt><dd>Email</dd></div>
+          </dl>
+        </section>
+        <section class="pane" aria-label="Review">
+          <h2 class="pane-title">Review</h2>
+          <dl class="rows">
+            <div><dt>Items</dt><dd>3</dd></div>
+            <div><dt>Shipping</dt><dd>Free</dd></div>
+            <div><dt>Total</dt><dd>$116</dd></div>
+          </dl>
+        </section>
+        <section class="pane pane-done" aria-label="Order placed">
+          <i class="ph-light ph-check-circle done-icon" aria-hidden="true"></i>
+          <h2 class="pane-title">Order placed</h2>
+          <p class="done-text">#ML-2048 · Confirmation sent</p>
+        </section>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-ghost" type="button" data-back>Back</button>
+        <button class="btn btn-primary" type="button" data-next>Continue</button>
+      </div>
+
+      <!-- 讀屏軟體：換步驟時唸出「Step 2 of 4: Shipping」 -->
+      <p class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
