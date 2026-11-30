@@ -73,7 +73,7 @@
 /* 數字的遮罩：數字從下緣升上來 */
 .mask-line{display:block;overflow:hidden;padding-bottom:.08em}
 .mask-line > span{display:block}
-.story-section:first-child{padding-top:48px}
+.story-section:first-child{padding-top:calc(var(--header-h) + 32px)} /* 這段會固定在畫面頂端：上方要留出頁首的高度，第一行字才不會被頁首蓋住（和最新練習那段同樣寫法） */
 .story-head{display:grid;gap:12px}
 .story-head h2{font:500 var(--fs-h2)/1.15 var(--font-display);letter-spacing:-.02em}
 .story-head-row{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
