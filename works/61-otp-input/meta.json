@@ -1,0 +1,70 @@
+{
+  "title": {
+    "zh-TW": "驗證碼輸入框逐格跳動與錯誤搖晃",
+    "en": "OTP input with digit hops and error shake"
+  },
+  "short": {
+    "zh-TW": "驗證碼輸入",
+    "en": "OTP input"
+  },
+  "summary": {
+    "zh-TW": "六格驗證碼：每輸入一格，數字從下面升上來、格子跳一下，游標移到下一格；輸錯整排左右搖、變紅，再從最後一格往前清空；輸對六格變綠、由左到右波浪跳一下。可以貼上、刪除，示範會先打錯一組再打對。",
+    "en": "A six-cell verification code: each digit rises in from below as its cell hops and the caret moves on; a wrong code shakes the row, turns it red and clears from the last cell back; the right one turns green with a left-to-right wave. Paste and delete work too. The demo types a wrong code, then the right one."
+  },
+  "topic": "forms",
+  "tech": "Timeline",
+  "tags": [
+    "keyframes",
+    "stagger",
+    "delayedCall",
+    "autocomplete=one-time-code",
+    "aria-live"
+  ],
+  "date": "2026-11-30",
+  "thumb": ".card",
+  "thumbAt": 2.1,
+  "useCases": [
+    "saas",
+    "app",
+    "trust"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "<input autocomplete=\"one-time-code\" maxlength=\"6\">",
+      "text": {
+        "zh-TW": "真正的輸入框只有一個，透明地疊在六個格子上面；貼上、簡訊自動填入、刪除、讀屏都是瀏覽器原生的。格子只負責顯示和動畫，不用自己處理「跳到下一格」「刪除跳回上一格」這些容易出錯的焦點切換。",
+        "en": "There is only one real input, transparent over the six cells, so paste, SMS autofill, delete and screen readers all work natively. The cells only display and animate, so there's no fragile focus-hopping between six inputs."
+      }
+    },
+    {
+      "code": "if (value[i] !== shown[i]) fillCell(i) / clearCell(i)",
+      "text": {
+        "zh-TW": "每次輸入都和畫面上的數字逐格比對，只有變了的格子做動畫：打一個字跳一格，貼上六個字就六格一起跳，刪除只沉下最後一格，同一段程式處理所有情況。",
+        "en": "Each input is compared cell by cell with what's on screen and only changed cells animate: typing hops one cell, pasting six hops all six, deleting sinks just the last one, all from the same code."
+      }
+    },
+    {
+      "code": "keyframes: { x: [-10, 10, -8, 6, -3, 0] }",
+      "text": {
+        "zh-TW": "輸錯的搖晃用 keyframes 一次寫完，擺幅越來越小、ease: 'none' 讓每段等速，看起來像「搖頭」而不是彈簧；整排一起搖，比每格各自搖更清楚是「這組碼」錯了。",
+        "en": "The error shake is one keyframes tween with shrinking amplitude and ease: 'none' so each leg is even, reading as a head shake rather than a spring; shaking the whole row says the code as a whole is wrong."
+      }
+    },
+    {
+      "code": "stagger: 0.06 / clear from the last cell",
+      "text": {
+        "zh-TW": "對了六格由左到右波浪跳一下，像一路「打勾」過去；錯了停 0.9 秒讓人看清楚紅框，再從最後一格往前清空，和按刪除鍵的方向一致，游標自然回到第一格。",
+        "en": "On success the cells wave left to right like ticking each one off; on error it pauses 0.9 s so the red is seen, then clears from the last cell back, the same direction as pressing delete, leaving the caret at the first cell."
+      }
+    },
+    {
+      "code": "gsap.delayedCall(0.9, clear)",
+      "text": {
+        "zh-TW": "清空排在 delayedCall 裡，不放進 timeline 的 call：狀態 class（紅框、綠框）在驗證當下就換好，動畫只負責「怎麼變過去」，動畫被中斷或跳到結尾時狀態也不會錯。",
+        "en": "Clearing is scheduled with delayedCall rather than a timeline call: state classes (red, green) switch the moment the code is checked and the animation only shows the change, so interrupting or skipping it never leaves the wrong state."
+      }
+    }
+  ]
+}
