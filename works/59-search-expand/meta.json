@@ -8,8 +8,8 @@
     "en": "Search expand"
   },
   "summary": {
-    "zh-TW": "頁首右邊的放大鏡按下去，原地長成一整條搜尋框、蓋過導覽連結，下面的建議清單從上往下擦開、一項項浮上來；打字會篩選並標出符合的字。按 × 、Esc 或點外面就收回放大鏡。示範會打開、打出 lin 再收起。",
-    "en": "Tap the magnifier in the header and it grows in place into a full search field over the nav links, while suggestions wipe open below and rise in one by one; typing filters them and highlights the match. ×, Esc or clicking outside shrinks it back. The demo opens it, types “lin” and closes it."
+    "zh-TW": "頁首右邊的放大鏡按下去，原地長成一整條搜尋框、蓋過導覽連結（收回時再一路露出來），下面的建議清單從上往下擦開、一項項浮上來；打字會篩選並標出符合的字。按 × 、Esc 或點外面就收回放大鏡。示範會打開、打出 lin 再收起。",
+    "en": "Tap the magnifier in the header and it grows in place into a full search field that covers the nav links (and uncovers them on the way back), while suggestions wipe open below and rise in one by one; typing filters them and highlights the match. ×, Esc or clicking outside shrinks it back. The demo opens it, types “lin” and closes it."
   },
   "topic": "forms",
   "tech": "Flip",

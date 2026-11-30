@@ -36,19 +36,22 @@ function complete(i) {
     .to(m.querySelector('.fill'), { scaleX: 1, transformOrigin: '0% 50%', duration: 0.4, ease: EASE }, 0.05)
     .to(m.querySelector('.check'), { clipPath: 'inset(0 0% 0 0)', duration: 0.35, ease: 'power2.out' }, 0.2);
 }
-// 取消完成（往回走）：反過來，填色往右收、數字從下面回來
+// 取消完成（往回走）：反過來，填色往右收、數字在原位放大回來
 function undo(i) {
   const m = markers[i];
   return gsap.timeline()
     .to(m.querySelector('.check'), { clipPath: 'inset(0 100% 0 0)', duration: 0.2, ease: 'power2.in' })
     .to(m.querySelector('.fill'), { scaleX: 0, transformOrigin: '100% 50%', duration: 0.35, ease: EASE }, 0.1)
-    .fromTo(m.querySelector('.num'), { yPercent: 120, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.4, ease: EASE }, 0.15);
+    // 數字在原位放大出現（不從下面升上來）：和方塊的放大同時發生，一出現就在最終位置
+    .fromTo(m.querySelector('.num'), { yPercent: 0, scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.45, ease: 'back.out(2.5)' }, 0.15);
 }
 // 變成目前這一步：方塊從 0.8 彈回原尺寸（外框顏色由 CSS 的 class 換）
 function activate(i) {
   if (i >= LAST) return gsap.timeline();
   return gsap.timeline()
-    .fromTo(markers[i], { scale: 0.8 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
+    // immediateRender: false：fromTo 放在 timeline 裡預設會「建立當下」就先縮成 0.8，
+    // 方塊會縮著等線畫完才放大；關掉後輪到它才從 0.8 開始
+    .fromTo(markers[i], { scale: 0.8 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', immediateRender: false });
 }
 
 // ── 內容換頁：往前走時舊的往左離開、新的從右邊進來；往回走方向相反 ──
@@ -123,6 +126,9 @@ const demo = gsap.context(() => {
   gsap.delayedCall(2.6, () => goTo(1));
   gsap.delayedCall(3.4, () => goTo(2));
 });
+// 只取消示範「排好的步驟」（一開始建立的 delayedCall、假游標）；步驟裡已經開始播的動畫讓它播完，
+// 不然整個 context 一起 kill，會連正在播的動畫一起停住，畫面卡在一半
+const demoSteps = demo.data.slice();
 // 自己動手（按滑鼠或鍵盤）就停掉示範，免得和你的操作互搶
-['pointerdown', 'keydown'].forEach(type => addEventListener(type, () => demo.kill(), { once: true, capture: true }));
+['pointerdown', 'keydown'].forEach(type => addEventListener(type, () => demoSteps.forEach(a => a.kill()), { once: true, capture: true }));
 // #endregion demo

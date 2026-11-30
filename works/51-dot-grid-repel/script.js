@@ -148,8 +148,11 @@ const demo = gsap.context(() => {
     // 再在中間點一下，發出震波
     .add(() => { wave = { x: field.clientWidth / 2, y: field.clientHeight / 2, r: 0 }; start(); }, '+=0.3');
 });
+// 只取消示範「排好的步驟」（一開始建立的 delayedCall、假游標）；步驟裡已經開始播的動畫讓它播完，
+// 不然整個 context 一起 kill，會連正在播的動畫一起停住，畫面卡在一半
+const demoSteps = demo.data.slice();
 // 自己動手（按滑鼠或鍵盤，或游標進到點陣裡）就停掉示範，免得和你的操作互搶
-const stopDemo = () => { demo.kill(); pointer.inside = false; };
+const stopDemo = () => { demoSteps.forEach(a => a.kill()); pointer.inside = false; };
 ['pointerdown', 'keydown'].forEach(type => addEventListener(type, stopDemo, { once: true, capture: true }));
 field.addEventListener('pointerenter', stopDemo, { once: true });
 // #endregion demo

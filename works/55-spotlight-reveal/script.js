@@ -56,8 +56,11 @@ const demo = gsap.context(() => {
     .to(specs, { '--x': w * 0.55, '--y': h * 0.8, duration: 0.9, ease: 'power1.inOut' })
     .add(() => closeLight(), '+=0.3');
 });
+// 只取消示範「排好的步驟」（一開始建立的 delayedCall、假游標）；步驟裡已經開始播的動畫讓它播完，
+// 不然整個 context 一起 kill，會連正在播的動畫一起停住，畫面卡在一半
+const demoSteps = demo.data.slice();
 // 自己動手（按滑鼠或鍵盤，或游標進到畫面裡）就停掉示範，免得和你的操作互搶
-const stopDemo = () => { demo.kill(); if (!allOn) closeLight(); }; // 示範停在半路：光圈先收起來
+const stopDemo = () => { demoSteps.forEach(a => a.kill()); if (!allOn) closeLight(); }; // 示範停在半路：光圈先收起來
 ['pointerdown', 'keydown'].forEach(type => addEventListener(type, stopDemo, { once: true, capture: true }));
 spot.addEventListener('pointerenter', stopDemo, { once: true, capture: true });
 // #endregion demo

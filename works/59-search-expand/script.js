@@ -46,7 +46,11 @@ function setOpen(open, { focus = false } = {}) {
 
   // scale: false → 補間真的 width，而不是用 scale 拉伸：框裡的圖示和文字才不會被壓扁
   flipTl = Flip.from(state, { duration: reduce ? 0 : open ? OPEN : CLOSE, ease: open ? EASE : 'expo.inOut', scale: false });
-  gsap.to(nav, { autoAlpha: open ? 0 : 1, x: open ? -12 : 0, duration: reduce ? 0 : 0.3, ease: 'power2.out', overwrite: true });
+  // 導覽連結不做動畫：搜尋框的底色會蓋過它（展開時一路蓋過去、收回時一路露出來），比它自己飛進飛出自然
+  // 輸入框和 ×：收回時先很快淡掉，不然會被縮小的框帶著往旁邊滑；展開到一半才淡入
+  const inner = [input, closeBtn];
+  if (open) gsap.fromTo(inner, { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0 : 0.3, delay: reduce ? 0 : OPEN * 0.35, overwrite: true });
+  else gsap.to(inner, { autoAlpha: 0, duration: reduce ? 0 : 0.12, overwrite: true });
 
   listTl?.kill();
   if (open) {
@@ -128,6 +132,9 @@ const demo = gsap.context(() => {
   ['l', 'li', 'lin'].forEach((t, i) => gsap.delayedCall(1.8 + i * 0.18, () => type(t)));
   gsap.delayedCall(4.2, () => setOpen(false));
 });
+// 只取消示範「排好的步驟」（一開始建立的 delayedCall、假游標）；步驟裡已經開始播的動畫讓它播完，
+// 不然整個 context 一起 kill，會連正在播的動畫一起停住，畫面卡在一半
+const demoSteps = demo.data.slice();
 // 自己動手（按滑鼠或鍵盤）就停掉示範，免得和你的操作互搶
-['pointerdown', 'keydown'].forEach(type => addEventListener(type, () => demo.kill(), { once: true, capture: true }));
+['pointerdown', 'keydown'].forEach(type => addEventListener(type, () => demoSteps.forEach(a => a.kill()), { once: true, capture: true }));
 // #endregion demo

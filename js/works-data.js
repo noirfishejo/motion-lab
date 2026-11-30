@@ -3775,6 +3775,13 @@ export const WORKS = [
         }
       },
       {
+        "code": "immediateRender: false",
+        "text": {
+          "zh-TW": "fromTo 放進 timeline 時，預設在「建立當下」就先套用起點：下一步的方塊會先縮成 0.8，等線畫完才放大，看起來像放大完才到位。加上 immediateRender: false，輪到它才從 0.8 彈回 1。",
+          "en": "A fromTo inside a timeline applies its start values the moment it's created, so the next square would shrink to 0.8 and wait for the line before growing. immediateRender: false makes it start from 0.8 only when its turn comes."
+        }
+      },
+      {
         "code": "tl?.progress(1)",
         "text": {
           "zh-TW": "動畫還沒播完又按一次，先把上一條跳到結尾再開始新的；不然兩條 timeline 同時改同一個方塊，數字和勾勾會疊在一起。",
@@ -3786,13 +3793,6 @@ export const WORKS = [
         "text": {
           "zh-TW": "勾勾用 Phosphor 的圖示字型，不是 SVG 路徑，所以不能描邊；改用 clip-path 由左往右擦出來，看起來一樣是「一筆畫出來」，而且一樣只交給顯示卡處理。",
           "en": "The check is a Phosphor icon font glyph, not a path, so it can't be stroked; a clip-path wipe from left to right reads the same as drawing it, and stays on the compositor."
-        }
-      },
-      {
-        "code": "display: grid; grid-area: 1 / 1",
-        "text": {
-          "zh-TW": "每一步的內容疊在同一格，外框高度永遠是最高的那一頁，換頁時按鈕不會上下跳。看不到的頁用 autoAlpha 藏起來、加上 inert，鍵盤和讀屏都不會進去。",
-          "en": "All step panes stack in one grid cell, so the card is always as tall as the tallest one and the buttons never jump. Hidden panes use autoAlpha plus inert, so keyboard and screen readers skip them."
         }
       }
     ]
@@ -3808,8 +3808,8 @@ export const WORKS = [
       "en": "Search expand"
     },
     "summary": {
-      "zh-TW": "頁首右邊的放大鏡按下去，原地長成一整條搜尋框、蓋過導覽連結，下面的建議清單從上往下擦開、一項項浮上來；打字會篩選並標出符合的字。按 × 、Esc 或點外面就收回放大鏡。示範會打開、打出 lin 再收起。",
-      "en": "Tap the magnifier in the header and it grows in place into a full search field over the nav links, while suggestions wipe open below and rise in one by one; typing filters them and highlights the match. ×, Esc or clicking outside shrinks it back. The demo opens it, types “lin” and closes it."
+      "zh-TW": "頁首右邊的放大鏡按下去，原地長成一整條搜尋框、蓋過導覽連結（收回時再一路露出來），下面的建議清單從上往下擦開、一項項浮上來；打字會篩選並標出符合的字。按 × 、Esc 或點外面就收回放大鏡。示範會打開、打出 lin 再收起。",
+      "en": "Tap the magnifier in the header and it grows in place into a full search field that covers the nav links (and uncovers them on the way back), while suggestions wipe open below and rise in one by one; typing filters them and highlights the match. ×, Esc or clicking outside shrinks it back. The demo opens it, types “lin” and closes it."
     },
     "topic": "forms",
     "tech": "Flip",
@@ -4036,7 +4036,7 @@ export const WORKS = [
     ],
     "date": "2026-11-30",
     "thumb": ".hero",
-    "thumbAt": 6.3,
+    "thumbAt": 2.85,
     "useCases": [
       "brand",
       "launch",

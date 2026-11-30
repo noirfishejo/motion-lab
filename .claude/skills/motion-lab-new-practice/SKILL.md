@@ -41,10 +41,15 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
     if (reduce) return;
     // …示範
   });
+  // 只取消示範「排好的步驟」（一開始建立的 delayedCall、假游標）；步驟裡已經開始播的動畫讓它播完，
+  // 不然整個 context 一起 kill，會連正在播的動畫一起停住，畫面卡在一半
+  const demoSteps = demo.data.slice();
   // 自己動手（按滑鼠或鍵盤）就停掉示範，免得和你的操作互搶
-  ['pointerdown', 'keydown'].forEach(type => addEventListener(type, () => demo.kill(), { once: true, capture: true }));
+  ['pointerdown', 'keydown'].forEach(type => addEventListener(type, () => demoSteps.forEach(a => a.kill()), { once: true, capture: true }));
   // #endregion demo
   ```
+  **不要用 `demo.kill()`**：context 也會記錄 delayedCall 回呼裡建立的動畫，整個 kill 會讓正在播的動畫卡在一半（「通知鈴鐺」踩過，2026-11-30 全部 38 個練習一起改掉）。
+- **timeline 裡的 `fromTo` 預設建立當下就套用起點**；要等輪到它才開始的（例如彈一下的 scale），加 `immediateRender: false`（「結帳步驟條」踩過）。
 - 示範**不要呼叫 `.focus()`**（會把焦點從作品頁搶走）。
 - `resize` 只在**寬度**變了才重算（作品頁展開程式碼時 iframe 只改高度，每一格都會觸發 resize），並且要 debounce。
 - 蓋住其他內容的面板打開時，把被蓋住的區塊設成 `inert`；只在畫面上變化的數字或狀態，另外寫進 `aria-live` 區域。

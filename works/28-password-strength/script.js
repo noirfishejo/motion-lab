@@ -80,6 +80,9 @@ const demo = gsap.context(() => {
     [...demo].forEach((_, i) => gsap.delayedCall(0.8 + i * 0.12, () => { input.value = demo.slice(0, i + 1); update(); }));
   }
 });
+// 只取消示範「排好的步驟」（一開始建立的 delayedCall、假游標）；步驟裡已經開始播的動畫讓它播完，
+// 不然整個 context 一起 kill，會連正在播的動畫一起停住，畫面卡在一半
+const demoSteps = demo.data.slice();
 // 自己動手（按滑鼠或鍵盤）就停掉示範，免得和你的操作互搶
-['pointerdown', 'keydown'].forEach(type => addEventListener(type, () => demo.kill(), { once: true }));
+['pointerdown', 'keydown'].forEach(type => addEventListener(type, () => demoSteps.forEach(a => a.kill()), { once: true }));
 // #endregion demo

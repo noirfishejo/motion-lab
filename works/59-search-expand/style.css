@@ -10,6 +10,7 @@
   --accent-ink: #FFFFFF;
   --accent-hover: #2E48F0;
   --accent-fg: #6E83FF;   /* 深色底上的線和字：焦點框、比對到的字 */
+  --search-size: 44px;    /* 關著時的搜尋框（＝放大鏡按鈕）大小；頁首第三欄也用它 */
 }
 
 /* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
@@ -49,7 +50,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .app { position: relative; background: var(--surface); border: 1px solid var(--line); }
 
 /* ── 頁首：logo｜導覽（撐開）｜搜尋；搜尋打開時跨到導覽那一格，蓋在導覽上面 ── */
-.bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 20px; height: 60px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); }
+.bar { display: grid; grid-template-columns: auto minmax(0, 1fr) var(--search-size); /* 搜尋那欄固定寬度：框補間寬度時不會把導覽那欄擠扁（擠扁再撐開看起來就像導覽從左邊飛進來） */ align-items: center; column-gap: 20px; height: 60px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); }
 .logo { display: inline-flex; align-items: center; gap: 8px; font: 500 15px/1 "Poppins", sans-serif; color: var(--text); text-decoration: none; }
 .logo-mark { width: 12px; height: 12px; background: var(--accent); }
 .nav { grid-row: 1; grid-column: 2; display: flex; justify-content: flex-end; gap: 20px; }
@@ -60,7 +61,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   grid-row: 1; grid-column: 3; justify-self: end;
   position: relative; z-index: 1;
   display: flex; align-items: center;
-  width: 44px; height: 44px; overflow: hidden; /* 關著時只看得到放大鏡；展開途中裡面的東西被裁掉，不會變形 */
+  width: var(--search-size); height: var(--search-size); overflow: hidden; /* 關著時只看得到放大鏡；展開途中裡面的東西被裁掉，不會變形 */
   border: 1px solid transparent; background: var(--surface);
 }
 .app.is-open .search { grid-column: 2 / 4; width: 100%; border-color: var(--line-strong); }
