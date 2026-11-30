@@ -39,6 +39,9 @@
 
 /* ── 面板 ── */
 .panel{border:1px solid var(--line);background:var(--surface);min-width:0}
+/* 預覽、程式碼面板不要 base.css 共用 .panel 的內距和間距（那是規範頁、Ease 實驗室的卡片用的）：
+   標題列自己有內距和底線，預覽畫面、編輯器貼齊面板邊緣，預覽可以高一點（電腦版多 72px） */
+.work-main > .panel{padding:0;gap:0}
 .panel-bar{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;
   padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);min-height:54px;
