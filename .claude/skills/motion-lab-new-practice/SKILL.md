@@ -84,6 +84,7 @@ python3 tools/make_thumbs.py <id>
 ```
 - 用 Read 打開 `works/<id>/thumb-dark.jpg`、`thumb-light.jpg` 看：截到的是不是效果最好看的那一刻；不是的話調 `thumb`／`thumbAt`／`thumbEnd` 再重跑。
   沒設 `thumbAt` 時是等約 4.5 秒（虛擬時間）後截圖，示範不一定播得到，示範中段最好看的練習直接設 `thumbAt`。
+  **`thumbAt` 最多約 4 秒**：工具每 16ms 推一格、整個截圖只有約 4.5 秒，設更大也推不到（「打字效果」踩過）。想截的畫面要排在示範的前 4 秒內。
 ```bash
 python3 tools/make_og.py
 ```

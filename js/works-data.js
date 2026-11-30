@@ -4010,5 +4010,76 @@ export const WORKS = [
         }
       }
     ]
+  },
+  {
+    "id": "62-typewriter",
+    "title": {
+      "zh-TW": "標題字詞逐字打出與游標閃爍",
+      "en": "Headline typewriter with blinking caret"
+    },
+    "short": {
+      "zh-TW": "打字效果",
+      "en": "Typewriter"
+    },
+    "summary": {
+      "zh-TW": "首頁大標的後半段一個字一個字打出來，停一下再換下一個字詞；刪除方式輪流用「按住刪除鍵越刪越快」和「反白選取整個字再換掉」。方塊游標打字時一直亮著、停頓時才閃，旁邊有暫停按鈕。",
+      "en": "The end of a hero headline types out letter by letter, pauses, then swaps to the next word; erasing alternates between holding backspace (speeding up) and selecting the whole word before replacing it. The block caret stays solid while typing and blinks only in the pauses, with a pause button alongside."
+    },
+    "topic": "graphics",
+    "tech": "Timeline",
+    "tags": [
+      "TextPlugin",
+      "steps(1)",
+      "clip-path",
+      "repeat: -1",
+      "aria-label"
+    ],
+    "date": "2026-11-30",
+    "thumb": ".hero",
+    "thumbAt": 6.3,
+    "useCases": [
+      "brand",
+      "launch",
+      "saas"
+    ],
+    "cost": "light",
+    "costNote": "text",
+    "notes": [
+      {
+        "code": "text: { value: word }, ease: 'none'",
+        "text": {
+          "zh-TW": "TextPlugin 把文字從目前的內容一個字一個字換成 value，時長用「字數 × 每字秒數」算，長短不同的字詞打字速度都一樣；ease: 'none' 讓每個字的間隔相同，像真的在打。",
+          "en": "TextPlugin swaps the text to value one character at a time; duration is length × seconds per character so every word types at the same speed, and ease: 'none' keeps the gaps even, like real typing."
+        }
+      },
+      {
+        "code": "text: { value: '' }, ease: 'power1.in'",
+        "text": {
+          "zh-TW": "刪除也是 TextPlugin，換成空字串；用 power1.in 讓刪除越刪越快，像按住刪除鍵時的連發。另一種刪法是反白選取（clip-path 從字尾長到字首），停一下再整個換掉，兩種輪流用，循環起來比較不單調。",
+          "en": "Erasing is TextPlugin to an empty string; power1.in speeds it up like a held backspace repeating. The other style selects the word (a clip-path grows from end to start), pauses, then replaces it, and alternating the two keeps the loop from feeling mechanical."
+        }
+      },
+      {
+        "code": "ease: 'steps(1)', repeat, yoyo",
+        "text": {
+          "zh-TW": "游標閃爍用 steps(1) 一下亮、一下暗，不是淡入淡出；閃爍的次數依停頓的長度算好，直接排進同一條 timeline，所以打字時游標一定亮著，暫停時也能停在亮的那一格。",
+          "en": "The caret blinks with steps(1), on/off instead of fading; the number of blinks is computed from each pause and placed in the same timeline, so the caret is always solid while typing and can be held on when paused."
+        }
+      },
+      {
+        "code": "aria-label on <h1>, aria-hidden on the typed part",
+        "text": {
+          "zh-TW": "讀屏軟體讀的是 h1 上完整的一句話，會動的那一段藏起來；不然每打一個字就會被唸一次。",
+          "en": "Screen readers read the full sentence from the h1's label while the animated part is hidden; otherwise every keystroke would be announced."
+        }
+      },
+      {
+        "code": "tl.paused(!tl.paused())",
+        "text": {
+          "zh-TW": "會一直循環的動態要能暫停（WCAG 2.2.2）；整段都在同一條 timeline 裡，一個按鈕就能停住、再從原處繼續。減少動態時不打字，直接顯示第一個字詞。",
+          "en": "Content that loops indefinitely needs a pause control (WCAG 2.2.2); everything lives in one timeline, so one button stops it and resumes from the same spot. With reduced motion it simply shows the first word."
+        }
+      }
+    ]
   }
 ];
