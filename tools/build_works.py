@@ -1,8 +1,10 @@
-"""把每個練習資料夾裡的 meta.json 合成一個 js/works-data.js（網站實際讀的檔案）。
+"""把每個練習資料夾裡的 meta.json 合成一個 js/works-data.js（列表用的資料，每一頁都會讀）。
 
 為什麼要這樣做：
 · 新增或修改練習時，只要動那個練習自己的資料夾（index.html／style.css／script.js／meta.json）
-· 網站只需要讀一個檔案，不用一次發 30 幾個請求，首頁比較快
+· 網站只需要讀一個檔案，不用一次發幾十個請求，首頁比較快
+· 只放列表用得到的欄位（名稱、摘要、分類、標籤…）：重點筆記、適用情境這些只有作品頁用，
+  作品頁打開時才讀那個練習自己的 meta.json，練習再多，每一頁要載入的資料也不會跟著暴增
 · GitHub Pages 是靜態網站，所以合好的 works-data.js 也要一起存進版本紀錄
 
 什麼時候會執行：
@@ -13,6 +15,8 @@ import json, os, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'js', 'works-data.js')
+# 只有作品頁用的欄位：不放進列表資料（作品頁讀 works/<id>/meta.json；縮圖工具也直接讀 meta.json）
+DETAIL = {'notes', 'useCases', 'cost', 'costNote', 'thumbAt', 'thumbEnd'}
 
 
 def meta_files():
@@ -35,10 +39,13 @@ def build():
     for path in meta_files():
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
-        works.append({'id': os.path.basename(os.path.dirname(path)), **data})
-    body = json.dumps(works, ensure_ascii=False, indent=2)
+        works.append({'id': os.path.basename(os.path.dirname(path)),
+                      **{k: v for k, v in data.items() if k not in DETAIL}})
+    # 一個練習一行：檔案比較小，改一個練習時版本紀錄也只差一行
+    body = '[\n' + ',\n'.join(json.dumps(w, ensure_ascii=False, separators=(',', ':')) for w in works) + '\n]'
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('// ⚠ 自動產生的檔案，請不要直接修改。\n'
+                '// 只有列表用的欄位；重點筆記等細節作品頁才讀 works/<練習>/meta.json。\n'
                 '// 要改練習的名稱、說明、筆記：改 works/<練習>/meta.json，'
                 'tools/build_works.py 會重新產生這個檔案（serve.py 會自動執行）。\n'
                 f'export const WORKS = {body};\n')

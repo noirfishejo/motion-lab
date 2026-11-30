@@ -37,6 +37,9 @@ const index = WORKS.findIndex(w => w.id === id);
 const work = WORKS[index];
 const frame = document.getElementById('previewFrame');
 const src = work ? `works/${work.id}/index.html` : '';
+// 重點筆記、適用情境這些只有這頁用的欄位不在列表資料裡（每一頁都要載入，保持精簡），打開時才讀這個練習自己的 meta.json
+// 檔案很小（幾 KB）；讀不到時照樣顯示其他內容，只是沒有筆記
+const detail = work ? fetch(`works/${work.id}/meta.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})) : null;
 
 setupWorksNav();
 initSmooth();
@@ -49,6 +52,7 @@ if (!work) {
   document.getElementById('notFound').hidden = false;
   document.title = `${t('work.notFound.title')}${t('site.titleSep')}Motion Lab`;
 } else {
+  Object.assign(work, await detail);
   renderInfo();
   renderPager();
   setupPreview();
