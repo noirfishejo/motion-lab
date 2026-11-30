@@ -38,8 +38,11 @@ function examples(ids) {
 }
 // 文字裡的 `code` 標成程式碼樣式（資料裡沒有反引號時原樣輸出）
 const rich = s => esc(s).replace(/(gsap\.[\w.]+\(\)|stagger: \{ amount: [\d.]+ \}|ScrollTrigger\.batch|expo\.out|power2\.in|quickTo|overwrite|translateX)/g, '<code>$1</code>');
+// 手機上只留圖示（文字藏起來），所以每個播放鈕都要有 aria-label
+const CURVE = { w: 92, tx: 84, b: 8 };
+// 手機上只留圖示（文字藏起來），所以每個播放鈕都要有 aria-label
 const playBtn = (attr, label = t('guide.play')) =>
-  `<button class="btn btn-ghost btn-sm play" type="button" ${attr}><i class="ph-light ph-play" aria-hidden="true"></i><span>${label}</span></button>`;
+  `<button class="btn btn-ghost btn-sm play" type="button" ${attr.includes('aria-label') ? attr : `${attr} aria-label="${esc(label)}"`}><i class="ph-light ph-play" aria-hidden="true"></i><span>${label}</span></button>`;
 const section = (s, i, inner) => `
   <section class="panel guide-section" id="${s.id}" aria-labelledby="${s.id}-title">
     <h2 id="${s.id}-title"><span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(pick(s.title))}</h2>
@@ -55,10 +58,19 @@ const RENDER = {
     <div class="section-tools">${playBtn('data-play-all="easing"', t('guide.playAll'))}</div>
     <ul class="demo-list">${EASES.map((e, i) => `
       <li class="ease-row" data-ease="${i}">
-        <svg class="curve" viewBox="0 0 64 64" aria-hidden="true"><path class="curve-axis" d="M0 64H64M0 64V0"></path><path class="curve-line"></path><rect class="curve-dot" width="5" height="5" x="-2.5" y="-2.5"></rect></svg>
         <div class="row-text"><h3><a class="lab-link" href="ease.html?ease=${encodeURIComponent(e.ease)}" data-tip="${esc(t('guide.openLab'))}"><code>${esc(e.ease)}</code><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a></h3><p>${rich(pick(e.use))}</p>${examples(e.ex)}</div>
-        <div class="track" aria-hidden="true"><span class="block"></span></div>
-        ${playBtn(`data-play="ease" data-i="${i}" aria-label="${esc(t('guide.play'))} ${esc(e.ease)}"`)}
+        <div class="ease-demo">
+          <!-- 曲線和方塊放在同一張圖：橫軸是時間、直軸是位置；方塊走在右邊的直軌上，高度永遠等於曲線上那一點，虛線把兩者連起來 -->
+          <svg class="curve" viewBox="0 0 ${CURVE.w} 64" aria-hidden="true">
+            <path class="curve-axis" d="M0 64H64M0 64V0"></path>
+            <path class="curve-line"></path>
+            <line class="curve-guide"></line>
+            <line class="curve-track" x1="${CURVE.tx}" x2="${CURVE.tx}" y1="0" y2="64"></line>
+            <rect class="curve-dot" width="4" height="4" x="-2" y="-2"></rect>
+            <rect class="curve-block" width="${CURVE.b}" height="${CURVE.b}" x="${CURVE.tx - CURVE.b / 2}"></rect>
+          </svg>
+          ${playBtn(`data-play="ease" data-i="${i}" aria-label="${esc(t('guide.play'))} ${esc(e.ease)}"`)}
+        </div>
       </li>`).join('')}</ul>`,
 
   duration: () => `
@@ -121,7 +133,16 @@ document.getElementById('guideToc').innerHTML = SECTIONS.map((s, i) =>
 pageReveal(); // 進場：和作品頁相同（標題、側欄浮上來，面板捲到時一批一批浮出）
 
 // ── Ease 曲線：直接取樣 GSAP 的 ease 畫出來（elastic、back 會超出方框，所以 y 不裁切） ──
+// 圖寬 CURVE.w：0～64 是曲線，tx 是右邊直軌的位置，b 是方塊大小
 const curvePoint = (fn, p) => [p * 64, 64 - fn(p) * 64];
+// 把曲線上的點、虛線、直軌上的方塊放到進度 p 的位置
+function drawEase(row, fn, p) {
+  const [x, y] = curvePoint(fn, p);
+  row.querySelector('.curve-dot').setAttribute('transform', `translate(${x} ${y})`);
+  row.querySelector('.curve-block').setAttribute('y', y - CURVE.b / 2);
+  const g = row.querySelector('.curve-guide');
+  g.setAttribute('x1', x); g.setAttribute('y1', y); g.setAttribute('x2', CURVE.tx - CURVE.b / 2); g.setAttribute('y2', y);
+}
 if (hasGsap) {
   document.querySelectorAll('.ease-row').forEach(row => {
     const fn = gsap.parseEase(EASES[row.dataset.ease].ease);
@@ -129,8 +150,7 @@ if (hasGsap) {
       const [x, y] = curvePoint(fn, i / 60);
       return `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`;
     }).join(''));
-    const [x, y] = curvePoint(fn, 0);
-    row.querySelector('.curve-dot').setAttribute('transform', `translate(${x} ${y})`);
+    drawEase(row, fn, 0);
   });
 }
 
@@ -144,18 +164,10 @@ const PLAY = {
   ease(i) {
     const row = document.querySelector(`.ease-row[data-ease="${i}"]`);
     const fn = gsap.parseEase(EASES[i].ease);
-    const block = row.querySelector('.block'), dot = row.querySelector('.curve-dot');
-    const dist = travel(row);
-    const draw = p => {
-      const e = fn(p);
-      gsap.set(block, { x: e * dist });
-      const [x, y] = curvePoint(fn, p);
-      dot.setAttribute('transform', `translate(${x} ${y})`);
-    };
     easeTweens[i]?.kill(); // 播到一半再按：停掉上一次，從頭播
-    if (reduced) { draw(1); return; }
+    if (reduced) { drawEase(row, fn, 1); return; }
     const state = { p: 0 };
-    easeTweens[i] = gsap.to(state, { p: 1, duration: 1.2, ease: 'none', onUpdate: () => draw(state.p) });
+    easeTweens[i] = gsap.to(state, { p: 1, duration: 1.2, ease: 'none', onUpdate: () => drawEase(row, fn, state.p) });
   },
   dur(i) {
     const row = document.querySelector(`.dur-row[data-dur="${i}"]`);
