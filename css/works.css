@@ -27,6 +27,7 @@
 .search:focus-within i{color:var(--accent-fg)}
 .search::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent-fg);transform:scaleX(0);transform-origin:left;transition:transform var(--dur) var(--ease-out);pointer-events:none}
 .search:focus-within::after{transform:none} /* 聚焦時底部出現強調色底線（輸入框本身沒有焦點框） */
+.search .search-clear{margin-right:0} /* 右邊緊接著收藏按鈕：清除鈕不往外凸，觸控時兩個按鈕的點擊範圍才不會重疊 */
 /* 「已收藏」篩選：圖示＋數量（平板以上加文字） */
 .fav-filter{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-width:var(--tap);padding:0 14px;border-left:1px solid var(--line);color:var(--muted);font:400 14px/1 var(--font-body);transition:color var(--dur-fast),background-color var(--dur-fast)}
 .fav-filter i{font-size:18px}
@@ -52,7 +53,13 @@
   .search{flex:1 1 0;padding:0;border-left:0;border-top:1px solid var(--line)}
   .refine-toggle{display:inline-flex;border-top:1px solid var(--line)}
   .fav-filter{border-top:1px solid var(--line)}
-  .search input{font-size:16px} /* 16px：iPhone 點進去不會放大畫面 */
+  /* 搜尋欄可以縮到比輸入框預設寬度還窄：很窄的手機（< 330px）收藏、篩選按鈕才不會被擠到下一列
+     最小 120px：比 0 大，才不會被塞到第一列分類的後面（寬度 0），而是和兩個按鈕一起排在第二列 */
+  .search{min-width:120px}
+  .search input{width:0}
+  /* 字級和旁邊的分類文字一樣（14px）；但 iPhone 遇到小於 16px 的輸入框，點進去會自動放大整個畫面
+     → 實際用 16px，再用 transform 縮成 14px 的大小（寬度放大回來、從左邊縮，版面不變） */
+  .search input{font-size:16px;transform:scale(.875);transform-origin:0 50%;margin-right:calc(-100% / 7)}
 }
 .filters{position:relative;display:flex;gap:0;overflow-x:auto;scrollbar-width:none} /* relative：滑動底線以這裡為基準 */
 .filters::-webkit-scrollbar{display:none}
@@ -154,9 +161,9 @@
 .work-card:focus-visible{outline-offset:6px}
 
 .work-meta{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding-top:16px}
-.work-meta h3{font:500 var(--fs-h3)/1.35 var(--font-display);letter-spacing:-.01em}
+.work-meta h3{font:500 var(--fs-h3)/1.35 var(--font-display);letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden} /* 標題最多 2 行、簡介最多 3 行，超過用「…」；完整文字仍在頁面裡，讀屏唸得到 */
 .work-meta .topic{font:400 12px/1.8 var(--font-mono);color:var(--accent-fg);text-align:right;white-space:nowrap}
-.work-meta p{grid-column:1/-1;color:var(--muted);font-size:var(--fs-small);max-width:52ch}
+.work-meta p{grid-column:1/-1;color:var(--muted);font-size:var(--fs-small);max-width:52ch;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .work-meta .tags{grid-column:1/-1;margin-top:6px}
 
 .empty{color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
