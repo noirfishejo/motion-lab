@@ -3737,8 +3737,8 @@ export const WORKS = [
       "en": "Checkout stepper"
     },
     "summary": {
-      "zh-TW": "四步的結帳流程：按下一步時，這一步的方塊填滿、數字換成勾勾，連接線一路畫到下一步；按上一步線會收回來。點已完成的步驟可以直接跳回去，內容依前進或後退的方向左右滑。示範會往前兩步再退回一步。",
-      "en": "A four-step checkout: on Continue the current square fills, its number turns into a check and the line draws on to the next step; on Back the line retracts. Completed steps can be clicked to jump back, and the content slides in the direction you are going. The demo moves forward twice, then back once."
+      "zh-TW": "四步的結帳流程：按下一步時，這一步的方塊填滿、數字換成勾勾，連接線一路畫到下一步；按上一步線會收回來。點已完成的步驟可以直接跳回去，內容依前進或後退的方向左右滑。示範會往前兩步、退回一步再往前。",
+      "en": "A four-step checkout: on Continue the current square fills, its number turns into a check and the line draws on to the next step; on Back the line retracts. Completed steps can be clicked to jump back, and the content slides in the direction you are going. The demo goes forward twice, back once, then forward again."
     },
     "topic": "forms",
     "tech": "Timeline",
@@ -3751,7 +3751,7 @@ export const WORKS = [
     ],
     "date": "2026-11-30",
     "thumb": ".checkout",
-    "thumbAt": 3.25,
+    "thumbAt": 2.45,
     "useCases": [
       "ecommerce",
       "saas",
@@ -3793,6 +3793,78 @@ export const WORKS = [
         "text": {
           "zh-TW": "每一步的內容疊在同一格，外框高度永遠是最高的那一頁，換頁時按鈕不會上下跳。看不到的頁用 autoAlpha 藏起來、加上 inert，鍵盤和讀屏都不會進去。",
           "en": "All step panes stack in one grid cell, so the card is always as tall as the tallest one and the buttons never jump. Hidden panes use autoAlpha plus inert, so keyboard and screen readers skip them."
+        }
+      }
+    ]
+  },
+  {
+    "id": "59-search-expand",
+    "title": {
+      "zh-TW": "頁首搜尋圖示展開成輸入框",
+      "en": "Header search icon expands into input"
+    },
+    "short": {
+      "zh-TW": "搜尋框展開",
+      "en": "Search expand"
+    },
+    "summary": {
+      "zh-TW": "頁首右邊的放大鏡按下去，原地長成一整條搜尋框、蓋過導覽連結，下面的建議清單從上往下擦開、一項項浮上來；打字會篩選並標出符合的字。按 × 、Esc 或點外面就收回放大鏡。示範會打開、打出 lin 再收起。",
+      "en": "Tap the magnifier in the header and it grows in place into a full search field over the nav links, while suggestions wipe open below and rise in one by one; typing filters them and highlights the match. ×, Esc or clicking outside shrinks it back. The demo opens it, types “lin” and closes it."
+    },
+    "topic": "forms",
+    "tech": "Flip",
+    "tags": [
+      "Flip.getState",
+      "scale: false",
+      "clip-path",
+      "stagger",
+      "inert",
+      "aria-expanded"
+    ],
+    "date": "2026-11-30",
+    "thumb": ".app",
+    "thumbAt": 2.9,
+    "useCases": [
+      "ecommerce",
+      "content",
+      "app"
+    ],
+    "cost": "light",
+    "costNote": "flip",
+    "notes": [
+      {
+        "code": "Flip.getState(form) → classList.toggle → Flip.from()",
+        "text": {
+          "zh-TW": "搜尋框打開和關著是同一個元素，只是 CSS 讓它跨到導覽那一格。先記下現在的位置，換 class，再讓 Flip 從舊位置補間到新位置：版面規則全寫在 CSS，JS 不用算任何寬度。",
+          "en": "Open and closed are the same element; CSS just lets it span the nav's grid cell. Record where it is, toggle the class, and Flip tweens from old to new: layout lives in CSS and the JS never computes a width."
+        }
+      },
+      {
+        "code": "scale: false",
+        "text": {
+          "zh-TW": "Flip 預設用 scale 拉伸，框裡的放大鏡和 × 會跟著被壓扁。改成補間真的 width，加上 overflow: hidden，展開途中裡面的東西只是被裁掉、不會變形。只有一個框在變，重算版面的成本很小。",
+          "en": "By default Flip stretches with scale, which would squash the icons inside. Tweening the real width with overflow: hidden just clips the contents mid-way. Only one box changes, so the layout cost is small."
+        }
+      },
+      {
+        "code": "alignSuggest() before Flip.from()",
+        "text": {
+          "zh-TW": "建議清單要對齊搜尋框「打開後」的左邊，要在換 class 之後、Flip.from 之前量；Flip.from 一呼叫就把框放回動畫起點，這時候量到的是關著的位置。",
+          "en": "The suggestions align to the search box's open left edge, so measure after the class change but before Flip.from; Flip.from immediately puts the box back at its start, so measuring later gives the closed position."
+        }
+      },
+      {
+        "code": "ease: open ? 'expo.out' : 'expo.inOut'",
+        "text": {
+          "zh-TW": "打開用 expo.out：一按就有反應、慢慢停住；收起用 expo.inOut，兩端都在畫面上，平順地縮回放大鏡的位置。",
+          "en": "Opening uses expo.out so it reacts instantly and settles; closing uses expo.inOut because both ends are on screen, easing back into the magnifier."
+        }
+      },
+      {
+        "code": "nav.inert = open; toggle.focus()",
+        "text": {
+          "zh-TW": "蓋住的導覽連結設成 inert，Tab 不會跑到看不見的地方；收起時焦點回到放大鏡，鍵盤使用者不會迷路。↓／↑ 可以在輸入框和建議之間移動。",
+          "en": "The covered nav links become inert so Tab never lands on something hidden; on close, focus returns to the magnifier. ↓ / ↑ move between the field and the suggestions."
         }
       }
     ]

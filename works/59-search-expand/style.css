@@ -1,0 +1,98 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;      /* 填色：logo 方塊 */
+  --accent-ink: #FFFFFF;
+  --accent-hover: #2E48F0;
+  --accent-fg: #6E83FF;   /* 深色底上的線和字：焦點框、比對到的字 */
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */ /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.stage { width: min(640px, 100%); padding: 32px 16px; }
+.app { position: relative; background: var(--surface); border: 1px solid var(--line); }
+
+/* ── 頁首：logo｜導覽（撐開）｜搜尋；搜尋打開時跨到導覽那一格，蓋在導覽上面 ── */
+.bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 20px; height: 60px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); }
+.logo { display: inline-flex; align-items: center; gap: 8px; font: 500 15px/1 "Poppins", sans-serif; color: var(--text); text-decoration: none; }
+.logo-mark { width: 12px; height: 12px; background: var(--accent); }
+.nav { grid-row: 1; grid-column: 2; display: flex; justify-content: flex-end; gap: 20px; }
+.nav a { font-size: 14px; color: var(--muted); text-decoration: none; }
+.nav a:hover { color: var(--text); }
+
+.search {
+  grid-row: 1; grid-column: 3; justify-self: end;
+  position: relative; z-index: 1;
+  display: flex; align-items: center;
+  width: 44px; height: 44px; overflow: hidden; /* 關著時只看得到放大鏡；展開途中裡面的東西被裁掉，不會變形 */
+  border: 1px solid transparent; background: var(--surface);
+}
+.app.is-open .search { grid-column: 2 / 4; width: 100%; border-color: var(--line-strong); }
+.app.is-open .search:focus-within { border-color: var(--accent-fg); }
+.search-toggle, .search-close { flex: none; display: grid; place-items: center; width: 42px; height: 42px; font-size: 20px; }
+.search-toggle:hover, .search-close:hover { color: var(--text); }
+.app.is-open .search-toggle { cursor: default; }
+.search-input { flex: 1; min-width: 0; height: 42px; border: 0; background: none; color: var(--text); font: 400 15px/1 "Inter Tight", sans-serif; outline: none; }
+.search-input::placeholder { color: var(--muted); }
+.search-input::-webkit-search-cancel-button { display: none; } /* 用自己的關閉鈕 */
+.search :focus-visible { outline-offset: -4px; }
+
+/* ── 建議清單：貼在頁首下面，和搜尋框同寬（由 JS 對齊左邊） ── */
+.suggest { position: absolute; z-index: 2; top: 60px; right: 8px; left: var(--suggest-left, 8px); padding: 8px 0; background: var(--surface); border: 1px solid var(--line-strong); border-top: 0; }
+.suggest-label { padding: 6px 14px 8px; font: 400 11px/1 "JetBrains Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.suggest-list { list-style: none; }
+.suggest-list a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px; font-size: 14px; color: var(--text); text-decoration: none; }
+.suggest-list a:hover, .suggest-list a:focus-visible { background: var(--line); outline: none; }
+.suggest-list i { color: var(--muted); }
+.suggest-list mark { background: none; color: var(--accent-fg); }
+.suggest-empty { padding: 10px 14px; font-size: 14px; color: var(--muted); }
+
+/* ── 頁面內容佔位 ── */
+.page { display: grid; gap: 12px; padding: 28px 20px 24px; }
+.ph-line { height: 10px; background: var(--line); }
+.w-60 { width: 60%; height: 18px; } .w-90 { width: 90%; } .w-80 { width: 80%; }
+.ph-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.ph-cards span { aspect-ratio: 4 / 3; background: var(--line); }
+
+/* 很窄的預覽：少一個導覽連結，頁首才排得下 */
+@media (max-width: 400px) {
+  .nav-extra { display: none; }
+  .bar { column-gap: 14px; }
+  .nav { gap: 14px; }
+}

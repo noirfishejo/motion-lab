@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Search expand</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <!-- 假的網站頁首（假資料）：右邊的放大鏡按下去，原地長成一整條搜尋框，蓋過導覽連結；下面出現建議清單 -->
+    <div class="app">
+      <header class="bar">
+        <a class="logo" href="#" aria-label="Atelier home"><span class="logo-mark"></span>Atelier</a>
+        <nav class="nav" aria-label="Main">
+          <a href="#">Shop</a>
+          <a href="#">Journal</a>
+          <a href="#" class="nav-extra">About</a>
+        </nav>
+
+        <!-- 同一個框：關著時只露出放大鏡（44px），打開時撐到導覽列的位置；Flip 負責補間中間的變化 -->
+        <form class="search" role="search" aria-label="Site">
+          <button class="search-toggle" type="button" aria-label="Open search" aria-expanded="false" aria-controls="suggest">
+            <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+          </button>
+          <input class="search-input" type="search" placeholder="Search products" aria-label="Search products" autocomplete="off" tabindex="-1">
+          <button class="search-close" type="button" aria-label="Close search" tabindex="-1">
+            <i class="ph-light ph-x" aria-hidden="true"></i>
+          </button>
+        </form>
+      </header>
+
+      <!-- 建議清單：打開搜尋時從頁首下面依序出現；打字會篩選 -->
+      <div class="suggest" id="suggest" hidden>
+        <p class="suggest-label">Suggestions</p>
+        <ul class="suggest-list">
+          <li><a href="#"><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i><span>Linen shirt</span></a></li>
+          <li><a href="#"><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i><span>Canvas tote</span></a></li>
+          <li><a href="#"><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i><span>Wool scarf</span></a></li>
+          <li><a href="#"><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i><span>Leather wallet</span></a></li>
+          <li><a href="#"><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i><span>Linen trousers</span></a></li>
+        </ul>
+        <p class="suggest-empty" hidden>No matches</p>
+      </div>
+
+      <!-- 頁面內容（灰色條只是佔位） -->
+      <div class="page" aria-hidden="true">
+        <span class="ph-line w-60"></span>
+        <span class="ph-line w-90"></span>
+        <span class="ph-line w-80"></span>
+        <div class="ph-cards"><span></span><span></span><span></span></div>
+      </div>
+
+      <!-- 讀屏軟體：打字時唸出有幾個結果 -->
+      <p class="sr-only" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
