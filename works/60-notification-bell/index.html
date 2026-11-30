@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Notification bell</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <!-- 假的網站頁首（假資料）：收到通知時鈴鐺搖一搖、未讀數字翻上來；點鈴鐺打開通知清單 -->
+    <div class="app">
+      <header class="bar">
+        <a class="logo" href="#" aria-label="Atelier home"><span class="logo-mark"></span>Atelier</a>
+        <div class="bell-wrap">
+          <button class="bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="inbox">
+            <i class="ph-light ph-bell bell-icon" aria-hidden="true"></i>
+            <!-- 未讀數：方塊裡一次放一個數字，換數字時舊的往上離開、新的從下面翻上來 -->
+            <span class="badge" aria-hidden="true"><span class="badge-num">0</span></span>
+          </button>
+
+          <div class="inbox" id="inbox" hidden>
+            <div class="inbox-head">
+              <p class="inbox-title">Notifications</p>
+              <button class="mark-read" type="button">Mark all as read</button>
+            </div>
+            <ul class="inbox-list">
+              <li class="note"><span class="dot"></span><div><p>Your order #ML-2041 has shipped</p><time>2 h ago</time></div></li>
+              <li class="note"><span class="dot"></span><div><p>Jamie commented on your review</p><time>Yesterday</time></div></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <div class="page">
+        <span class="ph-line w-60" aria-hidden="true"></span>
+        <span class="ph-line w-90" aria-hidden="true"></span>
+        <span class="ph-line w-80" aria-hidden="true"></span>
+        <!-- 試試看：假裝收到一則新通知 -->
+        <button class="btn" type="button" data-notify><i class="ph-light ph-paper-plane-tilt" aria-hidden="true"></i>Simulate notification</button>
+      </div>
+
+      <!-- 讀屏軟體：收到通知時唸出內容 -->
+      <p class="sr-only" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomWiggle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

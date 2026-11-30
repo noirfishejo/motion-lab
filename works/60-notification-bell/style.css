@@ -1,0 +1,96 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;      /* 填色：logo 方塊 */
+  --accent-ink: #FFFFFF;
+  --accent-hover: #2E48F0;
+  --accent-fg: #6E83FF;   /* 深色底上的線和字：焦點框、未讀的點 */
+  --badge: #FF7A7A;       /* 未讀數：小面積的紅，上面放深色字（白字在這個紅上對比不夠） */
+  --badge-ink: #0B0D10;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --badge: #C0262D;
+  --badge-ink: #FFFFFF;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */ /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.stage { width: min(560px, 100%); padding: 32px 16px; }
+.app { position: relative; background: var(--surface); border: 1px solid var(--line); }
+
+.bar { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); }
+.logo { display: inline-flex; align-items: center; gap: 8px; font: 500 15px/1 "Poppins", sans-serif; color: var(--text); text-decoration: none; }
+.logo-mark { width: 12px; height: 12px; background: var(--accent); }
+
+/* ── 鈴鐺：圖示從上面的掛點左右搖（transform-origin 在 JS 設） ── */
+.bell-wrap { position: relative; }
+.bell { position: relative; display: grid; place-items: center; width: 44px; height: 44px; font-size: 22px; }
+.bell:hover, .bell[aria-expanded="true"] { background: var(--line); }
+.bell-icon { display: block; }
+.badge {
+  position: absolute; top: 4px; right: 3px;
+  display: grid; min-width: 16px; height: 16px; padding: 0 4px; overflow: hidden; /* 換數字時超出去的部分裁掉 */
+  background: var(--badge); color: var(--badge-ink);
+  font: 400 10px/16px "JetBrains Mono", monospace; text-align: center;
+  transform: scale(0); /* 沒有未讀時縮成 0，第一則通知進來才彈出來 */
+}
+.badge-num { grid-area: 1 / 1; }
+
+/* ── 通知清單：從鈴鐺下面往下擦開 ── */
+.inbox { position: absolute; z-index: 2; top: calc(100% + 8px); right: 0; width: min(320px, calc(100vw - 48px)); background: var(--surface); border: 1px solid var(--line-strong); }
+.inbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 14px; border-bottom: 1px solid var(--line); }
+.inbox-title { font: 400 11px/1 "JetBrains Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.mark-read { min-height: 36px; padding: 0 8px; font-size: 13px; color: var(--accent-fg); }
+.mark-read:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mark-read:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.inbox-list { list-style: none; max-height: 260px; overflow-y: auto; scrollbar-width: none; }
+.note { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.note:last-child { border-bottom: 0; }
+.note p { font-size: 14px; line-height: 1.4; color: var(--muted); }
+.note.is-unread p { color: var(--text); }
+.note time { display: block; margin-top: 2px; font: 400 11px/1.4 "JetBrains Mono", monospace; color: var(--muted); }
+/* 未讀的點：已讀時縮成 0（JS 補間），所以預設是 0 */
+.dot { width: 8px; height: 8px; margin-top: 6px; background: var(--accent-fg); transform: scale(0); }
+
+/* ── 頁面內容佔位＋示範按鈕 ── */
+.page { display: grid; justify-items: start; align-content: start; gap: 12px; min-height: 340px; padding: 28px 20px 24px; } /* 留夠高度：通知清單打開時大部分落在卡片裡 */
+.ph-line { height: 10px; background: var(--line); justify-self: stretch; }
+.w-60 { width: 60%; height: 18px; } .w-90 { width: 90%; } .w-80 { width: 80%; }
+.ph-line.w-60, .ph-line.w-90, .ph-line.w-80 { justify-self: start; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; margin-top: 12px; padding: 0 16px; border: 1px solid var(--line-strong); font-size: 14px; transition: border-color .2s; }
+.btn:hover { border-color: var(--text); }
+.btn i { font-size: 18px; }

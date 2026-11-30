@@ -3868,5 +3868,76 @@ export const WORKS = [
         }
       }
     ]
+  },
+  {
+    "id": "60-notification-bell",
+    "title": {
+      "zh-TW": "通知鈴鐺搖晃與未讀數字",
+      "en": "Notification bell shake with unread count"
+    },
+    "short": {
+      "zh-TW": "通知鈴鐺",
+      "en": "Notification bell"
+    },
+    "summary": {
+      "zh-TW": "收到通知時，頁首的鈴鐺從頂端的掛點左右搖、擺幅越來越小，未讀數字第一次彈出來，之後每次新數字從下面翻上來。點鈴鐺打開通知清單，可以全部標為已讀：未讀的點依序縮掉、數字收回去。示範會收到兩則、打開清單、再收到一則。",
+      "en": "When a notification arrives the header bell swings from its top hook with a fading swing, the unread count pops in the first time and then rolls up to each new number. Click the bell to open the list and mark all as read: the unread dots shrink away one by one and the count tucks back. The demo receives two, opens the list, then receives one more."
+    },
+    "topic": "feedback",
+    "tech": "Tween",
+    "tags": [
+      "CustomWiggle",
+      "transformOrigin",
+      "back.out",
+      "clip-path",
+      "aria-live"
+    ],
+    "date": "2026-11-30",
+    "thumb": ".app",
+    "thumbAt": 3.75,
+    "useCases": [
+      "saas",
+      "app",
+      "ecommerce"
+    ],
+    "cost": "light",
+    "costNote": "transform",
+    "notes": [
+      {
+        "code": "CustomWiggle.create('bellRing', { wiggles: 6, type: 'easeOut' })",
+        "text": {
+          "zh-TW": "wiggle ease 從 0 出發、來回擺動、最後回到 0，所以 tween 只要寫 rotation: 16（最大擺幅），不用自己排一串 keyframes；easeOut 讓擺幅越來越小，像鈴鐺慢慢停下來。",
+          "en": "A wiggle ease starts at 0, swings back and forth and ends at 0, so the tween only sets rotation: 16 (the peak swing) instead of a list of keyframes; easeOut makes each swing smaller, like a bell settling."
+        }
+      },
+      {
+        "code": "transformOrigin: '50% 10%'",
+        "text": {
+          "zh-TW": "旋轉中心放在鈴鐺頂端的掛點，鈴鐺是「掛著擺」；放在中心會像螺旋槳在轉。",
+          "en": "The pivot sits at the bell's top hook so it hangs and swings; pivoting from the centre would spin it like a propeller."
+        }
+      },
+      {
+        "code": "back.out(3) / yPercent: 100 → 0",
+        "text": {
+          "zh-TW": "第一則通知讓數字方塊用 back.out(3) 從 0 彈出來，吸引目光；之後只換數字：舊的往上離開、新的從下面翻上來，方塊不再彈，避免每則通知都在跳。新數字當下就寫好，舊的另外複製一份去離開，連續收到很多則時狀態也不會亂。",
+          "en": "The first notification pops the badge in with back.out(3) to catch the eye; after that only the number rolls, old up and out, new up from below, so the badge doesn't bounce on every message. The new number is written immediately and a copy of the old one animates away, so rapid bursts never desync."
+        }
+      },
+      {
+        "code": "--badge / --badge-ink",
+        "text": {
+          "zh-TW": "未讀數用紅色，但面積很小；深色模式的紅比較淺，白字對比不夠，所以改放深色字，亮色模式再換回白字。",
+          "en": "The badge is red but tiny; in dark mode the red is light enough that white text fails contrast, so it uses dark text there and white in light mode."
+        }
+      },
+      {
+        "code": "role=\"status\" + aria-label",
+        "text": {
+          "zh-TW": "搖鈴和數字只有眼睛看得到：新通知的內容寫進 status 區域讓讀屏唸出來，鈴鐺按鈕的名稱也跟著變成「Notifications, 3 unread」。減少動態時不搖，數字直接換。",
+          "en": "The swing and the badge are visual only: the message goes into a status region for screen readers and the bell's label becomes “Notifications, 3 unread”. With reduced motion the bell stays still and the number just changes."
+        }
+      }
+    ]
   }
 ];
