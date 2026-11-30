@@ -20,7 +20,7 @@
   ],
   "date": "2026-11-23",
   "markers": true,
-  "thumb": ".intro, .feature:first-of-type",
+  "thumb": ".intro + .feature",
   "useCases": [
     "brand",
     "launch",

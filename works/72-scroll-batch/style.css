@@ -52,7 +52,7 @@ body {
 .card { background: var(--surface); border: 1px solid var(--line); }
 .card-media {
   aspect-ratio: 4 / 3; display: grid; place-items: center;
-  background: repeating-linear-gradient(-45deg, var(--surface-2) 0 8px, var(--surface) 8px 16px);
+  background: var(--surface-2); /* 純色底（不用條紋） */
   border-bottom: 1px solid var(--line);
   color: var(--muted); font-size: 36px;
 }
