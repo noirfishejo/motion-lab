@@ -1,0 +1,108 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+  --danger: #FF7A7A;
+  --menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --danger: #C0262D;
+  --menu-shadow: 0 12px 32px rgba(20, 21, 24, 0.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.tag { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--accent-fg); }
+
+.app { width: min(100%, 560px); margin: 0 auto; padding: clamp(16px, 6vh, 48px) 16px 24px; }
+.head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.head h1 { font: 500 clamp(22px, 4vw, 32px)/1.1 "Poppins", sans-serif; letter-spacing: -0.02em; }
+
+/* ── 檔案列表 ── */
+.files { list-style: none; border-top: 1px solid var(--line); }
+.file {
+  display: flex; align-items: center;
+  border-bottom: 1px solid var(--line);
+  -webkit-touch-callout: none; /* iOS 長按不要跳出系統選單 */
+  -webkit-user-select: none; user-select: none;
+}
+/* 選單開著時，它屬於哪一列：左邊一條強調色線＋底色 */
+.file.is-target { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent-fg); }
+.file-main {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 48px; padding: 0 12px;
+  border: 0; background: none; color: var(--text); font: 400 15px/1.2 "Inter Tight", sans-serif; text-align: left;
+  cursor: default;
+}
+.file-main i { font-size: 22px; color: var(--muted); flex: none; }
+.name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.size { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--muted); flex: none; }
+.more {
+  flex: none; width: 44px; height: 44px; margin-right: 2px;
+  display: grid; place-items: center;
+  border: 0; background: none; color: var(--muted); font-size: 22px; cursor: pointer;
+}
+.more:hover, .more[aria-expanded="true"] { color: var(--text); }
+.file-main:focus-visible, .more:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
+
+.status { margin-top: 16px; font-size: 13px; color: var(--muted); min-height: 1.4em; }
+
+/* ── 選單：固定在視窗上，位置用 transform（x、y）放，GSAP 還會用 scale 讓它從觸發點長出來 ── */
+.menu {
+  position: fixed; left: 0; top: 0; z-index: 10;
+  min-width: 188px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  box-shadow: var(--menu-shadow);
+  visibility: hidden; /* 由 GSAP 的 autoAlpha 打開；visibility 藏著時還量得到尺寸 */
+}
+.menu:focus { outline: none; }
+.item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 36px; padding: 0 10px;
+  border: 0; background: none; color: var(--text); font: 400 14px/1 "Inter Tight", sans-serif; text-align: left;
+  cursor: pointer;
+}
+.item i { font-size: 18px; color: var(--muted); }
+.item:hover, .item:focus-visible { background: var(--surface-2); outline: none; }
+.item:focus-visible { box-shadow: inset 2px 0 0 var(--accent-fg); }
+.item.is-danger, .item.is-danger i { color: var(--danger); }
+.sep { height: 1px; margin: 4px 0; background: var(--line); }
+
+/* 示範的假游標 */
+.ghost {
+  position: fixed; left: 0; top: 0; z-index: 20;
+  font-size: 24px; color: var(--text);
+  pointer-events: none; visibility: hidden;
+}

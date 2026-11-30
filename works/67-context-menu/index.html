@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Context menu from pointer</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <h1>Files</h1>
+      <span class="tag">6 items</span>
+    </header>
+
+    <!-- 檔案列表：右鍵（觸控長按）在游標的位置開選單；每列的 ⋯ 從按鈕的位置開同一個選單 -->
+    <ul class="files">
+      <li class="file">
+        <button class="file-main" type="button"><i class="ph-light ph-file-pdf" aria-hidden="true"></i><span class="name">brand-guide.pdf</span><span class="size">2.4 MB</span></button>
+        <button class="more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for brand-guide.pdf"><i class="ph-light ph-dots-three" aria-hidden="true"></i></button>
+      </li>
+      <li class="file">
+        <button class="file-main" type="button"><i class="ph-light ph-file-image" aria-hidden="true"></i><span class="name">hero-shot.jpg</span><span class="size">5.1 MB</span></button>
+        <button class="more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for hero-shot.jpg"><i class="ph-light ph-dots-three" aria-hidden="true"></i></button>
+      </li>
+      <li class="file">
+        <button class="file-main" type="button"><i class="ph-light ph-file-text" aria-hidden="true"></i><span class="name">motion-notes.md</span><span class="size">12 KB</span></button>
+        <button class="more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for motion-notes.md"><i class="ph-light ph-dots-three" aria-hidden="true"></i></button>
+      </li>
+      <li class="file">
+        <button class="file-main" type="button"><i class="ph-light ph-presentation" aria-hidden="true"></i><span class="name">launch-deck.key</span><span class="size">18 MB</span></button>
+        <button class="more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for launch-deck.key"><i class="ph-light ph-dots-three" aria-hidden="true"></i></button>
+      </li>
+      <li class="file">
+        <button class="file-main" type="button"><i class="ph-light ph-file-video" aria-hidden="true"></i><span class="name">intro-loop.mp4</span><span class="size">44 MB</span></button>
+        <button class="more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for intro-loop.mp4"><i class="ph-light ph-dots-three" aria-hidden="true"></i></button>
+      </li>
+      <li class="file">
+        <button class="file-main" type="button"><i class="ph-light ph-file-zip" aria-hidden="true"></i><span class="name">assets-v2.zip</span><span class="size">96 MB</span></button>
+        <button class="more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for assets-v2.zip"><i class="ph-light ph-dots-three" aria-hidden="true"></i></button>
+      </li>
+    </ul>
+
+    <p class="status" aria-live="polite">Right-click a file, long-press on touch, or use ⋯</p>
+  </main>
+
+  <!-- 選單只有一個：開在哪裡、從哪個點長出來，都由 JS 依觸發的位置決定 -->
+  <div class="menu" role="menu" aria-label="File actions" tabindex="-1">
+    <button class="item" role="menuitem" type="button" tabindex="-1" data-action="Opened"><i class="ph-light ph-arrow-square-out" aria-hidden="true"></i>Open</button>
+    <button class="item" role="menuitem" type="button" tabindex="-1" data-action="Renaming"><i class="ph-light ph-pencil-simple" aria-hidden="true"></i>Rename</button>
+    <button class="item" role="menuitem" type="button" tabindex="-1" data-action="Duplicated"><i class="ph-light ph-copy" aria-hidden="true"></i>Duplicate</button>
+    <button class="item" role="menuitem" type="button" tabindex="-1" data-action="Shared"><i class="ph-light ph-share-network" aria-hidden="true"></i>Share</button>
+    <div class="sep" role="separator"></div>
+    <button class="item is-danger" role="menuitem" type="button" tabindex="-1" data-action="Moved to trash"><i class="ph-light ph-trash" aria-hidden="true"></i>Delete</button>
+  </div>
+
+  <!-- 示範用的假游標 -->
+  <span class="ghost" aria-hidden="true"><i class="ph-light ph-cursor"></i></span>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
