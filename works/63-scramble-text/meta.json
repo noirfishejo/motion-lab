@@ -1,0 +1,70 @@
+{
+  "title": {
+    "zh-TW": "標題亂碼解碼成文字",
+    "en": "Headline scramble decode"
+  },
+  "short": {
+    "zh-TW": "亂碼解碼",
+    "en": "Scramble decode"
+  },
+  "summary": {
+    "zh-TW": "作品集首頁的大標載入時從亂碼一個字一個字解出來，還在亂跳的字用等寬字和強調色，和解好的字分得開；下面的案例列表滑過或用鍵盤聚焦時，名稱和編號會重新解碼一次。示範會在大標解完後依序滑過列表。",
+    "en": "A portfolio headline decodes from random characters letter by letter on load, with the still-scrambling part in a monospace accent so it reads apart from the settled text; hovering or focusing a case in the list below re-decodes its name and number. The demo then sweeps down the list."
+  },
+  "topic": "graphics",
+  "tech": "Tween",
+  "tags": [
+    "ScrambleText",
+    "revealDelay",
+    "oldClass",
+    "overwrite",
+    "aria-label"
+  ],
+  "date": "2026-11-30",
+  "thumb": ".intro",
+  "thumbAt": 1.6,
+  "useCases": [
+    "brand",
+    "launch",
+    "content"
+  ],
+  "cost": "light",
+  "costNote": "text",
+  "notes": [
+    {
+      "code": "scrambleText: { text, chars: 'upperCase', revealDelay: 0.25, speed: 0.5 }",
+      "text": {
+        "zh-TW": "ScrambleText 把文字換成 text，還沒解到的字先用 chars 裡的隨機字代替。revealDelay 讓一開始先亂跳一下再開始解，speed 控制亂碼換字的頻率；ease 用 'none'，每個字解開的間隔一樣。",
+        "en": "ScrambleText swaps the text to text, filling the not-yet-revealed part with random characters from chars. revealDelay lets it churn briefly before resolving, speed sets how often the random characters change, and ease: 'none' keeps the reveal evenly paced."
+      }
+    },
+    {
+      "code": "oldClass: 'scrambling'",
+      "text": {
+        "zh-TW": "還在亂跳的那段套上 class：等寬字、強調色。比例字型的亂碼每個字寬度不同，整行會左右抖；換成等寬字抖動小很多，顏色也讓人看出「這段還沒好」。",
+        "en": "The still-scrambling part gets a class: monospace, accent colour. Random characters in a proportional font each have different widths and make the line jitter; monospace calms that, and the colour shows which part isn't settled."
+      }
+    },
+    {
+      "code": "chars: 'lowerCase' / '0123456789'",
+      "text": {
+        "zh-TW": "亂碼的字元集跟著原文：大標全大寫亂跳比較有「解密」感，列表名稱用小寫、編號只用數字，亂跳時字形接近原文，眼睛不會被一大串怪字嚇到。",
+        "en": "The character set follows the source: uppercase churn on the headline feels like decrypting, while list names use lowercase and the numbers use digits only, so the churn stays close to the real text and doesn't jar."
+      }
+    },
+    {
+      "code": "overwrite: true",
+      "text": {
+        "zh-TW": "游標在列表上快速來回時，同一列會一直被觸發；overwrite 讓新的解碼取代還沒播完的那次，從頭再解，不會兩段亂碼疊在一起。",
+        "en": "Sweeping the pointer up and down re-triggers the same row; overwrite lets the new decode replace the unfinished one and start fresh, so two scrambles never stack."
+      }
+    },
+    {
+      "code": "aria-label on <h1>, aria-hidden on the lines",
+      "text": {
+        "zh-TW": "亂碼對讀屏軟體是一串無意義的字，所以 h1 上放完整句子、會亂跳的兩行藏起來。列表的名稱只在滑過時短暫亂跳，連結名稱本來就是正確文字。減少動態時不亂跳，直接顯示。",
+        "en": "Scrambled text is noise to a screen reader, so the h1 carries the full sentence and the churning lines are hidden. List names only churn briefly on hover and the link text itself stays correct. With reduced motion nothing scrambles."
+      }
+    }
+  ]
+}

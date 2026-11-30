@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Scramble text</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <!-- 作品集首頁（假資料）：大標載入時從亂碼一個字一個字解出來；下面的案例列表滑過或聚焦時，名稱再解碼一次 -->
+    <section class="intro">
+      <p class="kicker" data-scramble>Selected work · 2026</p>
+      <!-- 讀屏軟體讀 h1 的完整句子；會亂跳的兩行藏起來 -->
+      <h1 class="headline" aria-label="Motion that explains itself.">
+        <span class="line" aria-hidden="true" data-text="Motion that"></span>
+        <span class="line" aria-hidden="true" data-text="explains itself."></span>
+      </h1>
+
+      <ul class="cases">
+        <li><a href="#"><span class="idx">01</span><span class="name" data-text="Checkout flow">Checkout flow</span><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a></li>
+        <li><a href="#"><span class="idx">02</span><span class="name" data-text="Onboarding tour">Onboarding tour</span><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a></li>
+        <li><a href="#"><span class="idx">03</span><span class="name" data-text="Pricing page">Pricing page</span><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a></li>
+        <li><a href="#"><span class="idx">04</span><span class="name" data-text="Design system">Design system</span><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

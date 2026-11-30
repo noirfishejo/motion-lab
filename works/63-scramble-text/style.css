@@ -1,0 +1,62 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;      /* 填色：logo 方塊 */
+  --accent-ink: #FFFFFF;
+  --accent-hover: #2E48F0;
+  --accent-fg: #6E83FF;   /* 深色底上的字和線：還在亂跳的字、滑過的列 */
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */ /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.stage { width: min(720px, 100%); padding: 40px 20px; }
+.intro { display: grid; gap: 20px; }
+.kicker { font: 400 12px/1 "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); min-height: 1em; }
+.headline { display: grid; font: 500 clamp(34px, 9vw, 64px)/1.08 "Poppins", sans-serif; letter-spacing: -0.03em; }
+.line { display: block; min-height: 1.08em; } /* 先留好高度：字還沒解出來時版面不會跳 */
+/* 還在亂跳的字：等寬字、強調色，和解出來的正確文字分得出來 */
+.scrambling { font-family: "JetBrains Mono", monospace; font-weight: 400; color: var(--accent-fg); }
+
+.cases { list-style: none; margin-top: 16px; border-top: 1px solid var(--line); }
+.cases a { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 0 4px; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 17px; }
+.cases a:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
+.idx { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--muted); }
+.name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cases i { font-size: 18px; color: var(--muted); }
+.cases a:hover i, .cases a:focus-visible i { color: var(--accent-fg); }
