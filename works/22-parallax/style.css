@@ -69,12 +69,11 @@ body {
   place-items: center;
   will-change: transform;
 }
-/* 假圖片：色塊＋斜條紋，看得出畫面在移動 */
-.tone-1 { background: repeating-linear-gradient(135deg, var(--accent) 0 24px, #2944EE 24px 48px); }
-.tone-2 { background: repeating-linear-gradient(135deg, var(--surface) 0 24px, var(--line) 24px 48px); }
-.tone-3 { background: repeating-linear-gradient(45deg, var(--accent-fg) 0 24px, var(--accent) 24px 48px); }
-.media-num { font: 500 clamp(64px, 12vw, 140px)/1 "Poppins", sans-serif; letter-spacing: -0.04em; color: #fff; mix-blend-mode: overlay; }
-.tone-2 .media-num { color: var(--text); mix-blend-mode: normal; opacity: 0.3; }
+/* 假圖片：三種深淺的中性純色，中間的大數字跟著畫面移動，看得出視差（不用條紋、不用大面積強調色） */
+.tone-1 { background: var(--line-strong); }
+.tone-2 { background: var(--surface); }
+.tone-3 { background: var(--line); }
+.media-num { font: 500 clamp(64px, 12vw, 140px)/1 "Poppins", sans-serif; letter-spacing: -0.04em; color: var(--text); opacity: 0.35; }
 
 .copy h2 { font: 500 clamp(24px, 3.4vw, 36px)/1.15 "Poppins", sans-serif; letter-spacing: -0.02em; }
 .copy p { margin-top: 12px; max-width: 32ch; font-size: 15px; line-height: 1.6; color: var(--muted); }

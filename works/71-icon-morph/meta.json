@@ -8,17 +8,17 @@
     "en": "Icon morph"
   },
   "summary": {
-    "zh-TW": "四組介面上最常見的狀態切換，圖示本身變形成另一個：播放變暫停、太陽變月亮（光芒往外散開）、＋ 轉成 ×、書籤外框被填滿成已收藏。圖示都是 Phosphor 官方路徑，連點會從目前的形狀接著變。示範會依序按一次四顆。",
-    "en": "Four of the most common UI state toggles where the icon itself morphs into the other: play to pause, sun to moon (rays dispersing outward), plus turning into ×, and a bookmark outline filling up when saved. Every icon is an official Phosphor path, and rapid clicks continue from the current shape. The demo presses all four in turn."
+    "zh-TW": "四組介面上最常見的狀態切換，圖示本身變形成另一個：播放變暫停、太陽變月亮（八根光芒各自往外滑出）、＋ 轉成 ×、書籤外框被填滿成已收藏。圖示都是 Phosphor 官方路徑，連點會從目前的形狀接著變。示範會依序按一次四顆。",
+    "en": "Four of the most common UI state toggles where the icon itself morphs into the other: play to pause, sun to moon (each ray sliding outward), plus turning into ×, and a bookmark outline filling up when saved. Every icon is an official Phosphor path, and rapid clicks continue from the current shape. The demo presses all four in turn."
   },
   "topic": "feedback",
   "tech": "MorphSVG",
   "tags": [
     "shapeIndex",
     "map: complexity",
-    "svgOrigin",
-    "aria-pressed",
-    "Phosphor"
+    "fill-rule",
+    "timeline.reverse",
+    "aria-pressed"
   ],
   "date": "2026-11-30",
   "thumb": ".grid",
@@ -46,10 +46,17 @@
       }
     },
     {
-      "code": "rays: scale 1.4, opacity 0, svgOrigin: '128 128'",
+      "code": "themeTl.play() / themeTl.reverse()",
       "text": {
-        "zh-TW": "太陽有十段子路徑（八根光芒＋圓環的內外框），月亮只有兩段，硬變會很亂。所以把官方路徑拆成「圓環」和「光芒」兩個 path（只是分開原本的子路徑，形狀沒改）：圓環變形成月亮，光芒以圖示中心（svgOrigin）往外散開、一邊淡出（變回亮色時也從中心往外長出來），再整個轉一點角度，像太陽落下。",
-        "en": "The sun has ten subpaths (eight rays plus the ring's inner and outer contour) while the moon has two, so a direct morph gets messy. The official path is split into a ring and a rays path (just separating existing subpaths, shapes untouched): the ring morphs into the moon while the rays spread outward from the icon's centre (svgOrigin) as they fade, and grow back out from the centre when returning to light, with a slight rotation like a setting sun."
+        "zh-TW": "太陽有十段子路徑（八根光芒＋圓環的內外框），月亮只有兩段，硬變會很亂。所以把官方路徑拆開（只是分開原本的子路徑，形狀沒改）：圓環變形成月亮，八根光芒各自沿著從中心指向自己的方向往外滑出、淡出，順時針一根接一根。整段做成一條暫停的時間軸，變暗正著播、變亮倒著播，兩個方向是同一種效果；節奏用慢起慢停（power2.inOut），倒著播時感覺才一樣。",
+        "en": "The sun has ten subpaths (eight rays plus the ring's inner and outer contour) while the moon has two, so a direct morph gets messy. The official path is split apart (existing subpaths only, shapes untouched): the ring morphs into the moon while each of the eight rays slides outward along its own direction from the centre and fades, clockwise one after another. It is one paused timeline played forward for dark and reversed for light, so both directions are the same effect; the ease is power2.inOut so the reverse feels identical."
+      }
+    },
+    {
+      "code": "fill-rule: evenodd",
+      "text": {
+        "zh-TW": "Phosphor 的鏤空圖示靜止時用 nonzero 或 evenodd 看起來一模一樣，但變形途中內外框會交叉，nonzero 會把交叉的區域填成實心色塊。改成 evenodd，交叉處是鏤空，中段乾淨很多。",
+        "en": "Phosphor's hollow icons look identical at rest with nonzero or evenodd, but mid-morph the inner and outer contours cross and nonzero fills the overlap solid. evenodd leaves the overlap hollow, so the in-between frames stay clean."
       }
     },
     {

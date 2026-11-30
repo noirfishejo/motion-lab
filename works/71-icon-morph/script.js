@@ -8,7 +8,6 @@ const EASE = 'expo.out';    // 變形的節奏：一開始就明顯在變，最�
 const SHAPES = {
   play: document.querySelector('#play .shape').getAttribute('d'),
   pause: 'M200,34H160a14,14,0,0,0-14,14V208a14,14,0,0,0,14,14h40a14,14,0,0,0,14-14V48A14,14,0,0,0,200,34Zm2,174a2,2,0,0,1-2,2H160a2,2,0,0,1-2-2V48a2,2,0,0,1,2-2h40a2,2,0,0,1,2,2ZM96,34H56A14,14,0,0,0,42,48V208a14,14,0,0,0,14,14H96a14,14,0,0,0,14-14V48A14,14,0,0,0,96,34Zm2,174a2,2,0,0,1-2,2H56a2,2,0,0,1-2-2V48a2,2,0,0,1,2-2H96a2,2,0,0,1,2,2Z',
-  sunRing: document.querySelector('#theme .shape').getAttribute('d'),
   moon: 'M232.13,143.64a6,6,0,0,0-6-1.49A90.07,90.07,0,0,1,113.86,29.85a6,6,0,0,0-7.49-7.48A102.88,102.88,0,0,0,54.48,58.68,102,102,0,0,0,197.32,201.52a102.88,102.88,0,0,0,36.31-51.89A6,6,0,0,0,232.13,143.64Zm-42,48.29a90,90,0,0,1-126-126A90.9,90.9,0,0,1,99.65,37.66,102.06,102.06,0,0,0,218.34,156.35,90.9,90.9,0,0,1,190.1,191.93Z',
   plus: document.querySelector('#add .shape').getAttribute('d'),
   x: 'M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z',
@@ -45,14 +44,36 @@ const play = toggle('play', (btn, on) => {
   return on ? 'Playing' : 'Paused';
 });
 
-// ── 亮色 ⇄ 暗色：圓環變成月亮、光芒從中心往外散開淡出，整個圖示轉一點角度，像太陽落下 ──
+// ── 亮色 ⇄ 暗色：圓環變成月亮，八根光芒各自沿著自己的方向往外滑出、淡出 ──
+// 整段做成一條時間軸：變暗＝正著播，變亮＝倒著播，兩個方向是同一種效果（只是方向相反）
+const RAY_OUT = 18;  // 光芒往外滑多遠（圖示座標，整個圖示是 256）
+const themeBtn = document.getElementById('theme');
+const themeSvg = themeBtn.querySelector('svg');
+// 光芒原本是一段路徑（八根）：拆成八個 path，每根才能各自往外移
+// （只是把官方路徑的子路徑分開，形狀沒有改）
+const rayPaths = MorphSVGPlugin.stringToRawPath(themeBtn.querySelector('.rays').getAttribute('d')).map(seg => {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', MorphSVGPlugin.rawPathToString([seg]));
+  // 這根光芒的中心 → 從圖示中心 (128, 128) 指向它的方向
+  let x = 0, y = 0;
+  for (let i = 0; i < seg.length; i += 2) { x += seg[i]; y += seg[i + 1]; }
+  x = x / (seg.length / 2) - 128; y = y / (seg.length / 2) - 128;
+  const len = Math.hypot(x, y) || 1;
+  p.dataset.dx = (x / len) * RAY_OUT;
+  p.dataset.dy = (y / len) * RAY_OUT;
+  p.dataset.angle = Math.atan2(y, x); // 依角度排序，才能順時針一根接一根
+  return p;
+}).sort((a, b) => a.dataset.angle - b.dataset.angle);
+themeBtn.querySelector('.rays').replaceWith(...rayPaths);
+
+const themeTl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } }) // 慢起慢停：倒著播時節奏也一樣
+  .to(themeBtn.querySelector('.shape'), { morphSVG: { shape: SHAPES.moon, shapeIndex: 'auto' }, duration: MORPH }, 0)
+  .to(rayPaths, { x: i => +rayPaths[i].dataset.dx, y: i => +rayPaths[i].dataset.dy, opacity: 0, duration: MORPH * 0.7, stagger: MORPH * 0.04 }, 0)
+  .to(themeSvg, { rotation: -20, transformOrigin: '50% 50%', duration: MORPH / 2, yoyo: true, repeat: 1 }, 0); // 中途轉一下再回正，最後的月亮是官方的角度
+
 const theme = toggle('theme', (btn, on) => {
-  morph(btn.querySelector('.shape'), on ? SHAPES.moon : SHAPES.sunRing);
-  // 光芒都是「從中心往外」：變暗時往外擴散、一邊淡出；變亮時從中心長出來到原本的位置
-  const rays = btn.querySelector('.rays');
-  if (on) gsap.to(rays, { scale: 1.4, opacity: 0, svgOrigin: '128 128', duration: dur, ease: 'power2.out', overwrite: true });
-  else gsap.fromTo(rays, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: '128 128', duration: dur, ease: EASE, overwrite: true });
-  gsap.fromTo(btn.querySelector('svg'), { rotation: on ? 40 : -40 }, { rotation: 0, transformOrigin: '50% 50%', duration: reduce ? 0 : 0.8, ease: EASE, overwrite: true });
+  if (reduce) themeTl.progress(on ? 1 : 0); // 減少動態：直接換成另一個圖示
+  else on ? themeTl.play() : themeTl.reverse(); // 中途再按，會從目前的位置倒回去
   btn.setAttribute('aria-label', on ? 'Switch to light' : 'Switch to dark');
   return on ? 'Dark' : 'Light';
 });

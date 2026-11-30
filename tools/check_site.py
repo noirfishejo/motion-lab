@@ -81,6 +81,20 @@ for css in sorted((ROOT / 'css').glob('*.css')):
         if '--fs-title' in code:
             bad(f'css/{css.name}:{line_no} 用了已移除的 --fs-title（改用 --fs-h1／--fs-h2）')
 
+# ── 3b. 不用條紋背景（網站和所有練習）：假圖片一律用純色底（使用者 2026-11-30 指定） ──
+for css in sorted(list((ROOT / 'css').glob('*.css')) + list((ROOT / 'works').glob('*/style.css'))):
+    for line_no, line in enumerate(css.read_text(encoding='utf-8').splitlines(), 1):
+        if re.search(r'repeating-(linear|radial|conic)-gradient', re.sub(r'/\*.*?\*/', '', line)):
+            bad(f'{css.relative_to(ROOT)}:{line_no} 用了條紋背景（改成純色底）')
+
+# ── 3c. 中文文字不能混到日文（假名、日文中點「・」；分隔請用「·」） ──
+JP = re.compile(r'[\u3040-\u30ff]')
+zh_texts = [('locales/zh-TW.json', (ROOT / 'locales' / 'zh-TW.json').read_text(encoding='utf-8'))]
+zh_texts += [(str(p.relative_to(ROOT)), json.dumps(json.loads(p.read_text(encoding='utf-8')), ensure_ascii=False)) for p in (ROOT / 'works').glob('*/meta.json')]
+for name, text in zh_texts:
+    m = JP.search(text)
+    if m: bad(f'{name} 有日文字元「{m.group()}」（中文的分隔請用「·」）')
+
 # ── 4. 連結 ──
 for f in list(ROOT.glob('*.html')) + list((ROOT / 'js').glob('*.js')):
     text = f.read_text(encoding='utf-8')

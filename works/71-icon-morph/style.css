@@ -56,7 +56,7 @@ body {
 }
 .morph-btn:hover { background: var(--surface-2); border-color: var(--text); }
 .morph-btn:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 3px; }
-.morph-btn svg { width: 56%; height: 56%; overflow: visible; fill: currentColor; }
+.morph-btn svg { width: 56%; height: 56%; overflow: visible; fill: currentColor; fill-rule: evenodd; } /* evenodd：靜止時圖示一樣，變形途中內外框交叉的地方是鏤空，不會暫時變成實心色塊 */
 /* 已收藏：實心書籤用強調色（「選中」的狀態才用強調色） */
 .morph-btn[aria-pressed="true"] { color: var(--accent-fg); }
 

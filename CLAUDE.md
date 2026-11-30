@@ -20,12 +20,12 @@
 |---|---|
 | 模式 | 深色為主，另有亮色模式（`html[data-theme="light"]`，頁首右上角切換，預設跟著系統）。亮色的數值在 `tokens.css` 的亮色區塊。每個練習的 `style.css` 也有同一組亮色變數，`index.html` 開頭的小程式會跟著作品集切換（單獨打開時維持深色）；新增練習時要一起加。 |
 | 背景 | `--bg #0B0D10` |
-| 中性色 | `--text #F0F0F0`・`--muted #8F8C85`・`--surface #14161A`・`--line #23262B`・`--line-strong #3B3E44` |
+| 中性色 | `--text #F0F0F0`·`--muted #8F8C85`·`--surface #14161A`·`--line #23262B`·`--line-strong #3B3E44` |
 | 強調色（克萊因藍） | 填色 `--accent #1733E5`（按鈕、色塊、動畫長條，上面放白字 `--accent-ink #FFFFFF`）；深色底上的字和線用 `--accent-fg #6E83FF`（篩選底線、標籤、連結、焦點框）。**#1733E5 不可以直接當字或細線放在深色底上**，對比只有 2.4:1。 |
 | 字體 | Poppins（標題）／Inter Tight（內文）／JetBrains Mono（程式碼、標籤）／Noto Sans TC（中文備援） |
 | 字重 | 中文大標 500；按鈕和 20px 以下的文字 ≤ 400～500；全站開啟 `-webkit-font-smoothing: antialiased`。深色底上的淺色字看起來會比實際更粗，所以字重要偏輕。 |
 | 形狀 | 直角，所有圓角都是 0 |
-| 圖示 | Phosphor Icons・Light（唯一例外：「選中」需要實心圖示時可加載 Fill，例如星等評分的實心星星） |
+| 圖示 | Phosphor Icons·Light（唯一例外：「選中」需要實心圖示時可加載 Fill，例如星等評分的實心星星） |
 | 動態節奏 | expo 快出：GSAP 用 `expo.out`，CSS 用 `cubic-bezier(.16,1,.3,1)` |
 
 所有數值都定義在 `css/tokens.css`，元件裡不寫死數值。完整的設計規範（顏色、字體、按鈕狀態、動態規則）見 **DESIGN.md**，改設計時兩邊一起更新。
@@ -40,9 +40,10 @@
 - 不要圓角。
 - 不要手繪 SVG 圖示，一律用 Phosphor。
 - 中文和按鈕文字不要太粗（使用者回饋：太重會糊）。
+- 假圖片、縮圖底不要用條紋（repeating-gradient），一律純色底（check_site.py 會檢查）。
 
 ## 語言
-- 繁體中文＋英文。頁首右上角切換（記住設定）；沒設定過就跟著瀏覽器語言；網址加 `?lang=en` 可直接開英文版（同一個分頁裡點進其他頁也維持英文；按切換鈕會拿掉網址參數）。
+- 繁體中文＋英文（中文用台灣用語；分隔用「·」，不要用日文的中點「・」或其他日文字，check_site.py 會檢查）。頁首右上角切換（記住設定）；沒設定過就跟著瀏覽器語言；網址加 `?lang=en` 可直接開英文版（同一個分頁裡點進其他頁也維持英文；按切換鈕會拿掉網址參數）。
 - 介面文字放在 `locales/zh-TW.json` 和 `locales/en.json`（兩邊的 key 要一致），不寫死在 HTML 裡。
 - 練習資料（`js/works.js`）的 title、short、summary、notes 都寫成 `{ 'zh-TW': '…', en: '…' }`；新增練習時兩種語言都要填。
 

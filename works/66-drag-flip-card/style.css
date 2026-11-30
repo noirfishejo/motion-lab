@@ -74,11 +74,11 @@ body {
 }
 .back { transform: rotateY(180deg); } /* 背面先轉半圈放好，整張翻過來時剛好正對你 */
 
-/* 正面：上面是「照片」（用細線紋路代替圖片），下面是名稱 */
+/* 正面：上面是「照片」（純色底＋圖示代替圖片），下面是名稱 */
 .front { display: grid; grid-template-rows: 1fr auto; }
 .photo {
   display: grid; place-items: center;
-  background: repeating-linear-gradient(-45deg, var(--surface-2) 0 10px, var(--surface) 10px 20px);
+  background: var(--surface-2); /* 純色底（不用條紋） */
   border-bottom: 1px solid var(--line);
   color: var(--muted); font-size: clamp(56px, 16vh, 96px);
 }
