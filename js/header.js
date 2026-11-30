@@ -63,7 +63,22 @@ function setupNav(header) {
   });
   nav.addEventListener('pointerleave', () => go(home));
   nav.addEventListener('focusout', e => { if (!nav.contains(e.relatedTarget)) go(home); });
-  new ResizeObserver(() => go(home, false)).observe(header);
+  // 選單文字放得下嗎？量每一格「文字寬＋左右留白」，有一格放不下就改用漢堡選單（html.nav-compact，見 base.css）
+  // 不寫死斷點：英文、中文的字長不同，右邊的按鈕數也不一定（localhost 才有管理頁、有滑鼠才有游標開關）
+  // 藏起來時選單仍佔著位置，所以一直量得到；漢堡按鈕出現後選單會再窄一點，要更寬才換回來，不會來回跳
+  const root = document.documentElement;
+  const fit = () => {
+    const tight = [...nav.querySelectorAll('a')].some(a => {
+      const range = document.createRange();
+      range.selectNodeContents(a.querySelector('.nav-roll span'));
+      const cs = getComputedStyle(a);
+      return range.getBoundingClientRect().width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) > a.clientWidth + 0.5;
+    });
+    root.classList.toggle('nav-compact', tight && innerWidth >= 600);
+  };
+  fit();
+  document.fonts.ready.then(fit); // 字體載入後字寬會變
+  new ResizeObserver(() => { fit(); go(home, false); }).observe(header);
   // 離開這一頁時記下亮線的位置，下一頁從這裡接著伸縮
   addEventListener('pagehide', () => { try { sessionStorage.setItem(FILL_KEY, String(target(home))); } catch {} });
 
@@ -141,8 +156,9 @@ function setupMenu(header, label, cur, reduce) {
   btn.addEventListener('click', () => (isOpen() ? close() : open()));
   addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) close(true); });
   document.addEventListener('pointerdown', e => { if (isOpen() && !panel.contains(e.target) && !btn.contains(e.target)) close(); });
-  // 視窗變寬、回到尺規選單時，把漢堡選單關掉
-  matchMedia('(min-width: 600px)').addEventListener('change', e => { if (e.matches && isOpen()) { tl?.progress(0); close(); panel.hidden = true; } });
+  // 視窗變寬、回到尺規選單時，把漢堡選單關掉（寬度到 600px，或選單文字又放得下了）
+  const usingNav = () => innerWidth >= 600 && !document.documentElement.classList.contains('nav-compact');
+  new ResizeObserver(() => { if (usingNav() && isOpen()) { tl?.progress(0); close(); panel.hidden = true; } }).observe(header);
 }
 
 export function initHeader() {

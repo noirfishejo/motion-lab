@@ -32,7 +32,7 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
   用 `resize_window`；手機一定要看「矮」的（375×667、橫拿），固定住的區塊只有一個螢幕高，最容易擠壓、重疊。
 - 每個寬度：中文、英文（網址加 `?lang=en`／`?lang=zh-TW`）各看一次。
 - 亮色、暗色各看一次（`resize_window` 的 colorScheme，或把 `html[data-theme]` 改掉）。
-- 快速檢查多個頁面×寬度：用隱藏的 iframe（`position:fixed; left:-5000px; width:<寬度>`）載入各頁量 `scrollWidth`，比一個一個 resize 快；記得分批跑，單次 javascript_tool 最多 45 秒。
+- 快速檢查多個頁面×寬度：用 iframe（`position:fixed; left:0; top:0; opacity:.01; pointer-events:none; width:<寬度>`，要在畫面內）載入各頁量 `scrollWidth`，比一個一個 resize 快；記得分批跑，單次 javascript_tool 最多 45 秒。
 - 每個寬度都要確認：`document.documentElement.scrollWidth === innerWidth`（沒有橫向溢出）、文字沒被裁切、沒有元件互相重疊。
 
 ## 3. 捲動與動態：一定要「真的捲」
@@ -50,6 +50,9 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
 - 面板隱藏、只能手動推進時：用 `gsap.ticker.tick()` 迴圈推進，並在回報裡明說「是手動推進測的，沒驗到真實手感」。
 
 ### 這個網站踩過的坑（檢查時特別注意）
+- **量溢出的 iframe 要放在畫面內**（`left:0; opacity:.01; pointer-events:none`）：放在 `left:-5000px` 時頁首導覽量不到、溢出也會漏掉（2026-11-30 因此漏掉作品頁可以整頁往右捲）。
+- **可橫向捲動的那一排要 `position: relative`**：裡面讀屏用的隱藏文字（`.visually-hidden` 是絕對定位）會以整頁為基準，把頁面撐寬（作品頁 GSAP 功能那排踩過）。
+- **頁首導覽文字**：英文、中文字長不同，右邊按鈕數也不一定（localhost 有齒輪、有滑鼠才有游標開關）；檢查 600～1000px 中英文，每一格「文字寬＋左右留白」都要 ≤ 格寬，放不下時要變成漢堡選單（`html.nav-compact`）。
 - **不要巢狀固定**：在已經固定的區塊外面再包一層固定，外層會被加 transform，裡面固定的區塊就跑掉、捲到一片空白。要延長，就延長同一個固定、下一段用負 margin 拉上來。
 - **疊放順序（z-index）等樣式要在建立 pin 之前設好**：ScrollTrigger 會記住固定前的樣式，重新計算時還原，之後才加的 z-index 會被洗掉（最新練習因此跑到分類段下面）。檢查方法：一路捲，在畫面上中下取點，用 `elementFromPoint` 比對「應該在最上層的段落」和實際拿到的段落。
 - **直拿的平板（834×1112）**：左右排的版面在很高的畫面會留一大片空白，要看是不是該改成上下排。
