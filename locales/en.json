@@ -193,5 +193,21 @@
   "works.gridTitle": "Practice list",
   "work.share": "Share link",
   "work.shareHint": "Copy this practice's share link; social posts show its own preview image",
-  "work.shareCopied": "Share link copied"
+  "work.shareCopied": "Share link copied",
+  "fav.filter": "Saved",
+  "fav.filterHint": "Show only saved practices (saved in this browser on this device)",
+  "fav.label": "Save “{title}”",
+  "fav.add": "Save",
+  "fav.remove": "Remove from saved",
+  "fav.added": "Saved “{title}”",
+  "fav.removed": "Removed “{title}” from saved",
+  "fav.none": "Nothing saved yet. Hover a card and press the bookmark at its top right.",
+  "fav.barText": "Saved: {count} · kept in this browser on this device",
+  "fav.barEmpty": "Nothing saved yet",
+  "fav.export": "Export zip",
+  "fav.exportHint": "One folder per practice (index.html, style.css, script.js, without the auto demo) plus an index page",
+  "fav.exported": "Exported saved practices ({count})",
+  "fav.exportFailed": "Export failed (maybe a network problem). Please try again",
+  "fav.zipTitle": "Saved Motion Lab practices",
+  "fav.zipIntro": "Practices: {count}. Open index.html in any folder to view it; take style.css and script.js into your own project."
 }

@@ -9,6 +9,7 @@ import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
 import { initCursor, initTooltips, magnetic, slidingIndicator, toast, copyText } from './interactions.js';
 import { addClearButton, renderEmpty, stopEmpty } from './search.js';
+import { isFavorite, toggleFavorite, stripDemo } from './favorites.js';
 
 // 三個程式碼檔案（放在最前面：下方的流程一開始就會用到）
 const FILES = { html: 'index.html', css: 'style.css', js: 'script.js' };
@@ -62,6 +63,7 @@ if (!work) {
   setupTabs();
   setupCopy();
   setupShare();
+  setupFavorite();
   setupToPreview();
   reveal();
 }
@@ -362,8 +364,7 @@ function buildHtml({ withBase = true, forCopy = false } = {}) {
   return html;
 }
 
-// 複製用：拿掉練習裡標成 demo 的段落（載入後自己播一次的示範，貼到自己的專案不需要）
-const stripDemo = js => js.replace(/[ \t]*\/\/ #region demo[\s\S]*?\/\/ #endregion demo[^\n]*\n?/g, '').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+// 複製用的 stripDemo（拿掉自動示範）在 favorites.js：匯出 zip 也用同一個
 
 function renderEdited() { frame.srcdoc = buildHtml(); }
 
@@ -631,6 +632,25 @@ function fitStage() {
   ro.observe(bar);
   wide.addEventListener('change', measure);
   document.fonts?.ready.then(measure);
+}
+
+// ── 收藏（js/favorites.js）：按鈕文字跟著狀態換，書籤收藏中用實心 ──
+function setupFavorite() {
+  const btn = document.getElementById('favBtn');
+  const sync = () => {
+    const on = isFavorite(work.id);
+    btn.setAttribute('aria-pressed', on);
+    btn.querySelector('i').className = `ph-${on ? 'fill' : 'light'} ph-bookmark-simple`;
+    btn.querySelector('span').textContent = t(on ? 'fav.filter' : 'fav.add');
+    btn.dataset.tip = t(on ? 'fav.remove' : 'fav.add');
+  };
+  btn.addEventListener('click', () => {
+    const on = toggleFavorite(work.id);
+    if (on && window.gsap && !reduceMotion()) gsap.fromTo(btn.querySelector('i'), { scale: 0.6 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
+    announce(t(on ? 'fav.added' : 'fav.removed', { title: pick(work.title) }));
+  });
+  document.addEventListener('favoriteschange', sync);
+  sync();
 }
 
 // ── 手機：展開程式碼後，預覽整個捲出畫面時出現「看預覽」按鈕 ──

@@ -30,6 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&family=Noto+Sans+TC:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <!-- 收藏中的書籤用實心圖示（「選中」狀態的例外，見 CLAUDE.md） -->
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 
   <!-- 換頁時側欄不要重新滑入：在畫面出現前就套用上次的開關狀態，並暫停側欄動畫 -->
   <script>
@@ -85,6 +87,8 @@
           <span class="date" id="workDate"></span>
           <span class="work-actions">
             <!-- 複製分享連結：share/<練習>/ 有這個練習自己的分享圖（tools/build_works.py 產生），貼到社群會顯示練習的縮圖和名稱 -->
+            <!-- 收藏：存在這台裝置的瀏覽器（js/favorites.js），作品頁可以篩選「已收藏」、匯出 zip -->
+            <button class="btn btn-ghost btn-sm" type="button" id="favBtn" aria-pressed="false"><i class="ph-light ph-bookmark-simple"></i><span data-i18n="fav.add"></span></button>
             <button class="btn btn-ghost btn-sm" type="button" id="shareBtn" data-i18n-attr="data-tip:work.shareHint"><i class="ph-light ph-link"></i><span data-i18n="work.share"></span></button>
           </span>
         </div>

@@ -30,6 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&family=Noto+Sans+TC:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <!-- 收藏中的書籤用實心圖示（「選中」狀態的例外，見 CLAUDE.md） -->
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -65,6 +67,10 @@
           <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
           <input type="search" id="workSearch" autocomplete="off" data-i18n-attr="aria-label:work.search;placeholder:work.search">
         </label>
+        <!-- 只看已收藏（收藏存在這台裝置的瀏覽器，js/favorites.js） -->
+        <button class="fav-filter" type="button" id="favFilter" aria-pressed="false" data-i18n-attr="data-tip:fav.filterHint">
+          <i class="ph-light ph-bookmark-simple" aria-hidden="true"></i><span class="fav-filter-label" data-i18n="fav.filter"></span><sup id="favCount"><span class="visually-hidden">, </span>0</sup>
+        </button>
         <!-- 手機：GSAP 功能和排序收進這顆「篩選」按鈕（平板、電腦不顯示，直接排在下面一排） -->
         <button class="refine-toggle" type="button" id="refineToggle" aria-expanded="false" aria-controls="refine" data-i18n-attr="aria-label:home.filter.more;data-tip:home.filter.more">
           <i class="ph-light ph-sliders-horizontal" aria-hidden="true"></i>
@@ -83,6 +89,12 @@
           </button>
           <ul class="sort-list" id="sortList" role="listbox" tabindex="-1" data-i18n-attr="aria-label:sort.label" hidden></ul>
         </div>
+      </div>
+
+      <!-- 「已收藏」打開時：收藏數量＋匯出 zip -->
+      <div class="fav-bar" id="favBar" hidden>
+        <p id="favBarText"></p>
+        <button class="btn btn-ghost btn-sm" type="button" id="exportBtn" data-i18n-attr="data-tip:fav.exportHint"><i class="ph-light ph-file-zip"></i><span data-i18n="fav.export"></span></button>
       </div>
 
       <!-- 讀屏用的區塊標題：卡片標題是 h3，中間要有 h2 才不會跳層（WCAG 1.3.1） -->

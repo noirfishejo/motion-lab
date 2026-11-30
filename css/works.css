@@ -27,6 +27,19 @@
 .search:focus-within i{color:var(--accent-fg)}
 .search::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent-fg);transform:scaleX(0);transform-origin:left;transition:transform var(--dur) var(--ease-out);pointer-events:none}
 .search:focus-within::after{transform:none} /* 聚焦時底部出現強調色底線（輸入框本身沒有焦點框） */
+/* 「已收藏」篩選：圖示＋數量（平板以上加文字） */
+.fav-filter{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-width:var(--tap);padding:0 14px;border-left:1px solid var(--line);color:var(--muted);font:400 14px/1 var(--font-body);transition:color var(--dur-fast),background-color var(--dur-fast)}
+.fav-filter i{font-size:18px}
+.fav-filter sup{font:400 10px/1 var(--font-mono);color:var(--muted)}
+.fav-filter:hover,.fav-filter[aria-pressed="true"]{color:var(--text)}
+.fav-filter[aria-pressed="true"]{background:var(--surface-2)}
+.fav-filter[aria-pressed="true"] i{color:var(--accent-fg)}
+.fav-filter:focus-visible{outline-offset:-2px}
+@media (max-width:899px){.fav-filter-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.fav-filter{padding:0 10px}}
+/* 收藏數量＋匯出 */
+.fav-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:12px 0;margin-bottom:var(--grid-gap);border-bottom:1px solid var(--line)}
+.fav-bar[hidden]{display:none}
+.fav-bar p{color:var(--muted);font-size:var(--fs-small)}
 /* 「篩選」按鈕：只有手機出現 */
 .refine-toggle{display:none;align-items:center;justify-content:center;flex:none;width:var(--tap);border-left:1px solid var(--line);color:var(--muted);font:400 14px/1 var(--font-body);transition:color var(--dur-fast)}
 .refine-toggle i{font-size:20px}
@@ -38,6 +51,7 @@
   .filters-bar .filters{flex:1 1 100%}
   .search{flex:1 1 0;padding:0;border-left:0;border-top:1px solid var(--line)}
   .refine-toggle{display:inline-flex;border-top:1px solid var(--line)}
+  .fav-filter{border-top:1px solid var(--line)}
   .search input{font-size:16px} /* 16px：iPhone 點進去不會放大畫面 */
 }
 .filters{position:relative;display:flex;gap:0;overflow-x:auto;scrollbar-width:none} /* relative：滑動底線以這裡為基準 */
@@ -89,7 +103,8 @@
   .sort{align-self:flex-start}
   .sort-btn{padding-left:0}
   .sort-list{left:0;right:auto}
-  .refine.is-open + .work-grid,.refine.is-open ~ .empty{margin-top:var(--grid-gap)}
+  .refine.is-open ~ .work-grid,.refine.is-open ~ .fav-bar,.refine.is-open ~ .empty{margin-top:var(--grid-gap)}
+  .refine.is-open ~ .fav-bar:not([hidden]) ~ .work-grid{margin-top:0}
 }
 /* GSAP 功能 chip：0 個的直接藏起來，其他的往前遞補（home.js 用 Flip 做補位動畫） */
 .tech-chips .chip[hidden]{display:none}
@@ -99,7 +114,20 @@
 @media (min-width:600px){.work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1680px){.work-grid{grid-template-columns:repeat(3,minmax(0,1fr))}} /* 大螢幕：3 欄，卡片不會大到難以一眼掃過 */
 
+.work-item{position:relative}
 .work-card{display:block;position:relative}
+/* 收藏按鈕：疊在縮圖右上角（在連結外面）。平常只在滑過、聚焦或已收藏時出現；觸控裝置一直顯示 */
+.fav-btn{
+  position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--line-strong);color:var(--text);font-size:20px;
+  opacity:0;transition:opacity var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast);
+}
+.fav-btn i{display:block}
+.work-item:hover .fav-btn,.fav-btn:focus-visible,.fav-btn[aria-pressed="true"]{opacity:1}
+.fav-btn:hover{border-color:var(--text)}
+.fav-btn[aria-pressed="true"]{color:var(--accent-fg)}
+@media (hover:none){.fav-btn{opacity:1;width:var(--tap);height:var(--tap)}}
+
 .thumb{
   position:relative;aspect-ratio:16/10;overflow:hidden;
   background:var(--stage);border:1px solid var(--line);transition:border-color var(--dur-fast); /* 和作品底色相同，縮小後 iframe 邊緣看不出來 */
@@ -119,6 +147,7 @@
   transform:translate(100%,100%);transition:transform var(--dur) var(--ease-out);
 }
 .work-card:hover .thumb,.work-card:focus-visible .thumb{border-color:var(--accent-fg)}
+.work-item:has(.fav-btn:hover) .thumb{border-color:var(--line)}
 .work-card:hover .thumb-go,.work-card:focus-visible .thumb-go{transform:none}
 .work-card:focus-visible{outline-offset:6px}
 

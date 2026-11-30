@@ -6,8 +6,9 @@ import { initI18n, t, pick } from './i18n.js';
 import { WORKS, TOPICS, searchText, matches } from './works.js';
 import { initHeader } from './header.js';
 import { initSmooth, scrollToY } from './smooth.js';
-import { initCursor, initTooltips, magnetic, slidingIndicator } from './interactions.js';
+import { initCursor, initTooltips, magnetic, slidingIndicator, toast } from './interactions.js';
 import { addClearButton, addSuggestions, renderEmpty, stopEmpty } from './search.js';
+import { getFavorites, isFavorite, toggleFavorite, exportZip } from './favorites.js';
 
 // 縮圖構圖用的常數（見下方 fitThumb）。要放在所有 await 之前，否則縮圖載入時還讀不到
 const THUMB_VIEW = { w: 960, h: 600 };
@@ -19,6 +20,7 @@ let currentTech = null;   // null = 不限 GSAP 功能
 let chipsReady = false;  // GSAP 功能標籤第一次更新完了沒（第一次不播遞補動畫）
 let currentSort = 'newest';
 const SORTS = ['newest', 'oldest', 'name', 'tech'];
+let favOnly = false;      // 「已收藏」篩選（和分類、GSAP 功能、搜尋一起作用）
 let filterTl; // 篩選的轉場（放在最上面：網址帶 ?topic= 時，檔案一載入就會呼叫 applyFilter）
 
 // GSAP 從 CDN 載入；載入失敗時內容照樣顯示，只是沒有動畫
@@ -39,6 +41,7 @@ await initI18n();
 initHeader();
 renderFilters();
 renderCards();
+setupFavorites();
 setupRefine();
 setupRefineToggle();
 initSmooth();
@@ -180,7 +183,8 @@ function renderCards() {
   // 縮圖平常是靜態圖片（tools/make_thumbs.py 產生）；滑鼠移上去才載入真的練習播放
   // → 首頁不用同時跑 30 幾個網頁，捲動和記憶體都輕很多
   grid.innerHTML = WORKS.map((w, i) => `
-    <a class="work-card" href="work.html?id=${w.id}" data-id="${w.id}" data-topic="${w.topic}" data-tech="${w.tech}" data-search="${searchText(w, t(`topic.${w.topic}`)).replace(/"/g, '&quot;')}" aria-labelledby="card-${w.id}" aria-describedby="card-${w.id}-sum">
+    <div class="work-item" data-id="${w.id}" data-topic="${w.topic}" data-tech="${w.tech}" data-search="${searchText(w, t(`topic.${w.topic}`)).replace(/"/g, '&quot;')}">
+    <a class="work-card" href="work.html?id=${w.id}" aria-labelledby="card-${w.id}" aria-describedby="card-${w.id}-sum">
       <div class="thumb" data-id="${w.id}"${w.thumb ? ` data-fit="${w.thumb}"` : ''}>
         <img class="thumb-img" src="${thumbSrc(w.id)}" alt="" width="1200" height="750" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async">
         <span class="thumb-go" aria-hidden="true"><i class="ph-light ph-arrow-up-right"></i></span>
@@ -191,7 +195,9 @@ function renderCards() {
         <p id="card-${w.id}-sum">${pick(w.summary)}</p>
         <div class="tags">${w.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div>
       </div>
-    </a>`).join('');
+    </a>
+    ${favButton(w)}
+    </div>`).join('');
 
   const thumbs = [...grid.querySelectorAll('.thumb')];
   const ro = new ResizeObserver(entries => entries.forEach(({ target }) => target.querySelector('iframe') && fitThumb(target)));
@@ -229,7 +235,7 @@ function renderCards() {
 
   // 只有滑鼠（可以「停在上面」）的裝置才在滑過時播放；停 0.15 秒才開始，滑過去不會一直載入
   if (matchMedia('(hover: hover)').matches) {
-    grid.querySelectorAll('.work-card').forEach(card => {
+    grid.querySelectorAll('.work-item').forEach(card => {
       const thumb = card.querySelector('.thumb');
       let timer;
       card.addEventListener('pointerenter', () => { timer = setTimeout(() => goLive(thumb), 150); });
@@ -241,6 +247,79 @@ function renderCards() {
   document.addEventListener('themechange', () => grid.querySelectorAll('.thumb-img').forEach(img => {
     img.src = thumbSrc(img.closest('.thumb').dataset.id);
   }));
+}
+
+// ── 收藏（js/favorites.js，存在這台裝置的瀏覽器）─────
+// 卡片右上角的書籤按鈕：放在連結外面（按鈕不能包在 <a> 裡），疊在縮圖右上角
+function favButton(w) {
+  const on = isFavorite(w.id);
+  return `<button class="fav-btn" type="button" data-fav="${w.id}" aria-pressed="${on}" aria-label="${t('fav.label', { title: pick(w.title) }).replace(/"/g, '&quot;')}" data-tip="${t(on ? 'fav.remove' : 'fav.add')}"><i class="ph-${on ? 'fill' : 'light'} ph-bookmark-simple" aria-hidden="true"></i></button>`;
+}
+function syncFavButton(btn) {
+  const on = isFavorite(btn.dataset.fav);
+  btn.setAttribute('aria-pressed', on);
+  btn.dataset.tip = t(on ? 'fav.remove' : 'fav.add');
+  btn.querySelector('i').className = `ph-${on ? 'fill' : 'light'} ph-bookmark-simple`;
+}
+function passFav(c) { return !favOnly || isFavorite(c.dataset.id); }
+
+function setFavOnly(on) {
+  favOnly = on;
+  const btn = document.getElementById('favFilter');
+  btn.setAttribute('aria-pressed', on);
+  btn.querySelector('i').className = `ph-${on ? 'fill' : 'light'} ph-bookmark-simple`;
+  document.getElementById('favBar').hidden = !on;
+  syncFavBar();
+}
+function syncFavBar() {
+  const n = getFavorites().length;
+  document.getElementById('favCount').lastChild.textContent = n;
+  document.getElementById('favBarText').textContent = n ? t('fav.barText', { count: n }) : t('fav.barEmpty');
+  document.getElementById('exportBtn').disabled = !n;
+}
+
+function setupFavorites() {
+  const grid = document.getElementById('workGrid');
+  const status = document.getElementById('resultStatus');
+  grid.addEventListener('click', e => {
+    const btn = e.target.closest('.fav-btn');
+    if (!btn) return;
+    const on = toggleFavorite(btn.dataset.fav);
+    // 書籤跳一下（取消時不跳）
+    if (on && window.gsap && !reduceMotion()) gsap.fromTo(btn.querySelector('i'), { scale: 0.6 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
+    const w = WORKS.find(x => x.id === btn.dataset.fav);
+    status.textContent = t(on ? 'fav.added' : 'fav.removed', { title: pick(w.title) });
+    // 在「已收藏」裡取消收藏：卡片先留著（按錯可以馬上再按回來），下次篩選時才拿掉
+  });
+  document.addEventListener('favoriteschange', () => {
+    grid.querySelectorAll('.fav-btn').forEach(syncFavButton);
+    syncFavBar();
+  });
+
+  const filter = document.getElementById('favFilter');
+  filter.addEventListener('click', () => { setFavOnly(!favOnly); applyFilter(); });
+  setFavOnly(false);
+
+  // 匯出：收藏的練習打包成 zip（每個練習一個資料夾＋目錄頁）
+  const exportBtn = document.getElementById('exportBtn');
+  exportBtn.addEventListener('click', async () => {
+    const ids = getFavorites();
+    const works = WORKS.filter(w => ids.includes(w.id));
+    if (!works.length) return;
+    exportBtn.disabled = true;
+    exportBtn.setAttribute('aria-busy', 'true');
+    try {
+      await exportZip(works, { pick, lang: document.documentElement.lang === 'en' ? 'en' : 'zh-TW', labels: { title: t('fav.zipTitle'), intro: t('fav.zipIntro', { count: works.length }) } });
+      toast(t('fav.exported', { count: works.length }));
+      status.textContent = t('fav.exported', { count: works.length });
+    } catch {
+      toast(t('fav.exportFailed'), 'error');
+      status.textContent = t('fav.exportFailed');
+    } finally {
+      exportBtn.disabled = false;
+      exportBtn.removeAttribute('aria-busy');
+    }
+  });
 }
 
 // ── 篩選：舊卡片淡出 → 換成新的一組 → 新卡片依序進場 ─────
@@ -272,8 +351,8 @@ function syncChips() {
 // 只有數字變、顯示的標籤沒變時不播動畫；頁面剛載入的第一次也不播
 function updateChipCounts(topic, query) {
   const counts = {};
-  document.querySelectorAll('.work-card').forEach(c => {
-    if ((topic === 'all' || c.dataset.topic === topic) && matches(c.dataset.search, query)) counts[c.dataset.tech] = (counts[c.dataset.tech] || 0) + 1;
+  document.querySelectorAll('.work-item').forEach(c => {
+    if ((topic === 'all' || c.dataset.topic === topic) && passFav(c) && matches(c.dataset.search, query)) counts[c.dataset.tech] = (counts[c.dataset.tech] || 0) + 1;
   });
   const chips = [...document.querySelectorAll('#techChips .chip')];
   const show = c => !!counts[c.dataset.tech];
@@ -297,8 +376,8 @@ function updateChipCounts(topic, query) {
 // 實際套用的 GSAP 功能：使用者選的那個在目前分類＋搜尋裡有作品才套用，沒有就先不套（但記著，換回有它的分類會恢復）
 function activeTech(topic, query) {
   if (!currentTech) return null;
-  return [...document.querySelectorAll('.work-card')]
-    .some(c => c.dataset.tech === currentTech && (topic === 'all' || c.dataset.topic === topic) && matches(c.dataset.search, query)) ? currentTech : null;
+  return [...document.querySelectorAll('.work-item')]
+    .some(c => c.dataset.tech === currentTech && (topic === 'all' || c.dataset.topic === topic) && passFav(c) && matches(c.dataset.search, query)) ? currentTech : null;
 }
 
 // 手機的「篩選」按鈕：展開／收起第二排（高度補間）
@@ -324,6 +403,7 @@ function setupRefineToggle() {
 // 一次清掉主題、GSAP 功能和搜尋，回到全部
 function clearFilters() {
   currentTech = null;
+  setFavOnly(false);
   syncChips();
   const input = document.getElementById('workSearch');
   if (input.value) { input.value = ''; input.dispatchEvent(new Event('input')); }
@@ -424,12 +504,13 @@ function applyFilter(topic = currentTopic, { animate = true } = {}) {
   syncTabStop(document.querySelector('.filters'), 'button', b => b.dataset.topic === topic);
   moveFilterLine();
   const query = document.getElementById('workSearch').value;
-  const cards = [...document.querySelectorAll('.work-card')];
+  const cards = [...document.querySelectorAll('.work-item')];
   const shown = cards.filter(c => c.style.display !== 'none');
   const tech = activeTech(topic, query); // 選的 GSAP 功能這個分類沒有：先不套用，但不忘記
   updateChipCounts(topic, query); // 標籤馬上更新，不用等卡片淡出
   const next = cards.filter(c => (topic === 'all' || c.dataset.topic === topic)
     && (!tech || c.dataset.tech === tech)
+    && passFav(c)
     && matches(c.dataset.search, query));
   const empty = document.getElementById('empty');
 
@@ -450,7 +531,8 @@ function applyFilter(topic = currentTopic, { animate = true } = {}) {
       // 不是搜尋造成的 0 筆（主題＋GSAP 功能的組合）：說明原因，給一顆「清除篩選」
       stopEmpty(empty);
       empty.innerHTML = `<p></p><button type="button" class="btn btn-ghost btn-sm"><i class="ph-light ph-x"></i><span></span></button>`;
-      empty.querySelector('p').textContent = t('home.works.empty');
+      // 「已收藏」打開但還沒收藏任何練習：說明怎麼收藏
+      empty.querySelector('p').textContent = favOnly && !getFavorites().length ? t('fav.none') : t('home.works.empty');
       empty.querySelector('span').textContent = t('home.filter.clear');
       empty.querySelector('button').addEventListener('click', clearFilters);
     }
@@ -459,7 +541,8 @@ function applyFilter(topic = currentTopic, { animate = true } = {}) {
     // 篩選列已經吸附在頁首下方時：捲回作品格開頭，新的一組卡片從第一張開始看
     const bar = document.querySelector('.filters-bar');
     const headerH = document.querySelector('.site-header').offsetHeight;
-    const top = document.getElementById('workGrid').getBoundingClientRect().top + scrollY - headerH - bar.offsetHeight - 16;
+    const favBar = document.getElementById('favBar'); // 「已收藏」打開時從收藏列開始看（匯出按鈕在那裡）
+    const top = (favBar.hidden ? document.getElementById('workGrid') : favBar).getBoundingClientRect().top + scrollY - headerH - bar.offsetHeight - 16;
     if (scrollY > top) scrollToY(top, { immediate: true });
     window.ScrollTrigger?.refresh(); // 版面變了，重新計算捲動觸發位置
   };
@@ -473,7 +556,7 @@ function applyFilter(topic = currentTopic, { animate = true } = {}) {
     .to(shown, { opacity: 0, y: -16, duration: 0.25, stagger: { amount: 0.2 }, ease: 'power2.in' })
     .add(swap)
     .add(() => {
-      const ordered = [...document.querySelectorAll('.work-card')].filter(c => next.includes(c)); // 排序後的順序
+      const ordered = [...document.querySelectorAll('.work-item')].filter(c => next.includes(c)); // 排序後的順序
       filterTl.fromTo(ordered, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, stagger: Math.min(0.08, 0.6 / ordered.length), ease: 'expo.out' }); // 張數少時每張差 0.08 秒，很多張時整排最多 0.6 秒；放進同一條 timeline：連點時一起被停掉
     });
 }
@@ -485,7 +568,7 @@ function reduceMotion() {
 // ── 進場：標題、篩選列先上來，卡片捲到時一批一批浮出 ──
 function initReveal() {
   gsap.from('.works-head, .filters-bar, .refine', { opacity: 0, y: 32, duration: 1, stagger: 0.08, ease: 'expo.out' });
-  const cards = [...document.querySelectorAll('.work-card')].filter(c => c.style.display !== 'none');
+  const cards = [...document.querySelectorAll('.work-item')].filter(c => c.style.display !== 'none');
   gsap.set(cards, { opacity: 0, y: 56 });
   ScrollTrigger.batch(cards, {
     start: 'top 92%',

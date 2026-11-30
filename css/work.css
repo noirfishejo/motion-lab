@@ -24,7 +24,8 @@
 .work-info p{color:var(--muted);max-width:60ch;font-size:var(--fs-small);line-height:1.7}
 .work-facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .work-facts .date{font:400 12px/1 var(--font-mono);color:var(--muted)}
-/* 分享、收藏：靠右 */
+/* 分享、收藏：靠右；收藏中的書籤用強調色 */
+#favBtn[aria-pressed="true"] i{color:var(--accent-fg)}
 .work-actions{display:flex;gap:8px;margin-left:auto}
 /* 手機：只留圖示（文字還在，讀屏照樣唸得到），和分類、日期排在同一行 */
 @media (max-width:599px){
