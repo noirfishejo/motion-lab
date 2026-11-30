@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Icon state morph</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <!-- 圖示的路徑都來自 Phosphor Icons 官方的 Light 版本（@phosphor-icons/core 2.1.1），不是手繪的；
+         另一個狀態的路徑放在 script.js，MorphSVG 把目前的形狀補間過去 -->
+    <div class="grid">
+      <section class="card">
+        <button class="morph-btn" type="button" id="play" aria-label="Play">
+          <svg viewBox="0 0 256 256" aria-hidden="true"><path class="shape" d="M231.36,116.19,87.28,28.06a14,14,0,0,0-14.18-.27A13.69,13.69,0,0,0,66,39.87V216.13a13.69,13.69,0,0,0,7.1,12.08,14,14,0,0,0,14.18-.27l144.08-88.13a13.82,13.82,0,0,0,0-23.62Zm-6.26,13.38L81,217.7a2,2,0,0,1-2.06,0,1.78,1.78,0,0,1-1-1.61V39.87a1.78,1.78,0,0,1,1-1.61A2.06,2.06,0,0,1,80,38a2,2,0,0,1,1,.31L225.1,126.43a1.82,1.82,0,0,1,0,3.14Z"/></svg>
+        </button>
+        <p class="pair">Play <span>⇄</span> Pause</p>
+        <p class="state" aria-hidden="true">Paused</p>
+      </section>
+
+      <section class="card">
+        <button class="morph-btn" type="button" id="theme" aria-label="Switch to dark">
+          <!-- 太陽：官方路徑拆成「圓環」和「光芒」兩段（只是分開原本的子路徑）；圓環變形成月亮，光芒縮小淡出 -->
+          <svg viewBox="0 0 256 256" aria-hidden="true">
+            <path class="rays" d="M122,40V16a6,6,0,0,1,12,0V40a6,6,0,0,1-12,0ZM59.76,68.24a6,6,0,1,0,8.48-8.48l-16-16a6,6,0,0,0-8.48,8.48Zm0,119.52-16,16a6,6,0,1,0,8.48,8.48l16-16a6,6,0,1,0-8.48-8.48ZM192,70a6,6,0,0,0,4.24-1.76l16-16a6,6,0,0,0-8.48-8.48l-16,16A6,6,0,0,0,192,70Zm4.24,117.76a6,6,0,0,0-8.48,8.48l16,16a6,6,0,0,0,8.48-8.48ZM46,128a6,6,0,0,0-6-6H16a6,6,0,0,0,0,12H40A6,6,0,0,0,46,128Zm82,82a6,6,0,0,0-6,6v24a6,6,0,0,0,12,0V216A6,6,0,0,0,128,210Zm112-88H216a6,6,0,0,0,0,12h24a6,6,0,0,0,0-12Z"/>
+            <path class="shape" d="M190,128a62,62,0,1,1-62-62A62.07,62.07,0,0,1,190,128Zm-12,0a50,50,0,1,0-50,50A50.06,50.06,0,0,0,178,128Z"/>
+          </svg>
+        </button>
+        <p class="pair">Light <span>⇄</span> Dark</p>
+        <p class="state" aria-hidden="true">Light</p>
+      </section>
+
+      <section class="card">
+        <button class="morph-btn" type="button" id="add" aria-label="Open" aria-expanded="false">
+          <svg viewBox="0 0 256 256" aria-hidden="true"><path class="shape" d="M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z"/></svg>
+        </button>
+        <p class="pair">Add <span>⇄</span> Close</p>
+        <p class="state" aria-hidden="true">Closed</p>
+      </section>
+
+      <section class="card">
+        <!-- 已收藏用 Fill 版：設計規範裡唯一允許實心圖示的情況（「選中」） -->
+        <button class="morph-btn" type="button" id="save" aria-label="Save" aria-pressed="false">
+          <svg viewBox="0 0 256 256" aria-hidden="true"><path class="shape" d="M184,34H72A14,14,0,0,0,58,48V224a6,6,0,0,0,9.18,5.09l60.81-38,60.83,38A6,6,0,0,0,198,224V48A14,14,0,0,0,184,34Zm2,179.17-54.83-34.26a6,6,0,0,0-6.36,0L70,213.17V48a2,2,0,0,1,2-2H184a2,2,0,0,1,2,2Z"/></svg>
+        </button>
+        <p class="pair">Save <span>⇄</span> Saved</p>
+        <p class="state" aria-hidden="true">Not saved</p>
+      </section>
+    </div>
+    <p class="sr-only" aria-live="polite"></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MorphSVGPlugin.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
