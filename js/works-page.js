@@ -88,6 +88,9 @@ function renderFilters() {
     const btn = e.target.closest('button');
     if (btn) applyFilter(btn.dataset.topic);
   });
+  // 鍵盤：整排只佔一個 Tab 位置，←／→（Home／End）換到旁邊的分類並直接套用；滑鼠照常點
+  arrowKeys(nav, 'button', btn => { btn.focus(); applyFilter(btn.dataset.topic); });
+  syncTabStop(nav, 'button', b => b.getAttribute('aria-pressed') === 'true');
 
   // 篩選列放不下時（手機）：邊緣漸隱，提示還可以往旁邊滑
   const edges = () => {
@@ -97,6 +100,34 @@ function renderFilters() {
   };
   nav.addEventListener('scroll', edges, { passive: true });
   new ResizeObserver(edges).observe(nav);
+}
+
+// ── 方向鍵切換（roving tabindex）─────────────────
+// 一排按鈕只有一顆能用 Tab 進去（tabindex 0），其他是 -1；在排裡用 ←／→ 移動，頭尾相接，Home／End 跳到第一顆／最後一顆
+// 藏起來的按鈕（hidden）跳過。onMove 決定移過去之後做什麼（只移焦點，或移過去就套用）
+function arrowKeys(container, selector, onMove) {
+  container.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const items = [...container.querySelectorAll(selector)].filter(b => !b.hidden);
+    const i = items.indexOf(e.target.closest(selector));
+    if (i < 0) return;
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = items[(to + items.length) % items.length];
+    items.forEach(b => { b.tabIndex = b === next ? 0 : -1; });
+    onMove(next);
+    next.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 篩選列放不下時（手機），移到的那顆整顆捲進來
+  });
+}
+// 重新指定哪一顆是 Tab 停留的位置：符合 isCurrent 的那顆，沒有的話（例如 GSAP 功能都沒選）就是第一顆看得到的
+function syncTabStop(container, selector, isCurrent) {
+  const items = [...container.querySelectorAll(selector)];
+  const visible = items.filter(b => !b.hidden);
+  const stop = visible.find(isCurrent) || visible[0];
+  // 焦點正在這排裡面、而且那顆還看得到：Tab 位置跟著焦點，不要被拉走
+  const focused = visible.find(b => b === document.activeElement);
+  items.forEach(b => { b.tabIndex = b === (focused || stop) ? 0 : -1; });
 }
 
 // ── 縮圖構圖 ─────────────────────────────────────
@@ -233,6 +264,7 @@ function syncChips() {
     c.setAttribute('aria-pressed', on);
     if (on) c.dataset.tip = t('tech.clear', { tech: c.dataset.tech }); else delete c.dataset.tip;
   });
+  syncTabStop(document.getElementById('techChips'), '.chip', c => c.dataset.tech === currentTech && c.getAttribute('aria-pressed') === 'true');
 }
 
 // chip 上的數字跟著目前的分類和搜尋重新算；0 個的 chip 藏起來（點下去只會得到空結果）
@@ -315,6 +347,9 @@ function setupRefine() {
     syncChips();
     applyFilter();
   });
+  // 鍵盤：←／→ 只移動焦點（GSAP 功能可以都不選，移過去就套用會沒辦法「不選」），Enter／空白鍵選取或取消
+  arrowKeys(chips, '.chip', chip => chip.focus());
+  syncChips();
 
   // 排序：記住上次的選擇
   try { if (SORTS.includes(localStorage.getItem('sort'))) currentSort = localStorage.getItem('sort'); } catch {}
@@ -386,6 +421,7 @@ function sortCards(grid = document.getElementById('workGrid')) {
 function applyFilter(topic = currentTopic, { animate = true } = {}) {
   currentTopic = topic;
   document.querySelectorAll('.filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === topic));
+  syncTabStop(document.querySelector('.filters'), 'button', b => b.dataset.topic === topic);
   moveFilterLine();
   const query = document.getElementById('workSearch').value;
   const cards = [...document.querySelectorAll('.work-card')];
