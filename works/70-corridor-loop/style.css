@@ -64,7 +64,7 @@ body {
 
 .is-3d .hud {
   display: flex; align-items: center; gap: 14px;
-  position: fixed; left: var(--pad); right: var(--pad); bottom: 16px; z-index: 5;
+  position: fixed; left: var(--pad); right: var(--pad); top: 16px; z-index: 5; /* 放上面：作品頁的「點一下才捲動」提示在預覽下方，放下面會被蓋住 */
   font: 400 12px/1.4 "JetBrains Mono", monospace; color: var(--muted);
 }
 .hud-count, .hud-name { color: var(--text); font-variant-numeric: tabular-nums; }
