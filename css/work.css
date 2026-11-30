@@ -139,7 +139,12 @@
    讀筆記時預覽一直看得到，可以邊讀邊對照動畫；程式碼高度縮小，筆記不用捲很遠才看到
    （800px：iPad Air／Pro 直放 820、834 也並排；更窄的平板兩欄各不到 360px，程式碼太擠，維持上下排） */
 @media (min-width:800px){
-  :root{--stage-h:max(360px,calc(100svh - var(--header-h) - 32px - 56px))} /* 畫面高 − 頁首 − 上下留白 − 面板標題列 */
+  /* 預覽高度：整個預覽面板（標題列＋畫面＋外框）在頁面剛打開時就完整落在視窗裡，不用往下捲才看到下緣
+     --stage-offset 由 js/work.js 量出來＝面板在頁面上的起點（標題下方）＋面板裡預覽畫面以外的高度（內距、標題列、外框）＋下方留白 16px；
+     標題長短、語言、寬度不同時起點會變，所以用量的。量到之前（或 JS 沒跑）先用：頁首＋上下留白 32＋標題列 56＋面板內距 56
+     捲下去之後面板固定在頁首下方，起點比剛打開時高，一樣放得下（下方會多一點空白）
+     視窗太矮時保底 240px，不讓預覽小到看不清楚（1280×720 這類矮筆電扣掉標題後約 250px，仍能整個放下） */
+  :root{--stage-h:max(240px,calc(100svh - var(--stage-offset,calc(var(--header-h) + 144px))))}
   /* 第一列（程式碼）只佔自己的高度，多出來的高度都給第二列：程式碼收合時筆記緊接在下面，不會被預覽撐出一大段空白 */
   .work-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;row-gap:24px;align-items:start}
   .work-main{display:contents} /* 預覽、程式碼直接放進兩欄的格子裡 */

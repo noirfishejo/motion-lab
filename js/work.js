@@ -56,6 +56,7 @@ if (!work) {
   renderInfo();
   renderPager();
   setupPreview();
+  fitStage();
   setupToggle();
   await loadCode();
   setupTabs();
@@ -603,6 +604,33 @@ function setupShare() {
     try { await copyText(url); toast(t('work.shareCopied')); announce(t('work.shareCopied')); }
     catch { toast(t('work.copyFailed'), 'error'); announce(t('work.copyFailed')); }
   });
+}
+
+// ── 電腦、寬平板：預覽面板整個放進視窗 ──
+// 量出面板在頁面上的起點（標題下方），和面板裡「預覽畫面以外」佔的高度（內距、標題列、間距、外框），交給 CSS 算預覽高度（css/work.css 的 --stage-h）
+// 量 .work-body 的位置而不是面板本身：面板是 sticky，捲動後量到的會是固定後的位置
+function fitStage() {
+  const root = document.documentElement;
+  const body = document.querySelector('.work-body');
+  const panel = document.getElementById('previewWrap').closest('.panel');
+  const frame = document.getElementById('previewWrap');
+  const bar = panel.querySelector('.panel-bar');
+  const wide = matchMedia('(min-width: 800px)');
+  const GAP = 16; // 面板下緣和視窗底部之間的留白
+  const measure = () => {
+    if (!wide.matches) { root.style.removeProperty('--stage-offset'); return; }
+    if (panel.classList.contains('is-full')) return; // 全螢幕時面板版面不同，量了不準；回來後標題列尺寸變回去會再量一次
+    const top = body.getBoundingClientRect().top + window.scrollY;
+    const chrome = panel.offsetHeight - frame.offsetHeight; // 面板高 − 預覽畫面高 = 內距＋標題列＋間距＋外框（和預覽高度無關，不會循環）
+    root.style.setProperty('--stage-offset', `${Math.ceil(top + chrome + GAP)}px`);
+  };
+  measure();
+  // 標題換行、語言切換、標題列的按鈕換行、字體載入後尺寸變了：重新量
+  const ro = new ResizeObserver(measure);
+  ro.observe(document.querySelector('.work-head'));
+  ro.observe(bar);
+  wide.addEventListener('change', measure);
+  document.fonts?.ready.then(measure);
 }
 
 // ── 手機：展開程式碼後，預覽整個捲出畫面時出現「看預覽」按鈕 ──
