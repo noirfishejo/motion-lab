@@ -74,8 +74,13 @@ function renderInfo() {
   document.title = `${title}${t('site.titleSep')}Motion Lab`;
   document.getElementById('workTitle').textContent = title;
   document.getElementById('workSummary').textContent = pick(work.summary);
-  document.getElementById('workTopic').textContent = t(`topic.${work.topic}`);
-  document.getElementById('workDate').textContent = work.date.replaceAll('-', '.');
+  // 分類連到作品頁的那個分類（works.html?topic=）
+  const topic = document.getElementById('workTopic');
+  topic.textContent = t(`topic.${work.topic}`);
+  topic.href = `works.html?topic=${work.topic}`;
+  const date = document.getElementById('workDate');
+  date.textContent = work.date.replaceAll('-', '.');
+  date.dateTime = work.date;
   // 第一個標籤是主要的 GSAP 功能，用強調色（和首頁卡片右上角一致）
   document.getElementById('workTags').innerHTML = [work.tech, ...work.tags].map((tag, i) => `<span class="tag${i === 0 ? ' is-accent' : ''}">${escapeHtml(tag)}</span>`).join('');
   document.getElementById('notes').innerHTML = (work.notes || []).map(n =>
@@ -693,7 +698,7 @@ function reveal() {
     // 作品頁常常來回切換，進場要短（約 0.6 秒）；預覽和程式碼直接顯示，不等動畫
     gsap.timeline({ defaults: { ease: 'expo.out' } })
       .from(split.words, { yPercent: 110, duration: 0.6, stagger: 0.03 })
-      .from('.work-info, .work-main > .panel, .work-side', { opacity: 0, y: 16, duration: 0.5, stagger: 0.05, clearProps: 'transform,opacity' }, 0.1);
+      .from('.work-head > :not(h1), .work-main > .panel, .work-side', { opacity: 0, y: 16, duration: 0.5, stagger: 0.05, clearProps: 'transform,opacity' }, 0.1);
     ready(); // 起點都設好了（from 會先把元素放到起點），這時才顯示
   });
 }

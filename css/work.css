@@ -5,29 +5,33 @@
 
 
 /* 進場動畫的起點設好前先藏起來（見 work.html 開頭、work.js 的 reveal） */
-.reveal-pending #workTitle,.reveal-pending .work-info,.reveal-pending .work-main > .panel,.reveal-pending .work-side{visibility:hidden}
+.reveal-pending .work-head > *,.reveal-pending .work-main > .panel,.reveal-pending .work-side{visibility:hidden}
 
-/* ── 標題區 ── */
+/* ── 標題區 ──
+   閱讀順序由上往下一條線（左邊對齊）：分類／日期 → 標題 → 摘要 → 標籤
+   收藏、分享是「動作」不是資訊：放在右上角（和分類那一行同高），不擋在閱讀路線中間
+   分類是連結（回作品頁的那個分類），用 --accent-fg；日期、分隔線用 --muted */
 .work-head{
-  display:grid;grid-template-columns:minmax(0,1fr);gap:16px;
-  padding:8px 0 24px;border-bottom:1px solid var(--line);margin-bottom:24px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"kicker actions" "title title" "summary summary" "tags tags";
+  column-gap:24px;align-items:center;
+  padding:0 0 24px;border-bottom:1px solid var(--line);margin-bottom:24px;
 }
-.work-head h1{font:500 var(--fs-h2)/1.15 var(--font-display);letter-spacing:-.02em;max-width:28ch;text-wrap:balance}
+.work-kicker{grid-area:kicker;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:400 12px/1.4 var(--font-mono);letter-spacing:.04em;color:var(--muted)}
+.work-kicker a{color:var(--accent-fg);text-underline-offset:3px}
+.work-kicker a:hover{text-decoration:underline}
+.kicker-sep{color:var(--line-strong)}
+.work-head h1{grid-area:title;margin-top:8px;font:500 var(--fs-h2)/1.15 var(--font-display);letter-spacing:-.02em;max-width:28ch;text-wrap:balance}
 /* SplitText 的遮罩會裁掉字母下緣（Stagger 的 g），往下多留一點空間 */
 .work-head h1 > div{padding-bottom:.14em;margin-bottom:-.14em}
-.work-info{display:grid;gap:12px;align-content:start}
-/* 電腦：摘要和標籤放到標題右邊，標題區變矮，預覽提早出現 */
-@media (min-width:1024px){
-  .work-head{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start;padding-bottom:20px;margin-bottom:20px}
-  .work-info{padding-top:6px}
-}
-.work-info p{color:var(--muted);max-width:60ch;font-size:var(--fs-small);line-height:1.7}
-.work-facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.work-facts .date{font:400 12px/1 var(--font-mono);color:var(--muted)}
-/* 分享、收藏：靠右；收藏中的書籤用強調色 */
+#workSummary{grid-area:summary;margin-top:8px;max-width:84ch;color:var(--muted);font-size:var(--fs-small);line-height:1.7}
+.work-head .tags{grid-area:tags;margin-top:12px}
+/* 分享、收藏；收藏中的書籤用強調色 */
+.work-actions{grid-area:actions;display:flex;gap:8px}
 #favBtn[aria-pressed="true"] i{color:var(--accent-fg)}
-.work-actions{display:flex;gap:8px;margin-left:auto}
-/* 手機：只留圖示（文字還在，讀屏照樣唸得到），和分類、日期排在同一行 */
+/* 電腦：上下留白收緊一點，預覽早一點出現 */
+@media (min-width:1024px){.work-head{padding-bottom:16px;margin-bottom:16px}}
+/* 手機：按鈕只留圖示（文字還在，讀屏照樣唸得到），和分類、日期排在同一行 */
 @media (max-width:599px){
   .work-actions .btn{width:var(--tap);padding:0;justify-content:center}
   .work-actions .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

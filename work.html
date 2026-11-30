@@ -78,21 +78,19 @@
   <main class="work container" id="main" tabindex="-1">
 
     <!-- 標題區 -->
+    <!-- 閱讀順序由上往下一條線：分類／日期 → 標題 → 摘要 → 標籤；收藏、分享是動作，放到右上角，不擋在資訊中間 -->
     <header class="work-head" data-reveal>
+      <p class="work-kicker">
+        <a id="workTopic" href="works.html"></a><span class="kicker-sep" aria-hidden="true">/</span><time id="workDate"></time>
+      </p>
       <h1 id="workTitle"></h1>
-      <div class="work-info">
-        <p id="workSummary"></p>
-        <div class="work-facts">
-          <span class="tag" id="workTopic"></span>
-          <span class="date" id="workDate"></span>
-          <span class="work-actions">
-            <!-- 複製分享連結：share/<練習>/ 有這個練習自己的分享圖（tools/build_works.py 產生），貼到社群會顯示練習的縮圖和名稱 -->
-            <!-- 收藏：存在這台裝置的瀏覽器（js/favorites.js），作品頁可以篩選「已收藏」、匯出 zip -->
-            <button class="btn btn-ghost btn-sm" type="button" id="favBtn" aria-pressed="false"><i class="ph-light ph-bookmark-simple"></i><span data-i18n="fav.add"></span></button>
-            <button class="btn btn-ghost btn-sm" type="button" id="shareBtn" data-i18n-attr="data-tip:work.shareHint"><i class="ph-light ph-link"></i><span data-i18n="work.share"></span></button>
-          </span>
-        </div>
-        <div class="tags" id="workTags"></div>
+      <p id="workSummary"></p>
+      <div class="tags" id="workTags"></div>
+      <div class="work-actions">
+        <!-- 複製分享連結：share/<練習>/ 有這個練習自己的分享圖（tools/build_works.py 產生），貼到社群會顯示練習的縮圖和名稱 -->
+        <!-- 收藏：存在這台裝置的瀏覽器（js/favorites.js），作品頁可以篩選「已收藏」、匯出 zip -->
+        <button class="btn btn-ghost btn-sm" type="button" id="favBtn" aria-pressed="false"><i class="ph-light ph-bookmark-simple"></i><span data-i18n="fav.add"></span></button>
+        <button class="btn btn-ghost btn-sm" type="button" id="shareBtn" data-i18n-attr="data-tip:work.shareHint"><i class="ph-light ph-link"></i><span data-i18n="work.share"></span></button>
       </div>
     </header>
 
