@@ -8,8 +8,8 @@
     "en": "Icon morph"
   },
   "summary": {
-    "zh-TW": "四組介面上最常見的狀態切換，圖示本身變形成另一個：播放變暫停、太陽變月亮（光芒縮回）、＋ 轉成 ×、書籤外框被填滿成已收藏。圖示都是 Phosphor 官方路徑，連點會從目前的形狀接著變。示範會依序按一次四顆。",
-    "en": "Four of the most common UI state toggles where the icon itself morphs into the other: play to pause, sun to moon (rays retracting), plus turning into ×, and a bookmark outline filling up when saved. Every icon is an official Phosphor path, and rapid clicks continue from the current shape. The demo presses all four in turn."
+    "zh-TW": "四組介面上最常見的狀態切換，圖示本身變形成另一個：播放變暫停、太陽變月亮（光芒往外散開）、＋ 轉成 ×、書籤外框被填滿成已收藏。圖示都是 Phosphor 官方路徑，連點會從目前的形狀接著變。示範會依序按一次四顆。",
+    "en": "Four of the most common UI state toggles where the icon itself morphs into the other: play to pause, sun to moon (rays dispersing outward), plus turning into ×, and a bookmark outline filling up when saved. Every icon is an official Phosphor path, and rapid clicks continue from the current shape. The demo presses all four in turn."
   },
   "topic": "feedback",
   "tech": "MorphSVG",
@@ -46,10 +46,10 @@
       }
     },
     {
-      "code": "rays: scale 0.4, opacity 0, svgOrigin: '128 128'",
+      "code": "rays: scale 1.4, opacity 0, svgOrigin: '128 128'",
       "text": {
-        "zh-TW": "太陽有十段子路徑（八根光芒＋圓環的內外框），月亮只有兩段，硬變會很亂。所以把官方路徑拆成「圓環」和「光芒」兩個 path（只是分開原本的子路徑，形狀沒改）：圓環變形成月亮，光芒以圖示中心（svgOrigin）縮小淡出，再整個轉一點角度，像太陽落下。",
-        "en": "The sun has ten subpaths (eight rays plus the ring's inner and outer contour) while the moon has two, so a direct morph gets messy. The official path is split into a ring and a rays path (just separating existing subpaths, shapes untouched): the ring morphs into the moon while the rays shrink and fade around the icon's centre (svgOrigin), with a slight rotation like a setting sun."
+        "zh-TW": "太陽有十段子路徑（八根光芒＋圓環的內外框），月亮只有兩段，硬變會很亂。所以把官方路徑拆成「圓環」和「光芒」兩個 path（只是分開原本的子路徑，形狀沒改）：圓環變形成月亮，光芒以圖示中心（svgOrigin）往外散開、一邊淡出（變回亮色時也從中心往外長出來），再整個轉一點角度，像太陽落下。",
+        "en": "The sun has ten subpaths (eight rays plus the ring's inner and outer contour) while the moon has two, so a direct morph gets messy. The official path is split into a ring and a rays path (just separating existing subpaths, shapes untouched): the ring morphs into the moon while the rays spread outward from the icon's centre (svgOrigin) as they fade, and grow back out from the centre when returning to light, with a slight rotation like a setting sun."
       }
     },
     {

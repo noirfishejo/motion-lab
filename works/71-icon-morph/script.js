@@ -45,10 +45,13 @@ const play = toggle('play', (btn, on) => {
   return on ? 'Playing' : 'Paused';
 });
 
-// ── 亮色 ⇄ 暗色：圓環變成月亮、光芒縮回中心，整個圖示轉一點角度，像太陽落下 ──
+// ── 亮色 ⇄ 暗色：圓環變成月亮、光芒從中心往外散開淡出，整個圖示轉一點角度，像太陽落下 ──
 const theme = toggle('theme', (btn, on) => {
   morph(btn.querySelector('.shape'), on ? SHAPES.moon : SHAPES.sunRing);
-  gsap.to(btn.querySelector('.rays'), { scale: on ? 0.4 : 1, opacity: on ? 0 : 1, svgOrigin: '128 128', duration: dur * (on ? 0.6 : 1), ease: on ? 'power2.in' : EASE, overwrite: true });
+  // 光芒都是「從中心往外」：變暗時往外擴散、一邊淡出；變亮時從中心長出來到原本的位置
+  const rays = btn.querySelector('.rays');
+  if (on) gsap.to(rays, { scale: 1.4, opacity: 0, svgOrigin: '128 128', duration: dur, ease: 'power2.out', overwrite: true });
+  else gsap.fromTo(rays, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, svgOrigin: '128 128', duration: dur, ease: EASE, overwrite: true });
   gsap.fromTo(btn.querySelector('svg'), { rotation: on ? 40 : -40 }, { rotation: 0, transformOrigin: '50% 50%', duration: reduce ? 0 : 0.8, ease: EASE, overwrite: true });
   btn.setAttribute('aria-label', on ? 'Switch to light' : 'Switch to dark');
   return on ? 'Dark' : 'Light';
