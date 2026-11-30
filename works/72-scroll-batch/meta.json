@@ -1,0 +1,70 @@
+{
+  "title": {
+    "zh-TW": "卡片網格捲動時一批批進場",
+    "en": "Card grid batch reveal on scroll"
+  },
+  "short": {
+    "zh-TW": "分批進場",
+    "en": "Batch reveal"
+  },
+  "summary": {
+    "zh-TW": "30 張文章卡的網格，往下捲時同一時間進入畫面的卡片被收成一批，一起依序浮上來；一批最多一排，所以一排一排出現，捲得再快也不會亂成一團。往回捲時離開畫面的會收回去，再往下又會進場。左下角顯示第幾批、這批幾張。示範會自己慢慢往下捲。",
+    "en": "A grid of 30 article cards where those entering the viewport at the same moment are grouped into one batch and rise in sequence together; a batch holds at most one row, so cards arrive row by row and never turn into a jumble even on fast scrolls. Scrolling back retracts the ones that leave, and they enter again on the way down. The corner shows the batch number and size. The demo scrolls down slowly on its own."
+  },
+  "topic": "transitions",
+  "tech": "ScrollTrigger",
+  "tags": [
+    "ScrollTrigger.batch",
+    "batchMax",
+    "interval",
+    "onLeaveBack",
+    "auto-fill"
+  ],
+  "date": "2026-11-30",
+  "thumb": ".head, .dock",
+  "thumbAt": 2.4,
+  "useCases": [
+    "content",
+    "ecommerce",
+    "brand"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "ScrollTrigger.batch(cards, { onEnter: batch => … })",
+      "text": {
+        "zh-TW": "每張卡片還是各有一個觸發點，但 batch 會把「差不多同時」進入畫面的卡片收集起來，一次交給 onEnter。一批一起做一個 stagger 動畫，而不是每張各播各的：捲得快時，十幾張卡片會同時開始，各自的動畫疊在一起就亂了。",
+        "en": "Each card still has its own trigger, but batch collects the cards that enter at roughly the same time and hands them to onEnter together. One staggered animation runs per batch instead of one per card — on a fast scroll, a dozen independent animations starting at once just turns into noise."
+      }
+    },
+    {
+      "code": "batchMax: columns",
+      "text": {
+        "zh-TW": "一批最多幾張：設成目前的欄數，就會一排一排出現；一次跳進很多張時，也會自動分成好幾批，一排接一排。網格用 auto-fill，寬度變了欄數也會變，所以寫成函式，ScrollTrigger refresh 時重新讀實際的欄數。",
+        "en": "The most cards per batch: setting it to the current column count makes rows arrive one at a time, and a big jump splits into several batches, row after row. The grid uses auto-fill so the column count changes with width; written as a function, it is re-read on every ScrollTrigger refresh."
+      }
+    },
+    {
+      "code": "interval: 0.1",
+      "text": {
+        "zh-TW": "多久之內進入畫面的算同一批（秒）。太短會把同一排拆成好幾批、各自起跑；太長則要等很久才開始播。0.1 秒左右，同一次捲動帶進來的卡片會在同一批。",
+        "en": "How long (in seconds) counts as 'the same batch'. Too short splits a row into several batches that start separately; too long delays the start noticeably. Around 0.1s keeps everything brought in by one scroll gesture in one batch."
+      }
+    },
+    {
+      "code": "onLeaveBack: batch => gsap.to(batch, { autoAlpha: 0, y: RISE })",
+      "text": {
+        "zh-TW": "往回捲、卡片離開畫面下緣時收回起點，下次往下捲會再進場一次；兩邊都用 overwrite: true，來回捲時新的動畫直接接手。只想播一次的話，拿掉 onLeaveBack、加上 once: true。",
+        "en": "When scrolling back past the bottom edge, cards return to their start so they enter again next time down; both callbacks use overwrite: true so back-and-forth scrolling hands over cleanly. To play only once, drop onLeaveBack and add once: true."
+      }
+    },
+    {
+      "code": "gsap.set(cards, { autoAlpha: 0, y: RISE })",
+      "text": {
+        "zh-TW": "卡片一開始就用 GSAP 設在起點（不是用 CSS 藏起來），沒有 JS 或開了「減少動態」時就不設，內容一定看得到。已經在畫面上的第一排，ScrollTrigger 載入時就會觸發 onEnter，直接進場。",
+        "en": "Cards are placed at their start with GSAP rather than hidden in CSS, so with no JS or with reduced motion they are simply shown. Rows already on screen fire onEnter as soon as ScrollTrigger initialises, so they reveal immediately."
+      }
+    }
+  ]
+}
