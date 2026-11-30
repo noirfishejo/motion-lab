@@ -270,7 +270,7 @@ function setupWorksNav() {
 
   const remembered = () => { try { return localStorage.getItem('worksNav') !== 'closed'; } catch { return true; } };
   const list = document.getElementById('worksNavList');
-  const set = (open, { focus = true, save = true, init = false } = {}) => {
+  const set = (open, { focus = true, save = true, init = false, keyboard = false } = {}) => {
     nav.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', open);
     const overlay = !wide.matches;
@@ -280,7 +280,12 @@ function setupWorksNav() {
     if (save && !overlay) try { localStorage.setItem('worksNav', open ? 'open' : 'closed'); } catch {}
     if (open && !init) nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
     if (focus && !open) toggle.focus();
-    if (focus && open && overlay) search.focus(); // 手機、平板打開側欄時，直接可以打字搜尋
+    // 手機、平板打開側欄（蓋在畫面上）：焦點要留在側欄裡（後面的內容已經不能操作）
+    // 用鍵盤打開才直接進搜尋欄、可以馬上打字；用手指點開時聚焦側欄本身，不會跳出手機鍵盤蓋住列表、讓人滑不動
+    if (focus && open && overlay) {
+      if (keyboard) search.focus();
+      else { nav.tabIndex = -1; nav.focus({ preventScroll: true }); }
+    }
     if (!init) requestAnimationFrame(() => editor?.refresh()); // 內容寬度直接改變（不補間），下一格就重新量編輯器尺寸
     // 打開時：分組標題和連結依序浮出（GSAP）；背景遮罩淡入
     if (open && !init && window.gsap && !reduceMotion()) {
@@ -303,7 +308,7 @@ function setupWorksNav() {
   // 初始狀態畫好之後，才恢復側欄的開合動畫
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('nav-init', 'nav-preload')));
   wide.addEventListener('change', e => set(e.matches && remembered(), { focus: false, save: false }));
-  toggle.addEventListener('click', () => set(!nav.classList.contains('is-open')));
+  toggle.addEventListener('click', e => set(!nav.classList.contains('is-open'), { keyboard: e.detail === 0 })); // detail 0＝用鍵盤（Enter／空白鍵）按的
   scrim.addEventListener('click', () => set(false));
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && nav.classList.contains('is-open') && !wide.matches) set(false);
