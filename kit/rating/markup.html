@@ -1,0 +1,8 @@
+<!-- data-k-rating：載入後自動初始化；星星（radio）由程式產生，name 和 id 不會和頁面上其他評分衝突
+     data-labels：每個分數的文字（用 | 分隔，個數就是星星數）；data-value：起始分數（0 = 還沒選） -->
+<fieldset class="k-rating" data-k-rating data-labels="Poor|Fair|Good|Great|Loved it" data-value="0">
+  <legend class="k-rating-q">How was your stay?</legend>
+  <div class="k-stars"></div>
+  <!-- 文字回饋：滑過時預覽、選定後固定；只是視覺提示，讀屏從 radio 的名稱聽到「3 of 5 stars, Good」 -->
+  <p class="k-rating-word" aria-hidden="true"><span>Tap a star</span></p>
+</fieldset>

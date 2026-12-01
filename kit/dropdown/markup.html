@@ -1,0 +1,16 @@
+<!-- data-k-dropdown：載入後自動初始化；id、aria-controls 由程式補上，一頁放好幾個也不會衝突
+     單選的選項用 role="menuitemradio"（選了會更新按鈕上 .k-dropdown-value 的字）；只是動作的用 role="menuitem"
+     data-follow="0.3"：高亮底色追上滑鼠要幾秒（0＝直接跳過去） -->
+<div class="k-dropdown" data-k-dropdown>
+  <button class="k-dropdown-trigger" type="button" aria-haspopup="menu" aria-expanded="false">
+    <span class="k-dropdown-prefix">Sort by</span>
+    <span class="k-dropdown-value">Newest</span>
+    <i class="ph-light ph-caret-down k-dropdown-caret" aria-hidden="true"></i>
+  </button>
+  <div class="k-dropdown-menu" role="menu" hidden>
+    <button type="button" role="menuitemradio" aria-checked="true">Newest</button>
+    <button type="button" role="menuitemradio" aria-checked="false">Oldest</button>
+    <button type="button" role="menuitemradio" aria-checked="false">Most popular</button>
+    <button type="button" role="menuitemradio" aria-checked="false">Name (A–Z)</button>
+  </div>
+</div>

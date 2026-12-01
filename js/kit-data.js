@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════
 // 動態元件包（kit.html）的資料：每個元件的名稱、來源練習、使用規則（中英文）
 // 元件的程式碼放在 kit/<id>/ 的 markup.html、style.css、script.js（真的檔案，改了就生效）
+// height：預覽高度（px）；plugins：要載入的 GSAP 外掛檔名（例如 ['Draggable', 'InertiaPlugin']）；fill：需要 Phosphor Fill 圖示
 // topic：側欄分組（作品頁的用途分類）；沒寫就跟著第一個來源練習的分類
 // 規則分四類：何時用（use）、不要（avoid）、動態（motion）、無障礙（a11y）
 // 改動態數值時，DESIGN.md 第 8 節、guide-data.js 要一起看
@@ -201,6 +202,322 @@ export const KIT = [
       a11y: [
         L('真的 <label for>；錯誤訊息用 aria-describedby 連到輸入框，並加 aria-invalid。', 'A real <label for>; link the message with aria-describedby and set aria-invalid.'),
         L('減少動態時標籤直接換位置，只保留顏色變化。', 'With reduced motion the label just moves, keeping only the colour change.')
+      ]
+    }
+  },
+  {
+    id: 'modal', height: 340,
+    name: L('彈窗', 'Modal'),
+    text: L('背景變暗，彈窗從下方稍微浮起；窄螢幕自動變成從底部滑上來的抽屜。', 'The page dims and the dialog rises slightly; on narrow screens it becomes a sheet sliding up from the bottom.'),
+    from: ['16-modal-sheet'],
+    rules: {
+      use: [
+        L('要使用者先回答才能繼續的事：確認刪除、離開前儲存。', 'Decisions that must be answered before continuing — confirm a delete, save before leaving.'),
+        L('會刪資料的彈窗，預設焦點放在「取消」，危險按鈕用 --danger 的外框和字。', 'For destructive dialogs, focus Cancel by default and give the danger button a --danger outline and label.')
+      ],
+      avoid: [
+        L('不要拿來放一般資訊或廣告：會打斷使用者，能放在頁面裡就放頁面裡。', 'Not for general info or promos — it interrupts; keep it in the page when you can.'),
+        L('不要彈窗裡再開彈窗；內容長到要捲動時，改成獨立頁面或抽屜。', 'No modal on top of a modal; if the content needs scrolling, use a page or a drawer.')
+      ],
+      motion: [
+        L('打開：背景 0.3 秒淡入，彈窗 0.5 秒 expo 快出（往上 24px、0.96 → 1 倍、淡入）；窄螢幕從畫面底部整個滑上來。', 'Open: scrim fades in over 0.3s; the dialog takes 0.5s expo out (rising 24px, 0.96 → 1, fading in); narrow screens slide it up from the bottom.'),
+        L('關閉 0.3 秒 power2.in，比打開快；按 Esc 時先攔下來，播完離場動畫才真的關掉。', 'Close in 0.3s power2.in, faster than opening; Esc is intercepted so the exit plays before it actually closes.')
+      ],
+      a11y: [
+        L('用原生 <dialog> 的 showModal()：後方內容自動 inert，焦點移進彈窗、Tab 在裡面繞回來。', 'Native <dialog> with showModal(): the page behind becomes inert, focus moves in and Tab wraps inside.'),
+        L('Esc、點背景都能關，關閉後焦點回到打開它的按鈕；標題和說明用 aria-labelledby／aria-describedby 連起來。', 'Esc or a scrim click closes it and focus returns to the opener; title and text are wired with aria-labelledby/aria-describedby.')
+      ]
+    }
+  },
+  {
+    id: 'drawer', height: 380,
+    name: L('底部抽屜', 'Bottom sheet'),
+    text: L('從畫面底部滑上來，抓住頂端往下拖、放開時拖得夠遠或甩得夠快就關上，否則彈回去。', 'Slides up from the bottom; drag the top down and release — far or fast enough closes it, otherwise it springs back.'),
+    from: ['07-draggable'],
+    rules: {
+      use: [
+        L('手機上的分享、篩選、更多動作：手指搆得到，關掉後原本的位置還在。', 'Share, filters and more-actions on phones — within thumb reach, and the page stays where it was.'),
+        L('拖曳區只放在頂端（把手＋標題），下面的內容照常可以捲動。', 'Keep the drag zone to the top (grip and title) so the content below still scrolls.')
+      ],
+      avoid: [
+        L('不要只能靠拖曳關閉：一定要有關閉按鈕、Esc 和點背景。', 'Never drag-only: always offer a close button, Esc and a scrim click.'),
+        L('不要放長篇內容或多步驟流程：高度最多 85%，再多就用整頁。', 'No long content or multi-step flows — it caps at 85% height; beyond that, use a page.')
+      ],
+      motion: [
+        L('打開 0.6 秒 expo 快出從底部滑上來；拖到一半放開，0.5 秒 expo 快出彈回。', 'Opens with a 0.6s expo-out slide from the bottom; a release short of the threshold springs back in 0.5s expo out.'),
+        L('拖超過高度 30% 或往下甩超過 600 px/s 就關：甩的接著放手速度滑（power2.out，0.12～0.3 秒），按鈕和 Esc 用 0.3 秒 power2.in。', 'Closes past 30% of its height or a flick over 600 px/s: flicks continue at release speed (power2.out, 0.12–0.3s); button and Esc use 0.3s power2.in.')
+      ],
+      a11y: [
+        L('用原生 <dialog> 的 showModal()：後方內容 inert，焦點移進抽屜、Tab 鎖在裡面。', 'Native <dialog> with showModal(): the page behind is inert, focus moves in and Tab stays inside.'),
+        L('Esc 關閉後焦點回到觸發按鈕；觸發按鈕有 aria-haspopup="dialog" 和 aria-expanded。', 'Esc closes it and focus returns to the trigger, which carries aria-haspopup="dialog" and aria-expanded.')
+      ]
+    }
+  },
+  {
+    id: 'dropdown', height: 320,
+    topic: 'overlays', // 來源練習「下拉選單」放在拖曳與游標；在元件包裡歸浮層比較好找
+    name: L('下拉選單', 'Dropdown menu'),
+    text: L('從按鈕底下長出來，一塊高亮底色跟著滑鼠和方向鍵滑過選項；下面放不下就往上開。', 'Grows out from under the button; one highlight glides with the pointer and arrow keys, and it opens upward when there’s no room below.'),
+    from: ['24-dropdown'],
+    rules: {
+      use: [
+        L('排序、檢視方式這類 3～7 個選項的單選，選了直接在按鈕上顯示目前的值。', 'Single choices of 3–7 options like sort or view, showing the current value on the button.'),
+        L('單選用 menuitemradio，只是執行動作的用 menuitem，兩種可以放在同一個選單。', 'Use menuitemradio for choices and menuitem for actions; both can share one menu.')
+      ],
+      avoid: [
+        L('選項超過 10 個或需要搜尋時，不要用下拉選單，改用可搜尋的清單。', 'Over 10 options or needs searching? Use a searchable list instead.'),
+        L('不要每個選項各自做滑過的底色：整個選單只有一塊會滑動的高亮。', 'Don’t give every option its own hover fill — one sliding highlight per menu.')
+      ],
+      motion: [
+        L('打開 0.35 秒 expo 快出（scaleY 0.96 → 1、往下 6px 淡入），選項每個間隔 0.03 秒出現，箭頭轉 180°。', 'Opens in 0.35s expo out (scaleY 0.96 → 1, 6px drop, fade), options staggered 0.03s, caret turns 180°.'),
+        L('高亮底色用 quickTo 0.3 秒 expo 快出跟過去；一打開直接停在選中的那項。關閉 0.15 秒 power2.in。', 'The highlight follows via quickTo in 0.3s expo out and starts on the selected option; closing takes 0.15s power2.in.')
+      ],
+      a11y: [
+        L('按鈕有 aria-haspopup="menu"、aria-expanded、aria-controls；選單 role="menu"，選中的用 aria-checked。', 'The button has aria-haspopup="menu", aria-expanded and aria-controls; the list is role="menu" with aria-checked on the choice.'),
+        L('↑／↓ 移動、Home／End、打字跳到同字首、Esc 關閉並回到按鈕、Tab 關閉後照常往下。', '↑/↓ to move, Home/End, type-ahead, Esc closes back to the button, Tab closes and moves on.')
+      ]
+    }
+  },
+  {
+    id: 'context-menu', height: 340,
+    topic: 'overlays', // 來源練習「右鍵選單」放在拖曳與游標；在元件包裡和其他浮層放一起
+    name: L('右鍵選單', 'Context menu'),
+    text: L('從游標那一點長出來；靠邊放不下就翻到另一側，長出的方向也跟著翻。開著時在別處再按右鍵，直接滑過去。', 'Grows from the exact pointer position; near an edge it flips and grows from the matching corner. Right-click elsewhere while open and it slides over.'),
+    from: ['67-context-menu'],
+    rules: {
+      use: [
+        L('檔案、畫布、列表項目這類「對這個東西做事」的快捷動作。', 'Shortcut actions on a thing — files, canvas objects, list rows.'),
+        L('同一個選單一定要有看得見的入口（⋯ 按鈕），觸控長按也能打開。', 'Always pair it with a visible entry point (a ⋯ button) and long-press on touch.')
+      ],
+      avoid: [
+        L('不要把功能只藏在右鍵裡：很多人不知道可以按右鍵。', 'Don’t hide features only behind right-click — many people never try it.'),
+        L('不要擋掉整頁的瀏覽器右鍵選單，只在需要的區域攔下來。', 'Don’t block the browser menu page-wide; intercept only where you need it.')
+      ],
+      motion: [
+        L('打開 0.35 秒 expo 快出，scale 0.85 → 1，transform-origin 設在觸發點；選項每個間隔 0.025 秒從觸發點那一側滑進來。', 'Opens in 0.35s expo out, scale 0.85 → 1 with transform-origin at the pointer; items stagger 0.025s in from that side.'),
+        L('開著時換位置 0.4 秒 expo 快出滑過去；關閉 0.15 秒 power2.in，只縮到 0.96。', 'Repositioning slides over in 0.4s expo out; closing is 0.15s power2.in, shrinking only to 0.96.')
+      ],
+      a11y: [
+        L('Shift+F10 和選單鍵也能打開（開在聚焦的元素上，焦點到第一項）；⋯ 按鈕有 aria-haspopup、aria-expanded。', 'Shift+F10 and the menu key open it at the focused element with focus on the first item; the ⋯ button has aria-haspopup and aria-expanded.'),
+        L('role="menu"／menuitem，↑／↓、Home／End 移動，Esc 關閉並把焦點還給觸發的元素。', 'role="menu"/menuitem; ↑/↓ and Home/End move, Esc closes and returns focus to the trigger.')
+      ]
+    }
+  },
+  {
+    id: 'checkbox', height: 280,
+    name: L('勾選框', 'Checkbox'),
+    text: L('勾選時方塊縮一下再彈回、填色放大、勾從左邊擦出來，待辦清單還會劃上刪除線；取消時快速收回。', 'Checking presses the box, grows the fill and wipes the tick in from the left — to-do lists also strike through the text; unchecking retracts fast.'),
+    from: ['27-checkbox'],
+    rules: {
+      use: [
+        L('可以複選，或要按「儲存」才生效的選項（同意條款、篩選條件、待辦清單）。', 'Multi-select options, or choices that apply on Save (terms, filters, to-do lists).'),
+        L('待辦清單加 data-strike：勾完的文字變淡並劃線，一眼看出還剩哪些。', 'Add data-strike on to-do lists: finished items dim and get struck through, so what’s left stands out.')
+      ],
+      avoid: [
+        L('不要用在「多選一」：那是分段控制或單選按鈕。', 'Not for pick-one choices — use a segmented control or radios.'),
+        L('不要用 display: none 藏掉真的 checkbox：鍵盤和讀屏會找不到，用 clip-path 讓它看不到就好。', 'Never hide the real checkbox with display: none; clip it so keyboards and screen readers still find it.')
+      ],
+      motion: [
+        L('勾選：方塊從 0.85 回到 1（0.45 秒）、填色放大 0.35 秒、勾用 clip-path 擦出 0.3 秒，全部 expo 快出，依序錯開 0.08 秒。', 'Check: box 0.85→1 over 0.45s, fill scales in 0.35s, tick wipes in with clip-path in 0.3s — all expo out, offset by 0.08s.'),
+        L('取消：全部一起 0.2 秒 power2.in 收回；刪除線用 scaleX 從左畫到右 0.45 秒。', 'Uncheck: everything retracts together in 0.2s power2.in; the strike draws left to right with scaleX over 0.45s.')
+      ],
+      a11y: [
+        L('底下是真的 <input type="checkbox"> 包在 <label> 裡：點文字、空白鍵、表單送出都是原生的。', 'A real <input type="checkbox"> inside a <label>: clicking the text, Space and form submit all work natively.'),
+        L('焦點框畫在方塊外面（:focus-visible + 相鄰選擇器）；減少動態時直接換成結果。', 'The focus ring is drawn around the box via :focus-visible; reduced motion jumps straight to the result.')
+      ]
+    }
+  },
+  {
+    id: 'segmented', height: 220,
+    topic: 'forms', // 來源練習「分段控制」放在導覽與浮層；在元件包裡是表單的多選一
+    name: L('分段控制', 'Segmented control'),
+    text: L('多選一的切換：整組只有一塊藍色底色，滑到選中的那一格；底下是原生 radio。', 'Pick one of a few: a single blue pill slides to the chosen segment, with native radios underneath.'),
+    from: ['29-segmented-control'],
+    rules: {
+      use: [
+        L('2～5 個互斥選項、切換後同一區內容立刻跟著換（日／週／月、清單／格狀）。', '2–5 mutually exclusive options that switch content in place (Day/Week/Month, List/Grid).'),
+        L('選項短到一行放得下；文字和圖示可以混用。', 'Labels short enough for one row; text and icons can mix.')
+      ],
+      avoid: [
+        L('不要超過 5 個或文字很長：改用下拉選單。', 'No more than 5 or long labels — use a dropdown instead.'),
+        L('不要每格各自畫底色：整組只有一塊，才看得出是「從這裡移到那裡」。', 'Don’t paint each segment: one shared pill shows the move from here to there.')
+      ],
+      motion: [
+        L('底色量出選中那一格的 offsetLeft／offsetWidth，用 x、scaleX 滑過去，0.5 秒 expo 快出。', 'The pill measures the chosen segment’s offsetLeft/offsetWidth and slides with x and scaleX, 0.5s expo out.'),
+        L('文字顏色直接換（0.2 秒以內）；字體載入或寬度改變時不播動畫、直接對準。', 'Text colour just switches (under 0.2s); on font load or resize the pill re-aligns without animating.')
+      ],
+      a11y: [
+        L('原生 radio 包在 role="radiogroup" 裡：←／→ 切換、整組只佔一個 Tab 位置，讀屏唸「第 2 個，共 4 個」。', 'Native radios in role="radiogroup": arrows switch, one Tab stop, announced as “2 of 4”.'),
+        L('焦點框畫在整排外面，不疊在藍色底上；減少動態時底色直接跳過去。', 'The focus ring wraps the whole group, not the blue pill; reduced motion jumps the pill.')
+      ]
+    }
+  },
+  {
+    id: 'slider', height: 220,
+    name: L('範圍滑桿', 'Range slider'),
+    text: L('拖曳、點軌道或用鍵盤調整數值；數值標籤掛在把手上，拖得快會往反方向傾斜，放開對齊到最近的一格。', 'Drag, click the track or use the keyboard; the value label rides the thumb, tilts against fast drags and snaps to the nearest step on release.'),
+    from: ['39-range-slider'],
+    rules: {
+      use: [
+        L('大概範圍比精確數字重要的設定（價格上限、音量、半徑）。', 'Settings where a rough range matters more than an exact number (max price, volume, radius).'),
+        L('改了要馬上看到結果的篩選：拖曳中 onChange 就會在每跨一格時呼叫。', 'Filters with live results: onChange fires every time a step is crossed mid-drag.')
+      ],
+      avoid: [
+        L('不要用在需要精確數字的地方（數量、年份）：改用數量增減或輸入框。', 'Not for exact values (quantities, years) — use a number stepper or field.'),
+        L('已選範圍不要畫成 --accent 的細線：深色底上看不清楚，軌道至少 6px 當色塊。', 'Don’t draw the filled range as a thin --accent line; keep the track at least 6px so it reads as a block.')
+      ],
+      motion: [
+        L('點軌道、鍵盤、放開對齊：把手 0.4 秒 expo 快出滑過去；拖曳中緊跟手指、不補間。', 'Track click, keys and release snap: the thumb slides 0.4s expo out; while dragging it follows the pointer with no tween.'),
+        L('數值標籤拿起時放大到 1.15（0.2 秒），依拖曳速度反向傾斜最多 18°（quickTo 0.4 秒），停 0.1 秒回正。', 'The label grows to 1.15 on press (0.2s) and tilts up to 18° against the drag (quickTo 0.4s), settling after 0.1s idle.')
+      ],
+      a11y: [
+        L('把手 role="slider"，有 aria-valuenow／min／max，aria-valuetext 帶單位（讀屏唸「$200」）。', 'The thumb is role="slider" with aria-valuenow/min/max and a unit-bearing aria-valuetext (“$200”).'),
+        L('←／→／↑／↓ 一格、PageUp／PageDown 十格、Home／End 到頭尾；減少動態時不傾斜、不補間。', 'Arrows move one step, PageUp/PageDown ten, Home/End to the ends; reduced motion drops the tilt and tweens.')
+      ]
+    }
+  },
+  {
+    id: 'number-stepper', height: 240,
+    topic: 'forms', // 來源練習「數量增減」放在回饋與狀態；在元件包裡是表單輸入
+    name: L('數量增減', 'Number stepper'),
+    text: L('按＋－時舊數字滑出、新數字滑進（方向和增減一致）；超過上限整組晃一下並說明原因，也能直接打字。', 'Plus and minus roll the old number out and the new one in, matching the direction; past the limit the control shakes and explains why. Typing works too.'),
+    from: ['45-quantity-stepper'],
+    rules: {
+      use: [
+        L('小範圍的整數，而且常常只加減一兩個（購物車數量、人數、房間數）。', 'Small integer ranges usually nudged by one or two (cart quantity, guests, rooms).'),
+        L('有上限時寫 data-max-message，按不下去時告訴使用者為什麼。', 'Set data-max-message so hitting the limit tells people why.')
+      ],
+      avoid: [
+        L('不要把到上限的＋設成 disabled：按了沒反應又不知道原因，改成晃一下並顯示說明。', 'Don’t disable plus at the limit — a dead button explains nothing; shake and show the reason.'),
+        L('不要用在範圍很大或要粗調的數值：改用滑桿或輸入框。', 'Not for large or coarse ranges — use a slider or a plain field.')
+      ],
+      motion: [
+        L('換數字：舊的 yPercent ±100 淡出、新的從另一邊進來，0.45 秒 expo 快出；加往上、減往下。', 'Number swap: old one leaves at yPercent ±100 while the new one enters from the other side, 0.45s expo out; up for plus, down for minus.'),
+        L('到上限：整組 keyframes 左右晃 0.4 秒（ease: none），說明往下 6px 淡入 0.4 秒；自己打字的不捲動。', 'At the limit: a 0.4s keyframed shake (ease: none) and the message fading down 6px over 0.4s; typed values don’t roll.')
+      ],
+      a11y: [
+        L('輸入框是 role="spinbutton"，有 aria-valuenow／min／max，↑／↓ 加減、Home／End 到頭尾。', 'The field is role="spinbutton" with aria-valuenow/min/max; ↑/↓ step, Home/End jump to the ends.'),
+        L('按鈕改數字時焦點不在輸入框，另外用 aria-live 唸出新數字；到下限用 aria-disabled，不讓焦點跳走。', 'Button changes are announced through an aria-live region; the minimum uses aria-disabled so focus isn’t lost.')
+      ]
+    }
+  },
+  {
+    id: 'otp', height: 260,
+    name: L('驗證碼輸入', 'OTP input'),
+    text: L('一格一個數字，打字跳到下一格、貼上整串自動分格；錯了整排晃動再清空，對了一格一格依序變綠。', 'One digit per box: typing advances, pasting spreads the code; a wrong code shakes the row and clears, a right one turns green box by box.'),
+    from: ['61-otp-input'],
+    rules: {
+      use: [
+        L('簡訊、Email 寄出的 4～8 位數驗證碼（登入、兩步驟驗證、確認信箱）。', '4–8 digit codes sent by SMS or email (sign-in, two-step verification, email confirmation).'),
+        L('填滿就自動驗證：onComplete(code) 回傳 true／false 或 Promise（去問伺服器）。', 'Verify as soon as it’s full: onComplete(code) returns true/false or a Promise from the server.')
+      ],
+      avoid: [
+        L('不要把正確碼寫在頁面上：data-code 只給示範用。', 'Never ship the answer in the page — data-code is for demos only.'),
+        L('錯了不要馬上清空：停 0.9 秒讓人看清楚紅框，再從最後一格往前清。', 'Don’t wipe a wrong code instantly: hold 0.9s so the red is seen, then clear from the last box back.')
+      ],
+      motion: [
+        L('每填一格，格子從 y −6px 落回 0.45 秒 expo 快出；錯誤整排 keyframes 左右晃 0.45 秒（ease: none，擺幅越來越小）。', 'Each digit drops its box from y −6px over 0.45s expo out; errors shake the whole row with keyframes for 0.45s (ease: none, shrinking swings).'),
+        L('正確：綠色外框從 scale 1.15、透明度 0 依序出現 0.4 秒，每格間隔 0.06 秒；狀態 class 當下就設好。', 'Success: green rings fade in from scale 1.15 over 0.4s, staggered 0.06s per box; state classes are set immediately.')
+      ],
+      a11y: [
+        L('第一格 autocomplete="one-time-code"、inputmode="numeric"：手機會提示簡訊驗證碼，填入的整串自動分到每一格。', 'autocomplete="one-time-code" and inputmode="numeric" on the first box: phones suggest the SMS code and it spreads across boxes.'),
+        L('每格有「Digit 1 of 6」的 aria-label，結果寫進 role="status" 並設 aria-invalid；退格回前一格、←／→ 移動。', 'Each box is labelled “Digit 1 of 6”; results go to role="status" with aria-invalid; Backspace steps back, arrows move.')
+      ]
+    }
+  },
+  {
+    id: 'rating', fill: true, height: 240,
+    name: L('星等評分', 'Star rating'),
+    text: L('滑過時星星由左到右依序亮起預覽，選定那顆彈一下、前面的跟著小跳；本質是一組 radio。', 'Stars light up left to right on hover; the chosen one pops and the ones before it hop. Underneath it’s a radio group.'),
+    from: ['53-star-rating'],
+    rules: {
+      use: [
+        L('只需要一個 1～5 分的快速回饋時：評價、滿意度、推薦程度。', 'Quick 1–5 feedback in a single tap — reviews, satisfaction, likelihood to recommend.'),
+        L('每個分數配一個字（Poor…Loved it），滑過時就看得到這一分代表什麼。', 'Give every score a word (Poor…Loved it) so people see what it means while hovering.')
+      ],
+      avoid: [
+        L('不要用 div 加點擊事件自己做：用 radio，鍵盤方向鍵和讀屏才會直接能用。', 'Don’t build it from clickable divs — radios give you arrow keys and screen-reader support for free.'),
+        L('不要在觸控裝置做滑過預覽：手指按下時會先觸發預覽，反而干擾選擇。', 'Skip hover preview on touch — the press triggers it first and gets in the way.')
+      ],
+      motion: [
+        L('亮起：每顆 scale 0 → 1 0.35 秒 back.out(2.5)、間隔 0.04 秒；熄掉從右到左 0.2 秒 power2.in。', 'Light up: each star scales 0 → 1 in 0.35s back.out(2.5), 0.04s apart; turning off runs right to left in 0.2s power2.in.'),
+        L('選定：那顆從 1.35 倍、轉 -18° 回正 0.7 秒 elastic.out(1, 0.4)；文字換字往上滑出 0.15 秒、新字 0.3 秒 expo 快出。', 'Select: the star settles from 1.35× and −18° in 0.7s elastic.out(1, 0.4); the label slides out in 0.15s and the new one in over 0.3s expo out.')
+      ],
+      a11y: [
+        L('用 fieldset＋legend 包住一組 radio，每顆的名稱是「3 of 5 stars, Good」。', 'Wrap the radios in a fieldset with a legend; each is named “3 of 5 stars, Good”.'),
+        L('radio 藏在畫面外但不 display: none，焦點框畫在它後面那顆星上。', 'Hide radios off-screen, not with display: none, and draw the focus ring on the star that follows.')
+      ]
+    }
+  },
+  {
+    id: 'skeleton', height: 340,
+    name: L('骨架屏', 'Skeleton loader'),
+    text: L('載入中一道光掃過骨架；資料回來後骨架淡出、真實內容依序往上浮現，卡片高度不跳。', 'A shine sweeps the placeholders while loading; when data arrives they fade and the real content rises in without the card changing height.'),
+    from: ['20-skeleton'],
+    rules: {
+      use: [
+        L('等待超過約 0.3 秒、而且內容版面已知的地方：文章列表、卡片、個人資料。', 'Waits longer than about 0.3s where the layout is known — feeds, cards, profiles.'),
+        L('骨架的每一條對齊真實內容的一行（條的高度＋上下留白＝行高），換上內容時版面才不會跳。', 'Match each bar to a real line (bar height plus margins equals line height) so nothing jumps on swap.')
+      ],
+      avoid: [
+        L('不要用條紋或花俏的底：骨架一律純色，光澤只是一道淡淡的亮帶。', 'No stripes or busy fills — skeletons are solid, with one faint shine.'),
+        L('不要補間 background-position 做光澤：每一格都會重畫整塊背景；改用 transform 移動亮帶。', 'Don’t animate background-position for the shine — it repaints every frame; move a highlight with transform.')
+      ],
+      motion: [
+        L('光澤：xPercent -100 → 100 1.2 秒 linear，間隔 0.4 秒重複；依位置錯開最多 0.4 秒，像同一道光由左上掃到右下。', 'Shine: xPercent −100 → 100 in 1.2s linear, repeating every 0.4s, offset up to 0.4s by position so it reads as one sweep.'),
+        L('交接：骨架淡出 0.3 秒、間隔 0.1 秒；內容往上 12px 淡入 0.6 秒 expo 快出、間隔 0.05 秒。', 'Handoff: placeholders fade in 0.3s, 0.1s apart; content rises 12px and fades in over 0.6s expo out, 0.05s apart.')
+      ],
+      a11y: [
+        L('載入中的區塊加 aria-busy="true"，完成時當下就拿掉（不等動畫）；骨架本身 aria-hidden。', 'Set aria-busy="true" on the loading region and remove it immediately on reveal; placeholders are aria-hidden.'),
+        L('減少動態時骨架靜止不掃光，內容直接出現。', 'With reduced motion the placeholders stay still and content appears instantly.')
+      ]
+    }
+  },
+  {
+    id: 'progress-ring', height: 260,
+    name: L('進度環', 'Progress ring'),
+    text: L('圓環畫出百分比、中間數字跟著跑；到 100% 時百分比淡出、勾彈出來，環換成成功色。', 'The ring draws the percentage with a counter in the middle; at 100% the number fades, a check pops in and the ring turns success.'),
+    from: ['30-progress-ring'],
+    rules: {
+      use: [
+        L('進度可以量得出來的等待：上傳、下載、匯出，空間小（列表、檔案卡片）時用環。', 'Measurable waits — uploads, downloads, exports — where space is tight, like file rows or cards.'),
+        L('跑完要給明確的結果：勾＋成功色，再搭配一句狀態文字（Uploaded · 4.2 MB）。', 'End with a clear result: a check in the success color plus a status line (Uploaded · 4.2 MB).')
+      ],
+      avoid: [
+        L('不知道要多久時不要用假的百分比：改用不確定的轉圈或骨架屏。', 'Don’t fake a percentage when the duration is unknown — use an indeterminate spinner or a skeleton.'),
+        L('不要把強調色 #1733E5 當細線畫在深色底上：進行中用 --accent-fg，完成用 --success。', 'Don’t draw thin #1733E5 strokes on dark backgrounds — use --accent-fg while running and --success when done.')
+      ],
+      motion: [
+        L('每次更新：stroke-dashoffset 和數字一起補間 0.6 秒 expo 快出（補間同一個值，環和數字永遠對得上）。', 'Each update tweens stroke-dashoffset and the counter together over 0.6s expo out, driven by one value so they never disagree.'),
+        L('完成：百分比縮到 0.6 倍淡出 0.2 秒，勾從 0.4 倍彈到 1 0.5 秒 back.out(3)。', 'Done: the number shrinks to 0.6× and fades in 0.2s; the check pops from 0.4× to 1 in 0.5s back.out(3).')
+      ],
+      a11y: [
+        L('role="progressbar"＋aria-valuemin／max／now，aria-valuenow 在 set() 當下就更新，不等動畫。', 'Use role="progressbar" with aria-valuemin/max/now; update aria-valuenow on set(), not when the tween ends.'),
+        L('元件上寫 aria-label（Upload progress）；結果另外用 aria-live 的狀態文字唸出來。', 'Label it with aria-label (Upload progress) and announce the result in a separate aria-live status line.')
+      ]
+    }
+  },
+  {
+    id: 'carousel', height: 400, plugins: ['Draggable', 'InertiaPlugin'],
+    name: L('拖曳輪播', 'Drag carousel'),
+    text: L('拖曳卡片，放開後依甩動速度繼續滑，停下時吸附到最近的一張；可以切換成無縫循環。', 'Drag the cards and they glide on with your flick, snapping to the nearest one; switch on a seamless loop when you need it.'),
+    from: ['44-drag-carousel'],
+    rules: {
+      use: [
+        L('同類內容、可以只看前幾張的橫向清單：精選、推薦、相簿；露出下一張的一角，暗示可以拖。', 'Horizontal rows of similar items where the first few are enough — featured, recommendations, galleries; show a sliver of the next card as a hint.'),
+        L('張數夠多、沒有先後順序時才開循環（總長要比畫面寬＋一張長，不然右邊會露空）。', 'Loop only when there are enough cards and no order — the total must exceed the viewport plus one card.')
+      ],
+      avoid: [
+        L('不要只能拖：一定要有上一張／下一張按鈕和圓點，滑鼠、鍵盤都要能換張。', 'Don’t make dragging the only way — always add previous/next buttons and dots.'),
+        L('不要自動輪播重要內容：使用者還沒讀完就被換走。', 'Don’t auto-advance important content; it moves before people finish reading.')
+      ],
+      motion: [
+        L('放開：InertiaPlugin 依速度滑行，停點吸附到最近的一張；拉過頭時阻力 0.85。', 'Release: InertiaPlugin glides by velocity and snaps to the nearest card; edge resistance 0.85 past the ends.'),
+        L('按鈕、圓點、方向鍵：0.8 秒 expo 快出；循環時走比較近的那一邊。', 'Buttons, dots and arrow keys move in 0.8s expo out; in loop mode it takes the shorter way round.')
+      ],
+      a11y: [
+        L('外層 aria-roledescription="carousel"＋aria-label，每張 role="group"、aria-roledescription="slide"、「2 of 5」。', 'Give the root aria-roledescription="carousel" and a label; each card is role="group" with aria-roledescription="slide" and “2 of 5”.'),
+        L('焦點在輪播上時 ←／→ 換張；完全在畫面外的卡片設 aria-hidden 和 inert，讀屏和 Tab 都不會走進去。', 'Arrow keys change cards when it has focus; fully off-screen cards get aria-hidden and inert so neither screen readers nor Tab reach them.')
       ]
     }
   }

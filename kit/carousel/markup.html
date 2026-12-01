@@ -1,0 +1,24 @@
+<!-- data-k-carousel：載入後自動初始化；data-loop：一開始就無縫循環（最後一張後面接第一張）
+     裡面 data-k-prev／data-k-next／data-k-loop 的按鈕、.k-dots（圓點由程式產生）都可以省略
+     每張的 role、aria-roledescription="slide"、「2 of 5」由程式補上 -->
+<section class="k-carousel" data-k-carousel aria-roledescription="carousel" aria-label="Featured trails">
+  <div class="k-carousel-head">
+    <!-- 切換「有頭有尾」和「無縫循環」：role="switch"，讀屏唸「Loop，開關，關閉」 -->
+    <button class="k-loop" type="button" role="switch" aria-checked="false" data-k-loop><span class="k-loop-track" aria-hidden="true"><span class="k-loop-thumb"></span></span>Loop</button>
+    <div class="k-arrows">
+      <button class="k-arrow" type="button" aria-label="Previous slide" data-k-prev><i class="ph-light ph-arrow-left" aria-hidden="true"></i></button>
+      <button class="k-arrow" type="button" aria-label="Next slide" data-k-next><i class="ph-light ph-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <!-- 拖曳整條 track；放開後依甩動的速度繼續滑（慣性），停下時吸附到最近的一張；焦點在這裡時 ←／→ 換張 -->
+  <div class="k-viewport" tabindex="0">
+    <ul class="k-track">
+      <li class="k-slide"><div class="k-img"><i class="ph-light ph-mountains" aria-hidden="true"></i></div><p class="k-name">Alpine Trail</p><p class="k-meta">12 km · Hiking</p></li>
+      <li class="k-slide"><div class="k-img"><i class="ph-light ph-waves" aria-hidden="true"></i></div><p class="k-name">North Coast</p><p class="k-meta">8 km · Walk</p></li>
+      <li class="k-slide"><div class="k-img"><i class="ph-light ph-tree-evergreen" aria-hidden="true"></i></div><p class="k-name">Pine Valley</p><p class="k-meta">15 km · Hiking</p></li>
+      <li class="k-slide"><div class="k-img"><i class="ph-light ph-sun-horizon" aria-hidden="true"></i></div><p class="k-name">Desert Rim</p><p class="k-meta">6 km · Sunset</p></li>
+      <li class="k-slide"><div class="k-img"><i class="ph-light ph-campfire" aria-hidden="true"></i></div><p class="k-name">Lake Camp</p><p class="k-meta">2 nights · Camping</p></li>
+    </ul>
+  </div>
+  <div class="k-dots"></div>
+</section>

@@ -1,0 +1,35 @@
+<!-- data-k-skeleton：載入後自動初始化；data-reveal-after：示範用，幾秒後自動換上內容（真實資料改成自己呼叫 reveal()）
+     data-k-reload 的按鈕：重新進入載入中 -->
+<div class="k-skel-demo" data-k-skeleton data-reveal-after="1.8">
+  <!-- aria-busy="true" → 一開始就是載入中（光澤掃過），讀屏等載入完才唸內容
+       每張 .k-skel-card 裡，骨架（.k-skeleton）和真實內容（.k-content）疊在同一格，換的時候卡片高度不變 -->
+  <section class="k-skel-list" aria-label="Latest articles" aria-busy="true">
+    <article class="k-skel-card">
+      <div class="k-skeleton" aria-hidden="true">
+        <span class="k-bone k-bone-media"></span>
+        <span class="k-bone k-bone-title"></span>
+        <span class="k-bone k-bone-line"></span>
+        <span class="k-bone k-bone-line k-short"></span>
+      </div>
+      <div class="k-content" hidden>
+        <div class="k-media"><i class="ph-light ph-mountains" aria-hidden="true"></i></div>
+        <h3 class="k-title">Motion tokens in practice</h3>
+        <p class="k-text">Durations and easings a whole team can share.</p>
+      </div>
+    </article>
+    <article class="k-skel-card">
+      <div class="k-skeleton" aria-hidden="true">
+        <span class="k-bone k-bone-media"></span>
+        <span class="k-bone k-bone-title"></span>
+        <span class="k-bone k-bone-line"></span>
+        <span class="k-bone k-bone-line k-short"></span>
+      </div>
+      <div class="k-content" hidden>
+        <div class="k-media"><i class="ph-light ph-waves" aria-hidden="true"></i></div>
+        <h3 class="k-title">When not to animate</h3>
+        <p class="k-text">Speed, focus and the cost of every extra frame.</p>
+      </div>
+    </article>
+  </section>
+  <button class="k-reload" type="button" data-k-reload><i class="ph-light ph-arrow-clockwise" aria-hidden="true"></i>Reload</button>
+</div>

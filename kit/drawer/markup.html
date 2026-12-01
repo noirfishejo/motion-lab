@@ -1,0 +1,21 @@
+<!-- data-k-drawer：載入後自動初始化；標題的 id 和 aria 由程式補上，一頁放好幾個也不會衝突
+     data-k-open 的按鈕打開；data-k-close 的元素關閉；抓住 .k-drawer-head（把手＋標題）往下拖，放開時拖得夠遠或甩得夠快就關閉
+     data-close-distance="0.3"：拖超過抽屜高度的幾成就關；data-close-velocity="600"：往下甩超過每秒幾 px 就關 -->
+<div data-k-drawer>
+  <button class="k-drawer-trigger" type="button" data-k-open><i class="ph-light ph-share-network" aria-hidden="true"></i>Share</button>
+  <dialog class="k-drawer">
+    <div class="k-drawer-scrim" data-k-close></div>
+    <div class="k-drawer-panel">
+      <div class="k-drawer-head">
+        <span class="k-drawer-grip" aria-hidden="true"></span>
+        <h2 class="k-drawer-title">Share “Spring campaign”</h2>
+        <button class="k-drawer-x" type="button" data-k-close aria-label="Close"><i class="ph-light ph-x" aria-hidden="true"></i></button>
+      </div>
+      <div class="k-drawer-body">
+        <button class="k-drawer-option" type="button" data-k-close="link"><i class="ph-light ph-link" aria-hidden="true"></i>Copy link</button>
+        <button class="k-drawer-option" type="button" data-k-close="email"><i class="ph-light ph-envelope-simple" aria-hidden="true"></i>Send by email</button>
+        <button class="k-drawer-option" type="button" data-k-close="message"><i class="ph-light ph-chat-circle" aria-hidden="true"></i>Send as message</button>
+      </div>
+    </div>
+  </dialog>
+</div>

@@ -28,8 +28,10 @@ const theme = () => document.documentElement.dataset.theme === 'light' ? 'light'
 const FILES = { html: 'markup.html', css: 'style.css', js: 'script.js' };
 const LANG_NAMES = { html: 'HTML', css: 'CSS', js: 'JS' };
 const MODES = { html: 'htmlmixed', css: 'css', js: 'javascript' }; // 和作品頁相同
-// 預覽的高度：元件本身＋上下留白（Toast 疊在右下角、提示框在按鈕上方，所以要多留一點）
+// 預覽的高度：元件本身＋上下留白（Toast 疊在右下角、提示框在按鈕上方，所以要多留一點）；資料裡寫了 height 就用資料的
 const HEIGHT = { button: 200, switch: 220, tabs: 240, tooltip: 200, toast: 320, accordion: 330, stepper: 240, field: 250 };
+const heightOf = k => k.height || HEIGHT[k.id] || 260;
+const GSAP_CDN = 'https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist';
 
 // 分組：跟著來源練習的分類（和作品頁同一套用途分類），資料裡寫了 topic 就用資料的
 const topicOf = k => k.topic || byId[k.from[0]]?.topic || 'forms';
@@ -56,7 +58,9 @@ function buildPage(k, code, tokens, { forCopy = false } = {}) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(k.name.en)}</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
-  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">${k.fill ? `
+  <!-- 「選中」的實心圖示（例如評分的星星）用 Phosphor Fill -->
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">` : ''}
   <style>
 ${tokens}
 ${layout}
@@ -66,7 +70,8 @@ ${code.css}
 </head>
 <body>
 ${code.html}
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"><\/script>
+<script src="${GSAP_CDN}/gsap.min.js"><\/script>${(k.plugins || []).map(p => `
+<script src="${GSAP_CDN}/${p}.min.js"><\/script>`).join('')}
 <script>
 ${code.js}
 <\/script>
@@ -172,7 +177,7 @@ function renderComponent(k) {
       <p class="ex"><span class="ex-label">${t('kit.from')}</span>${examples}</p>
     </div>
     <div class="kit-demo">
-      <iframe class="kit-frame" title="${esc(t('kit.previewLabel', { name }))}" style="height:${HEIGHT[k.id] || 240}px"></iframe>
+      <iframe class="kit-frame" title="${esc(t('kit.previewLabel', { name }))}" style="height:${heightOf(k)}px"></iframe>
       <button class="btn btn-ghost btn-sm btn-icon kit-reset" type="button" aria-label="${esc(t('kit.reset'))}" data-tip="${esc(t('kit.reset'))}"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
     </div>
     <div class="kit-code">

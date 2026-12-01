@@ -1,0 +1,18 @@
+<!-- data-k-context-menu：在這塊區域按右鍵（觸控長按、鍵盤 Shift+F10 或選單鍵）在游標的位置開選單；選單是裡面的 [role="menu"]
+     data-k-menu-button 的按鈕（例如 ⋯）從按鈕的右下角開同一個選單
+     data-long-press="450"：觸控長按幾毫秒算右鍵 -->
+<div class="k-cm-area" data-k-context-menu tabindex="0" role="group" aria-label="Canvas">
+  <i class="ph-light ph-cursor-click" aria-hidden="true"></i>
+  <span>Right-click here</span>
+  <small>Long-press on touch · Shift+F10 on keyboard</small>
+  <button class="k-cm-more" type="button" data-k-menu-button aria-label="More actions"><i class="ph-light ph-dots-three" aria-hidden="true"></i></button>
+  <div class="k-cm" role="menu" aria-label="Canvas actions" hidden>
+    <button type="button" role="menuitem"><i class="ph-light ph-copy" aria-hidden="true"></i>Copy</button>
+    <button type="button" role="menuitem"><i class="ph-light ph-clipboard-text" aria-hidden="true"></i>Paste</button>
+    <button type="button" role="menuitem"><i class="ph-light ph-copy-simple" aria-hidden="true"></i>Duplicate</button>
+    <div class="k-cm-sep" role="separator"></div>
+    <button type="button" role="menuitem" class="is-danger"><i class="ph-light ph-trash" aria-hidden="true"></i>Delete</button>
+  </div>
+</div>
+<!-- 示範用：顯示剛剛選了哪一項 -->
+<p class="k-cm-status" aria-live="polite"></p>

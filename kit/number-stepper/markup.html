@@ -1,0 +1,23 @@
+<!-- data-k-number-stepper：載入後自動初始化
+     data-min／data-max／data-step：範圍和每次加減多少；data-max-message：超過上限時的說明（{max} 會換成上限）
+     輸入框可以直接打字（離開或按 Enter 才確認）；data-k-dec／data-k-inc 的按鈕自動接上 -->
+<div class="k-qty-list">
+  <div class="k-qty" data-k-number-stepper data-min="1" data-max="8" data-max-message="Up to {max} adults per booking">
+    <span class="k-qty-label" id="adults-label">Adults</span>
+    <div class="k-qty-control" role="group" aria-labelledby="adults-label">
+      <button type="button" class="k-qty-btn" data-k-dec aria-label="Fewer adults"><i class="ph-light ph-minus" aria-hidden="true"></i></button>
+      <span class="k-qty-window"><input class="k-qty-input" type="text" inputmode="numeric" value="2" aria-labelledby="adults-label"></span>
+      <button type="button" class="k-qty-btn" data-k-inc aria-label="More adults"><i class="ph-light ph-plus" aria-hidden="true"></i></button>
+    </div>
+    <p class="k-qty-msg" role="status"></p>
+  </div>
+  <div class="k-qty" data-k-number-stepper data-min="0" data-max="3" data-max-message="Up to {max} children per booking">
+    <span class="k-qty-label" id="children-label">Children</span>
+    <div class="k-qty-control" role="group" aria-labelledby="children-label">
+      <button type="button" class="k-qty-btn" data-k-dec aria-label="Fewer children"><i class="ph-light ph-minus" aria-hidden="true"></i></button>
+      <span class="k-qty-window"><input class="k-qty-input" type="text" inputmode="numeric" value="0" aria-labelledby="children-label"></span>
+      <button type="button" class="k-qty-btn" data-k-inc aria-label="More children"><i class="ph-light ph-plus" aria-hidden="true"></i></button>
+    </div>
+    <p class="k-qty-msg" role="status"></p>
+  </div>
+</div>

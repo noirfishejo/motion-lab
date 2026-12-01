@@ -1,0 +1,35 @@
+.k-otp { width: min(360px, 100%); display: grid; justify-items: center; gap: 12px; text-align: center; }
+.k-otp-label { font-size: 14px; color: var(--muted); }
+
+/* 格數由 JS 寫進 --k-otp-len；minmax(0, 1fr)：窄螢幕時格子一起縮，不會撐破 */
+.k-otp-cells { width: 100%; display: grid; grid-template-columns: repeat(var(--k-otp-len, 6), minmax(0, 1fr)); gap: 8px; }
+.k-otp-cell { position: relative; }
+.k-otp-cell input {
+  display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0;
+  border: 1px solid var(--line-strong); background: var(--surface); text-align: center;
+  font: 400 22px/1 var(--font-mono); caret-color: var(--accent-fg); /* 16px 以上：iPhone 聚焦時不會自動放大頁面 */
+  transition: border-color var(--dur-fast);
+}
+.k-otp-cell input:hover { border-color: var(--muted); }
+.k-otp-cell input:focus { outline: none; border-color: var(--accent-fg); box-shadow: inset 0 0 0 1px var(--accent-fg); } /* 1px 邊框＋1px 內陰影＝2px 焦點框 */
+.k-otp-cell input::selection { background: transparent; } /* 聚焦時會全選（打字直接取代），反白藏起來 */
+.k-otp-cell.is-filled input { border-color: var(--text); }
+
+/* 結果：錯誤整排換紅框（當下就換）；正確由一圈 --success 的外框依序出現（外框是程式產生的 .k-otp-ring，動畫只動透明度和 scale） */
+.k-otp.is-error .k-otp-cell input { border-color: var(--danger); box-shadow: none; }
+.k-otp-ring { position: absolute; inset: 0; border: 2px solid var(--success); opacity: 0; pointer-events: none; }
+.k-otp.is-success .k-otp-ring { opacity: 1; }
+.k-otp.is-success .k-otp-cell input { box-shadow: none; }
+
+.k-otp-msg { display: flex; align-items: center; gap: 6px; min-height: 20px; font-size: 13px; }
+.k-otp-msg i { font-size: 16px; }
+.k-otp-msg.is-error { color: var(--danger); }
+.k-otp-msg.is-success { color: var(--success); }
+.k-otp-hint { font-size: 12px; color: var(--muted); }
+.k-otp-hint code { font-family: var(--font-mono); color: var(--text); }
+.k-otp-hint button { font-size: 12px; color: var(--accent-fg); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 340px) {
+  .k-otp-cells { gap: 6px; }
+  .k-otp-cell input { font-size: 18px; }
+}

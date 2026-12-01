@@ -1,0 +1,38 @@
+.k-modal-trigger, .k-modal-btn {
+  height: 44px; padding: 0 18px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line-strong); font-size: 14px;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), transform .15s;
+}
+.k-modal-trigger:hover, .k-modal-btn:hover { border-color: var(--text); }
+.k-modal-trigger:active, .k-modal-btn:active { transform: scale(.97); }
+.k-modal-trigger i { font-size: 18px; }
+/* 危險動作：用狀態色的外框和字（--danger 只用在小面積，不當大片填色） */
+.k-modal-btn-danger { border-color: var(--danger); color: var(--danger); }
+.k-modal-btn-danger:hover { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+
+/* <dialog> 本身撐滿整個畫面，裡面放「變暗的背景」和「彈窗本體」：兩個分開才能各自用 GSAP 補間 */
+.k-modal {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: transparent; color: var(--text);
+}
+.k-modal[open] { display: grid; place-items: center; }
+.k-modal::backdrop { background: transparent; }   /* 變暗交給 .k-modal-scrim，才能淡入淡出 */
+.k-modal-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 72%, transparent); }
+
+.k-modal-panel {
+  position: relative; width: min(400px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto;
+  padding: 24px; background: var(--surface); border: 1px solid var(--line-strong);
+}
+.k-modal-grip { display: none; }
+.k-modal-title { font: 500 18px/1.35 var(--font-body); }
+.k-modal-text { margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.k-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+/* 窄螢幕：同一個彈窗變成貼齊底部的抽屜（JS 依 data-sheet 的寬度加上 .is-sheet，斷點只寫在一個地方） */
+.k-modal.is-sheet[open] { place-items: end stretch; }
+.k-modal.is-sheet .k-modal-panel { width: 100%; max-height: 85%; padding: 12px 20px calc(24px + env(safe-area-inset-bottom)); border-width: 1px 0 0; }
+.k-modal.is-sheet .k-modal-grip { display: block; width: 36px; height: 4px; margin: 0 auto 16px; background: var(--line-strong); }
+.k-modal.is-sheet .k-modal-actions { flex-direction: column-reverse; }
+.k-modal.is-sheet .k-modal-btn { width: 100%; }

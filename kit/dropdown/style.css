@@ -1,0 +1,37 @@
+.k-dropdown { position: relative; width: min(280px, 100%); }   /* relative：選單以這個框為基準往下（或往上）開 */
+.k-dropdown-trigger {
+  width: 100%; height: 44px; padding: 0 12px 0 14px;
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line-strong); background: var(--bg); font-size: 14px; text-align: left;
+  transition: border-color var(--dur-fast);
+}
+.k-dropdown-trigger:hover { border-color: var(--text); }
+.k-dropdown-trigger[aria-expanded="true"] { border-color: var(--accent-fg); }
+.k-dropdown-prefix { color: var(--muted); }
+.k-dropdown-value { flex: 1; }
+.k-dropdown-caret { font-size: 16px; color: var(--muted); }
+
+.k-dropdown-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5;
+  padding: 4px; background: var(--surface); border: 1px solid var(--line-strong);
+  transform-origin: 50% 0;
+}
+.k-dropdown-menu.is-up { top: auto; bottom: calc(100% + 6px); transform-origin: 50% 100%; }   /* 下面放不下：往上開 */
+.k-dropdown-menu:focus { outline: none; }
+
+/* 整個選單只有一塊高亮底色（程式產生），移到哪個選項就滑到哪裡 */
+.k-dropdown-hl { position: absolute; left: 4px; right: 4px; top: 0; height: 40px; background: var(--surface-2); opacity: 0; pointer-events: none; }
+
+.k-dropdown-menu [role^="menuitem"] {
+  position: relative; z-index: 1;       /* 疊在高亮底色上面 */
+  width: 100%; height: 40px; padding: 0 10px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; color: var(--muted); text-align: left;
+  transition: color var(--dur-fast);
+}
+.k-dropdown-menu .is-active { color: var(--text); }
+.k-dropdown-menu [aria-checked="true"] { color: var(--accent-fg); }
+/* 選中的那項：右邊一個小方塊（選中狀態用強調色的字色，不用大面積填色） */
+.k-dropdown-menu [aria-checked="true"]::after { content: ""; margin-left: auto; width: 6px; height: 6px; background: var(--accent-fg); }
+/* 鍵盤移動時：高亮底色已經標出位置，再加左邊一條線當焦點框（外框會和底色打架） */
+.k-dropdown-menu [role^="menuitem"]:focus-visible { outline: none; box-shadow: inset 2px 0 0 var(--accent-fg); }
