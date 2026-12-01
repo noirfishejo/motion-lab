@@ -79,11 +79,11 @@ export function initCursor() {
   document.addEventListener('cursorchange', () => (prefersSystemCursor() ? disable() : enable()));
 }
 
-// ── 提示框（data-tip）、Toast 通知：直接用動態元件包的版本 ─────────
-// kit/tooltip、kit/toast 是唯一的來源（程式＋樣式），網站和元件包共用，規範只維護一份；
+// ── 提示框（data-tip）、Toast 通知（頁首的指令面板也是，見 header.js）：直接用動態元件包的版本 ─────────
+// kit/tooltip、kit/toast、kit/command 是唯一的來源（程式＋樣式），網站和元件包共用，規範只維護一份；
 // 這裡只負責把那兩個檔案載進來，網站上的層級、位置在 css/base.css 調整
 const kitLoads = {};
-function loadKit(name) {
+export function loadKit(name) {
   return kitLoads[name] ??= new Promise((resolve, reject) => {
     const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `kit/${name}/style.css` });
     const script = Object.assign(document.createElement('script'), { src: `kit/${name}/script.js`, onload: resolve, onerror: reject });

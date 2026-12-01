@@ -282,6 +282,33 @@ export const KIT = [
     }
   },
   {
+    id: 'command', height: 480,
+    topic: 'overlays',
+    name: L('指令面板', 'Command palette'),
+    text: L('⌘K 打開，輸入即篩選，一塊高亮底色跟著 ↑／↓ 滑動；Enter 開啟、Esc 關閉。網站頁首的全站搜尋就是它。', 'Opens with ⌘K, filters as you type, and one highlight glides with ↑/↓; Enter opens, Esc closes. It powers this site’s header search.'),
+    from: ['24-dropdown', '59-search-expand'],
+    rules: {
+      use: [
+        L('東西很多、知道名字就想直接跳過去的地方：全站搜尋、切換頁面、常用動作。', 'When there’s a lot and people know what they want: site search, jumping between pages, frequent actions.'),
+        L('一定要有看得見的入口（搜尋按鈕，上面寫出 ⌘K），快捷鍵只是給熟手的捷徑。', 'Always give it a visible entry (a search button showing ⌘K); the shortcut is for regulars.'),
+        L('選項依類型分組（頁面、動作…），每組一個小標；搜不到時說「找不到什麼」。', 'Group options by kind (pages, actions…) with a small heading; when nothing matches, echo what was searched.')
+      ],
+      avoid: [
+        L('不要當成唯一的導覽：不知道有什麼可以搜的人會找不到東西。', 'Don’t make it the only navigation — people who don’t know what exists can’t search for it.'),
+        L('不要每次打開都讓選項依序出現：天天用的東西要快，只有第一次播。', 'Don’t stagger the options on every open; it’s a daily tool, so play it only the first time.')
+      ],
+      motion: [
+        L('打開：背景 0.2 秒淡入，面板 0.35 秒 expo 快出（從上方 8px、0.97 倍浮下來）；關閉 0.15 秒 power2.in。', 'Open: scrim fades in 0.2s, panel 0.35s expo out (dropping 8px, 0.97 → 1); close in 0.15s power2.in.'),
+        L('高亮底色整個列表只有一塊，quickTo 0.3 秒 expo 快出滑到目前這一項；輸入時直接跳到第一個結果，不滑。', 'One highlight for the whole list, gliding with quickTo in 0.3s expo out; typing jumps it to the first result without sliding.')
+      ],
+      a11y: [
+        L('輸入框是 role="combobox"、列表 role="listbox"，目前這一項用 aria-activedescendant：焦點留在輸入框，打字不會被打斷。', 'The input is role="combobox" with a role="listbox"; the current option uses aria-activedescendant so focus stays in the input.'),
+        L('用原生 <dialog> 的 showModal()：後面的內容自動 inert；Esc 關閉，焦點回到打開它的地方。', 'Native <dialog> showModal() makes the page behind inert; Esc closes and returns focus to where it came from.'),
+        L('注音、日文輸入選字時按的 Enter（isComposing）不算選取。', 'An Enter pressed while composing text with an IME (isComposing) doesn’t select.')
+      ]
+    }
+  },
+  {
     id: 'context-menu', height: 340,
     topic: 'overlays', // 來源練習「右鍵選單」放在拖曳與游標；在元件包裡和其他浮層放一起
     name: L('右鍵選單', 'Context menu'),

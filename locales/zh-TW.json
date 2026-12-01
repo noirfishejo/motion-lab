@@ -243,5 +243,20 @@
   "kit.how3": "要自己控制時，呼叫 initXxx(元素, 設定)：會回傳可以操作的方法（例如 tabs.select(2)），移除元件前呼叫 destroy()。設定也可以直接寫在 data-* 屬性上。",
   "kit.how4": "之後用在 React／Vue：參考 shadcn/ui 的做法，把元件的程式碼複製進專案（不是安裝成套件）。tokens.css 在入口引入一次，元件掛上畫面後呼叫 initXxx，卸載時 destroy()。",
   "kit.howReact": "React 範例",
-  "toast.dismiss": "關閉通知"
+  "toast.dismiss": "關閉通知",
+  "cmd.open": "搜尋練習、元件、頁面",
+  "cmd.label": "全站搜尋",
+  "cmd.placeholder": "搜尋練習、元件、頁面…",
+  "cmd.inputLabel": "搜尋練習、元件、頁面",
+  "cmd.empty": "找不到「{q}」",
+  "cmd.pages": "頁面",
+  "cmd.works": "練習",
+  "cmd.kit": "元件",
+  "cmd.actions": "動作",
+  "cmd.home": "首頁",
+  "cmd.theme": "切換亮色／深色",
+  "cmd.lang": "Switch to English",
+  "cmd.move": "移動",
+  "cmd.enter": "開啟",
+  "cmd.close": "關閉"
 }

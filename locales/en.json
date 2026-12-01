@@ -243,5 +243,20 @@
   "kit.how3": "For control, call initXxx(element, options): it returns methods you can drive (for example tabs.select(2)); call destroy() before removing it. Options can also live in data-* attributes.",
   "kit.how4": "In React or Vue later, follow shadcn/ui: copy the component code into the project instead of installing a package. Import tokens.css once at the entry, call initXxx after the element mounts, and destroy() on unmount.",
   "kit.howReact": "React example",
-  "toast.dismiss": "Dismiss"
+  "toast.dismiss": "Dismiss",
+  "cmd.open": "Search practices, components and pages",
+  "cmd.label": "Site search",
+  "cmd.placeholder": "Search practices, components, pages…",
+  "cmd.inputLabel": "Search practices, components and pages",
+  "cmd.empty": "No results for “{q}”",
+  "cmd.pages": "Pages",
+  "cmd.works": "Practices",
+  "cmd.kit": "Components",
+  "cmd.actions": "Actions",
+  "cmd.home": "Home",
+  "cmd.theme": "Toggle light / dark",
+  "cmd.lang": "切換成中文",
+  "cmd.move": "Move",
+  "cmd.enter": "Open",
+  "cmd.close": "Close"
 }

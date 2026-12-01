@@ -1,10 +1,10 @@
 // ═══════════════════════════════════════════════
 // 共用頁首：捲動後加底線
 // ═══════════════════════════════════════════════
-import { WORKS } from './works.js';
-import { t, lang, setLang } from './i18n.js';
+import { WORKS, matches, searchText } from './works.js';
+import { t, lang, setLang, pick } from './i18n.js';
 import { scrollToY } from './smooth.js';
-import { customCursorAvailable, prefersSystemCursor } from './interactions.js';
+import { customCursorAvailable, prefersSystemCursor, loadKit } from './interactions.js';
 
 // ── 主選單：參考 santalarch.com 的「尺規」頁首 ──
 // · 頁首底部是一條橫跨整頁的細線，每個選單項目的左邊是一條和底線相接的刻度
@@ -179,6 +179,7 @@ export function initHeader() {
 
   setupCursorToggle();
   setupTheme();
+  setupCommand(header);
   document.getElementById('langToggle')?.addEventListener('click', () => setLang(lang === 'en' ? 'zh-TW' : 'en'));
 
   // 頁尾「回到頂部」
@@ -271,5 +272,73 @@ function setupTheme() {
     if (saved) return;
     root.dataset.theme = e.matches ? 'light' : 'dark';
     render();
+  });
+}
+
+// ── 全站搜尋：動態元件包的「指令面板」（kit/command，同一份程式和樣式） ──
+// 頁首一顆搜尋按鈕，⌘K（Windows 是 Ctrl+K）也能打開；可以搜練習、元件、頁面，也能切換配色和語言
+// 第一次打開才載入元件和元件包的資料（每頁都會載入頁首，不要讓沒用到的人多下載）
+function setupCommand(header) {
+  const end = header.querySelector('.header-end');
+  if (!end || !window.gsap) return;
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const shortcut = mac ? '⌘K' : 'Ctrl K';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'icon-toggle cmd-toggle';
+  btn.setAttribute('aria-label', t('cmd.open'));
+  btn.setAttribute('aria-keyshortcuts', mac ? 'Meta+K' : 'Control+K');
+  btn.dataset.tip = `${t('cmd.open')}（${shortcut}）`;
+  btn.innerHTML = '<i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>';
+  end.prepend(btn);
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const [emptyBefore, emptyAfter] = t('cmd.empty').split('{q}');
+  const root = document.createElement('div');
+  root.className = 'site-cmd';
+  root.innerHTML = `
+    <dialog class="k-cmd" aria-label="${esc(t('cmd.label'))}">
+      <div class="k-cmd-scrim" data-k-close></div>
+      <div class="k-cmd-panel">
+        <div class="k-cmd-field">
+          <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+          <input class="k-cmd-input" type="text" placeholder="${esc(t('cmd.placeholder'))}" aria-label="${esc(t('cmd.inputLabel'))}" autocomplete="off" spellcheck="false">
+          <kbd class="k-cmd-kbd">Esc</kbd>
+        </div>
+        <div class="k-cmd-list"></div>
+        <p class="k-cmd-empty" hidden>${esc(emptyBefore)}<span></span>${esc(emptyAfter || '')}</p>
+        <p class="k-cmd-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> ${esc(t('cmd.move'))}</span><span><kbd>Enter</kbd> ${esc(t('cmd.enter'))}</span><span><kbd>Esc</kbd> ${esc(t('cmd.close'))}</span></p>
+      </div>
+    </dialog>`;
+
+  let cmd = null, loading = null;
+  const ready = () => loading ??= Promise.all([loadKit('command'), import('./kit-data.js')]).then(([, { KIT }]) => {
+    document.body.append(root);
+    cmd = window.initCommand(root, {
+      hotkey: false, // 快捷鍵由這裡接：元件還沒載入前按 ⌘K 也要能打開
+      match: (text, q) => matches(text, q), // 和作品頁、側欄同一套模糊比對（打錯字、漏字也找得到）
+      onSelect: option => {
+        if (option.dataset.value === 'theme') document.getElementById('themeToggle')?.click();
+        if (option.dataset.value === 'lang') setLang(lang === 'en' ? 'zh-TW' : 'en');
+      }
+    });
+    // 選項的圖示用 Phosphor 圖示字型（ph('house') → 'ph-house'），不是 js/icons.js 那種會動的 SVG 圖示
+    const ph = name => `ph-${name}`;
+    const page = (key, href, icon) => ({ label: key === 'home' ? t('cmd.home') : t(`nav.${key}`), href, icon, keywords: href.replace('.html', '') });
+    cmd.setItems([
+      { title: t('cmd.pages'), items: [page('home', 'index.html', ph('house')), page('works', 'works.html', ph('squares-four')), page('guide', 'guide.html', ph('book-open')), page('kit', 'kit.html', ph('package')), page('lab', 'ease.html', ph('wave-sine'))] },
+      { title: t('cmd.works'), items: WORKS.map(w => ({ label: pick(w.title), href: `work.html?id=${w.id}`, icon: ph('play-circle'), hint: w.tech, keywords: searchText(w, t(`topic.${w.topic}`)) })) },
+      { title: t('cmd.kit'), items: KIT.map(k => ({ label: pick(k.name), href: `kit.html?c=${k.id}`, icon: ph('cube'), keywords: `${k.name['zh-TW']} ${k.name.en} ${k.id}` })) },
+      { title: t('cmd.actions'), items: [
+        { label: t('cmd.theme'), value: 'theme', icon: ph('circle-half'), keywords: 'theme dark light 亮色 深色 配色' },
+        { label: t('cmd.lang'), value: 'lang', icon: ph('translate'), keywords: 'language english 中文 語言' }
+      ] }
+    ]);
+  });
+  const open = () => ready().then(() => cmd.toggle()).catch(() => {});
+
+  btn.addEventListener('click', open);
+  document.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) { e.preventDefault(); open(); }
   });
 }
