@@ -25,6 +25,19 @@
       var theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
       document.documentElement.dataset.theme = theme;
     })();
+    // View Transitions（css/side-nav.css）只給「從側欄換頁」用：那時不播進場，內容區淡出淡入就像同一頁換內容
+    // 其他換頁（頁首、上一個／下一個…）會播 GSAP 進場：兩種動畫疊在一起會先淡入一個空畫面、再播進場，看起來頓一下，所以跳過
+    (function () {
+      var fromSideNav = false;
+      try { fromSideNav = sessionStorage.getItem('skipReveal') === '1'; } catch (e) {}
+      // 跳過或對方頁面沒開 View Transitions 時，瀏覽器會讓 ready／finished 失敗：接住，不要在主控台留下錯誤
+      var quiet = function (vt) { var no = function () {}; vt.ready.catch(no); vt.finished.catch(no); if (vt.updateCallbackDone) vt.updateCallbackDone.catch(no); };
+      addEventListener('pageswap', function (e) { if (e.viewTransition) quiet(e.viewTransition); });
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) { quiet(e.viewTransition); if (!fromSideNav) e.viewTransition.skipTransition(); } });
+    })();
+    // 練習列表側欄：換頁時不要重新滑入，在畫面出現前就套用上次的開關狀態（和作品頁、元件包共用同一個設定）
+    document.documentElement.classList.add('nav-init');
+    try { if (matchMedia('(min-width: 1280px)').matches && localStorage.getItem('worksNav') !== 'closed') document.documentElement.classList.add('nav-preload'); } catch (e) {}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +48,7 @@
 
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/side-nav.css">
   <link rel="stylesheet" href="css/works.css">
 </head>
 <body>
@@ -42,9 +56,15 @@
 
   <header class="site-header">
     <div class="container">
-      <a class="logo" href="index.html" data-i18n-attr="aria-label:nav.home">
-        <span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Motion Lab</span>
-      </a>
+      <div class="header-start">
+        <!-- 練習列表側欄的開關（和作品頁、元件包同一套） -->
+        <button class="icon-toggle" type="button" id="worksNavToggle" aria-expanded="false" aria-controls="worksNav" data-i18n-attr="aria-label:work.list;data-tip:work.list">
+          <i class="ph-light ph-sidebar-simple" aria-hidden="true"></i>
+        </button>
+        <a class="logo" href="index.html" data-i18n-attr="aria-label:nav.home">
+          <span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Motion Lab</span>
+        </a>
+      </div>
       <div class="header-end">
         <button class="icon-toggle lang-toggle" type="button" id="langToggle" data-i18n-attr="aria-label:lang.switchLabel;data-tip:lang.switchTip"><span data-i18n="lang.switch"></span></button>
         <button class="icon-toggle" type="button" id="themeToggle"><i class="ph-light ph-sun" aria-hidden="true"></i></button>
@@ -104,6 +124,18 @@
       <p class="visually-hidden" role="status" id="resultStatus"></p>
     </section>
   </main>
+
+  <!-- 練習列表側欄：和作品頁、元件包同一套（js/side-nav.js、css/side-nav.css） -->
+  <aside class="works-nav" id="worksNav" aria-labelledby="worksNavTitle">
+    <h2 class="visually-hidden" id="worksNavTitle" data-i18n="work.listTitle"></h2>
+    <div class="works-nav-search">
+      <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="worksSearch" autocomplete="off" data-i18n-attr="aria-label:work.search;placeholder:work.search">
+    </div>
+    <div class="works-nav-list" id="worksNavList"></div>
+    <div class="works-nav-empty" id="worksNavEmpty" hidden></div>
+  </aside>
+  <div class="works-nav-scrim" id="worksNavScrim" hidden></div>
 
   <footer class="site-footer">
     <div class="container">

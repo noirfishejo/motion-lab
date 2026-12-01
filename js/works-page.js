@@ -9,6 +9,7 @@ import { initSmooth, scrollToY } from './smooth.js';
 import { initCursor, initTooltips, magnetic, slidingIndicator, toast, afterSettle } from './interactions.js';
 import { addClearButton, addSuggestions, renderEmpty, stopEmpty } from './search.js';
 import { getFavorites, isFavorite, toggleFavorite, exportZip } from './favorites.js';
+import { initSideNav } from './side-nav.js';
 
 // 縮圖構圖用的常數（見下方 fitThumb）。要放在所有 await 之前，否則縮圖載入時還讀不到
 const THUMB_VIEW = { w: 960, h: 600 };
@@ -44,6 +45,18 @@ renderCards();
 setupFavorites();
 setupRefine();
 setupRefineToggle();
+// 練習列表側欄：和作品頁、元件包同一套（依主題分組、只列短名稱）；開合時版面寬度改變，重新量篩選列底線和捲動觸發點
+initSideNav({
+  scrollKey: 'worksNavScroll',
+  onToggle: () => { moveFilterLine(); window.ScrollTrigger?.refresh(); },
+  groups: TOPICS.map(topic => ({
+    title: t(`topic.${topic}`),
+    items: WORKS.filter(w => w.topic === topic).map(w => ({
+      href: `work.html?id=${w.id}`, label: pick(w.short || w.title),
+      search: searchText(w, t(`topic.${w.topic}`))
+    }))
+  }))
+});
 initSmooth();
 initCursor();
 initTooltips();
