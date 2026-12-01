@@ -57,7 +57,7 @@ body {
 .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); }
 .lane { position: relative; height: clamp(220px, 46vh, 320px); padding: 0; border: 0; border-left: 1px solid var(--line); background: none; color: inherit; font: inherit; cursor: pointer; text-align: center; }
 .lane:first-child { border-left: 0; }
-.lane:hover { background: var(--surface); }
+@media (hover: hover) { .lane:hover { background: var(--surface); } } /* 只在有滑鼠時：觸控點過之後 :hover 會一直卡著，跑道底色就不會回來 */
 .lane:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
 /* 地板：方塊落在這條線上 */
 .floor { position: absolute; left: 16px; right: 16px; bottom: 56px; height: 1px; background: var(--line-strong); }
