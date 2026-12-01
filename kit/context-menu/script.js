@@ -1,7 +1,7 @@
 // 右鍵選單：從游標那一點長出來（scale 0.85 → 1，transform-origin 設在觸發點上）
 // · 靠右邊或下面放不下：翻到游標的左邊／上面，長出的方向也跟著翻，選單永遠像是從你按的那一點冒出來
 // · 選單開著時在別處再按右鍵：不關掉重開，直接滑到新位置
-// · 觸控長按（iOS 不會發 contextmenu，自己計時）、Shift+F10／選單鍵（沒有座標，開在聚焦的元素上）
+// · 觸控長按（iOS 不會發 contextmenu，自己計時）、Shift+F10／選單鍵（自己聽 keydown，macOS 不會發 contextmenu；開在聚焦的元素上）
 // · data-k-menu-button 的按鈕（例如 ⋯）：選單的右上角對齊按鈕的右下角
 //
 // 用法：initContextMenu(root, { menu, longPress, margin, onSelect })；有 data-k-context-menu 的會自動初始化
@@ -86,16 +86,29 @@ function initContextMenu(root, options = {}) {
   }
 
   // ── 右鍵（滑鼠、Shift+F10、鍵盤的選單鍵、Android 長按都會發 contextmenu）──
+  // 鍵盤打開：沒有游標座標 → 開在聚焦的元素上，焦點直接到第一個選項
+  let keyOpened = 0;
+  const openFromKeyboard = () => {
+    const el = root.contains(document.activeElement) ? document.activeElement : root;
+    const r = el.getBoundingClientRect();
+    keyOpened = performance.now();
+    openAt(r.left + Math.min(16, r.width / 2), r.top + Math.min(24, r.height / 2), { from: el, on: el, focus: 'first' });
+  };
   const onContext = e => {
     if (menu.contains(e.target)) return;
     e.preventDefault();
     clearTimeout(pressTimer);
-    const keyboard = e.clientX === 0 && e.clientY === 0; // 鍵盤觸發的沒有座標 → 開在聚焦的元素上
-    if (keyboard) {
-      const el = root.contains(document.activeElement) ? document.activeElement : root;
-      const r = el.getBoundingClientRect();
-      openAt(r.left + Math.min(16, r.width / 2), r.top + Math.min(24, r.height / 2), { from: el, on: el, focus: 'first' });
-    } else openAt(e.clientX, e.clientY, { from: root, on: e.target });
+    if (performance.now() - keyOpened < 300) return; // 剛用 Shift+F10 開過（Windows 接著還會發 contextmenu）：不要重開、不要搶走焦點
+    const keyboard = e.clientX === 0 && e.clientY === 0; // 鍵盤觸發的沒有座標
+    if (keyboard) openFromKeyboard();
+    else openAt(e.clientX, e.clientY, { from: root, on: e.target });
+  };
+  // Shift+F10、選單鍵：macOS 的瀏覽器按了不會發 contextmenu，自己接
+  const onRootKey = e => {
+    if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return;
+    e.preventDefault();
+    clearTimeout(pressTimer);
+    openFromKeyboard();
   };
 
   // ── 觸控長按：iOS 不會發 contextmenu，自己計時；手指移動超過 10px 就是在捲動，取消 ──
@@ -142,6 +155,7 @@ function initContextMenu(root, options = {}) {
   const onScroll = e => { if (!menu.contains(e.target)) close(); };
 
   root.addEventListener('contextmenu', onContext);
+  root.addEventListener('keydown', onRootKey);
   root.addEventListener('pointerdown', onDown);
   root.addEventListener('pointermove', onMove);
   root.addEventListener('pointerup', cancelPress);
@@ -160,6 +174,7 @@ function initContextMenu(root, options = {}) {
     destroy() {
       cancelPress();
       root.removeEventListener('contextmenu', onContext);
+      root.removeEventListener('keydown', onRootKey);
       root.removeEventListener('pointerdown', onDown);
       root.removeEventListener('pointermove', onMove);
       root.removeEventListener('pointerup', cancelPress);

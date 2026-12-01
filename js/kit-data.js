@@ -254,7 +254,7 @@ export const KIT = [
     }
   },
   {
-    id: 'dropdown', height: 320,
+    id: 'dropdown', height: 420,
     topic: 'overlays', // 來源練習「下拉選單」放在拖曳與游標；在元件包裡歸浮層比較好找
     name: L('下拉選單', 'Dropdown menu'),
     text: L('從按鈕底下長出來，一塊高亮底色跟著滑鼠和方向鍵滑過選項；下面放不下就往上開。', 'Grows out from under the button; one highlight glides with the pointer and arrow keys, and it opens upward when there’s no room below.'),

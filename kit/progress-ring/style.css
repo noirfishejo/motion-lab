@@ -4,10 +4,11 @@
 .k-ring { --k-ring-size: 64px; position: relative; width: var(--k-ring-size); height: var(--k-ring-size); display: grid; place-items: center; }
 .k-ring > * { grid-area: 1 / 1; }
 .k-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-/* pathLength="100"：把圓周當成 100 單位，dashoffset 直接等於「100 − 百分比」，不用量圓周 */
+/* pathLength="100"：把圓周當成 100 單位，dashoffset 直接等於「100 − 百分比」，不用量圓周
+   dasharray 寫「100 200」（空白比圓周長）：0% 時 12 點鐘方向不會殘留一小段線 */
 .k-ring circle { fill: none; stroke-width: 3; }
 .k-ring-track { stroke: var(--line); }
-.k-ring-bar { stroke: var(--accent-fg); stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke var(--dur-fast); }
+.k-ring-bar { stroke: var(--accent-fg); stroke-dasharray: 100 200; stroke-dashoffset: 100; transition: stroke var(--dur-fast); }
 .k-ring-pct { font: 400 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; }   /* 等寬數字：跑的時候寬度不抖 */
 .k-ring-check { font-size: 26px; color: var(--success); opacity: 0; }
 /* 跑完（結果成功）：環和勾都用 success */

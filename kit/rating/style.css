@@ -3,10 +3,10 @@
 .k-stars { display: flex; gap: 4px; }
 
 /* 每顆星：外框星星在下、實心星星疊在上面（平常縮到 0，JS 依序放大） */
-.k-star { display: grid; place-items: center; width: 48px; height: 48px; font-size: 36px; color: var(--line-strong); cursor: pointer; transition: color var(--dur-fast); }
+.k-star { display: grid; place-items: center; width: 48px; height: 48px; font-size: 36px; color: var(--muted); cursor: pointer; transition: color var(--dur-fast); }
 .k-star > i { grid-area: 1 / 1; }
 .k-star .k-star-fill { color: var(--accent-fg); transform: scale(0); }
-.k-star:hover { color: var(--muted); }
+.k-star:hover { color: var(--text); }
 /* radio 藏在畫面外（仍然可以用鍵盤和讀屏操作）；焦點框畫在它後面那顆星上 */
 .k-rating .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .k-stars input:focus-visible + .k-star { outline: 2px solid var(--accent-fg); outline-offset: -2px; }

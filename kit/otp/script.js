@@ -135,7 +135,7 @@ function initOtp(root, options = {}) {
     // 整排一起晃（比每格各自晃更清楚是「這組碼」錯了）；ease: 'none' 每段等速，像搖頭不像彈簧
     if (!reduce) gsap.fromTo(box, { x: 0 }, { keyframes: { x: [-10, 10, -8, 6, -3, 0] }, duration: 0.45, ease: 'none', overwrite: true });
     // 停 0.9 秒讓人看清楚紅框，再清空；用 delayedCall 而不是 timeline 的 call，destroy 時取消得到
-    pending = gsap.delayedCall(reduce ? 0 : 0.9, () => {
+    pending = gsap.delayedCall(0.9, () => { // 減少動態也停：停留是給人看清楚結果，不是動畫
       pending = null;
       clearCells(true);
       root.classList.remove('is-error'); // 紅框拿掉，訊息留著：等使用者重新打字才消失

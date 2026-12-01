@@ -240,6 +240,23 @@ function renderComponent(k) {
 
   // 預覽：一頁只有一個元件，直接載入；重設＝重新載入
   const load = async () => { frame.srcdoc = buildPage(k, await codeP, await tokensP); };
+  // 預覽高度：資料裡的高度是最小值；窄螢幕排成一欄時內容會變高（例如骨架屏的兩張卡片），量內容撐高，不讓預覽出現捲軸
+  // 只量 body 的直接子元素（absolute 的下拉選單、fixed 的彈窗不算），所以打開選單時預覽不會跳
+  frame.addEventListener('load', () => {
+    let doc, win;
+    try { doc = frame.contentDocument; win = frame.contentWindow; } catch { return; }
+    const fit = () => {
+      const rects = [...doc.body.children]
+        .filter(el => win.getComputedStyle(el).position !== 'fixed')
+        .map(el => el.getBoundingClientRect()).filter(r => r.height > 0);
+      if (!rects.length) return;
+      const pad = parseFloat(win.getComputedStyle(doc.body).paddingTop) + parseFloat(win.getComputedStyle(doc.body).paddingBottom);
+      const need = Math.ceil(Math.max(...rects.map(r => r.bottom)) - Math.min(...rects.map(r => r.top)) + pad);
+      frame.style.height = `${Math.max(heightOf(k), need)}px`;
+    };
+    new win.ResizeObserver(fit).observe(doc.body);
+    doc.fonts?.ready.then(fit);
+  });
   view.querySelector('.kit-reset').addEventListener('click', load);
   load();
   // 切換亮暗色：預覽跟著換（不用重新載入，元件的狀態保留）
