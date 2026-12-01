@@ -1,0 +1,29 @@
+.k-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.k-btn {
+  position: relative; height: 44px; padding: 0 20px;
+  display: inline-grid; place-items: center; overflow: hidden;
+  border: 1px solid transparent; font-size: 14px; font-weight: 400;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform .15s;
+}
+.k-btn:active { transform: scale(.97); }              /* 按下：縮一點點，手指／滑鼠有「按到」的感覺 */
+.k-btn:disabled { opacity: .4; cursor: default; }
+.k-btn-solid { background: var(--accent); color: var(--accent-ink); }
+.k-btn-solid:hover { background: var(--accent-hover); }
+.k-btn-ghost { border-color: var(--line-strong); }
+.k-btn-ghost:hover { border-color: var(--text); }
+
+/* 文字上捲：::after 是第二份文字，平常藏在下面一格 */
+.k-roll { position: relative; display: block; transition: transform var(--dur-base) var(--ease-out); }
+.k-roll::after { content: attr(data-text); position: absolute; left: 0; top: 100%; }
+.k-btn { line-height: 44px; }
+@media (hover: hover) { .k-btn:hover .k-roll { transform: translateY(-100%); } }
+
+/* 非同步按鈕：三個狀態疊在同一格（grid 同一個位置），寬度取最寬的那個，換字時按鈕不會跳 */
+.k-async > .k-face { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; }
+.k-async i { font-size: 18px; }
+.k-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-roll { transition: none; }
+  .k-btn:hover .k-roll { transform: none; }
+}

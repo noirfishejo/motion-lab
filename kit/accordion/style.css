@@ -1,0 +1,9 @@
+.k-accordion { width: min(480px, 100%); border-top: 1px solid var(--line); }
+.k-accordion h3 { font: inherit; }
+.k-accordion button { width: 100%; min-height: 52px; padding: 14px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; border-bottom: 1px solid var(--line); font-size: 15px; }
+.k-accordion button i { flex: none; font-size: 18px; color: var(--muted); }
+.k-accordion button:hover i { color: var(--text); }
+.k-accordion button:focus-visible { outline-offset: -2px; }
+/* overflow: hidden：高度從 0 長到內容高度時，裡面的字不會跑出來 */
+.k-acc-panel { overflow: hidden; border-bottom: 1px solid var(--line); }
+.k-acc-panel p { padding: 4px 0 18px; color: var(--muted); line-height: 1.7; }

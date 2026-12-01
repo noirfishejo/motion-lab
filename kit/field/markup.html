@@ -1,0 +1,12 @@
+<form class="k-form" novalidate>
+  <!-- placeholder 留一個空白：CSS 用 :placeholder-shown 判斷「有沒有填」，標籤就知道要不要浮上去 -->
+  <div class="k-field">
+    <input id="f-name" type="text" placeholder=" " autocomplete="name">
+    <label for="f-name">Full name</label>
+  </div>
+  <div class="k-field">
+    <input id="f-email" type="email" placeholder=" " autocomplete="email" required aria-describedby="f-email-msg">
+    <label for="f-email">Email</label>
+    <p class="k-msg" id="f-email-msg"></p>
+  </div>
+</form>

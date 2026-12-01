@@ -14,6 +14,7 @@ import { customCursorAvailable, prefersSystemCursor } from './interactions.js';
 const NAV = [
   { key: 'works', href: 'works.html', page: 'works' },
   { key: 'guide', href: 'guide.html', page: 'guide' },
+  { key: 'kit', href: 'kit.html', page: 'kit' },
   { key: 'lab', href: 'ease.html', page: 'ease' }
 ];
 const FILL_KEY = 'navFill'; // 上一頁亮線停在哪裡（佔頁首寬度的比例）

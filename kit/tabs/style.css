@@ -1,0 +1,8 @@
+.k-tabs { width: min(440px, 100%); }
+.k-tablist { position: relative; display: flex; border-bottom: 1px solid var(--line); }   /* relative：底線以這排為基準 */
+.k-tablist [role="tab"] { height: 44px; padding: 0 16px; font-size: 14px; color: var(--muted); transition: color var(--dur-fast); }
+.k-tablist [role="tab"]:hover, .k-tablist [aria-selected="true"] { color: var(--text); }
+.k-tablist [role="tab"]:focus-visible { outline-offset: -4px; }
+/* 整排只有一條底線：本身寬 100px，JS 用 x 和 scaleX 對準選中的分頁 */
+.k-ink { position: absolute; left: 0; bottom: -1px; width: 100px; height: 2px; background: var(--accent-fg); transform-origin: 0 50%; }
+.k-panel { padding: 20px 0; color: var(--muted); line-height: 1.7; }

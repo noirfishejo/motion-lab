@@ -1,0 +1,15 @@
+<div class="k-stepper">
+  <ol class="k-steps" aria-label="Checkout progress">
+    <!-- 目前這一步用 aria-current="step"；完成的步驟在畫面外另外寫「completed」給讀屏 -->
+    <li class="k-step" aria-current="step"><span class="k-dot"><span class="k-num">1</span><i class="ph-light ph-check" aria-hidden="true"></i></span><span class="k-label">Cart</span><span class="k-sr"></span></li>
+    <li class="k-step"><span class="k-dot"><span class="k-num">2</span><i class="ph-light ph-check" aria-hidden="true"></i></span><span class="k-label">Shipping</span><span class="k-sr"></span></li>
+    <li class="k-step"><span class="k-dot"><span class="k-num">3</span><i class="ph-light ph-check" aria-hidden="true"></i></span><span class="k-label">Payment</span><span class="k-sr"></span></li>
+    <li class="k-step"><span class="k-dot"><span class="k-num">4</span><i class="ph-light ph-check" aria-hidden="true"></i></span><span class="k-label">Review</span><span class="k-sr"></span></li>
+  </ol>
+  <!-- 進度線：底下一條灰線，上面一條藍線用 scaleX 長到目前這一步 -->
+  <div class="k-track" aria-hidden="true"><span class="k-fill"></span></div>
+  <div class="k-nav">
+    <button class="k-back" type="button" disabled>Back</button>
+    <button class="k-next" type="button">Continue</button>
+  </div>
+</div>

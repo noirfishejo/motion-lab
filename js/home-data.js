@@ -57,6 +57,8 @@ export const TOOLS = {
   items: [
     { icon: 'book-open-text', motion: 'lift', href: 'guide.html', titleKey: 'guide.title',
       text: L('ease、時長、依序出現、效能：做練習累積下來的判斷，每條都附上練習。', 'Easing, duration, stagger and cost: the judgement behind the practices, each rule linked to examples.') },
+    { icon: 'package', motion: 'lift', href: 'kit.html', titleKey: 'kit.title',
+      text: L('按鈕、開關、Toast、步驟條…從練習整理成可以直接複製的元件，附中英文的使用規則。', 'Buttons, switches, toasts, steppers — practices turned into copy-ready components with usage rules.') },
     { icon: 'bezier-curve', motion: 'turn', href: 'ease.html', titleKey: 'lab.title',
       text: L('選一條 ease、調參數，和其他曲線並排比較，直接複製 GSAP 或 CSS。', 'Pick an ease, tune it, race it against others and copy it as GSAP or CSS.') }
   ]
