@@ -1,0 +1,18 @@
+.k-seg-demo { display: grid; justify-items: center; gap: 20px; }
+
+/* relative：滑動底色以這一排為基準；選項疊在底色上面（z-index） */
+.k-seg { position: relative; display: inline-flex; padding: 3px; border: 1px solid var(--line-strong); background: var(--bg); }
+.k-seg label { position: relative; z-index: 1; display: block; cursor: pointer; } /* block：offsetLeft／offsetWidth 才量得到整格 */
+/* 原生 radio 只是看不到：鍵盤和讀屏照常運作 */
+.k-seg input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.k-seg span { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 18px; font-size: 14px; color: var(--muted); transition: color var(--dur-fast); }
+.k-seg span i { font-size: 16px; }
+.k-seg label:hover span { color: var(--text); }
+.k-seg input:checked + span { color: var(--accent-ink); }
+.k-seg input:disabled + span { opacity: .4; }
+.k-seg label:has(input:disabled) { cursor: default; }
+/* 焦點框畫在整排外面：畫在選中的那一格會疊在藍色底上，看不清楚 */
+.k-seg:has(input:focus-visible) { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+/* 滑動的底色：本身寬 100px，JS 用 x 和 scaleX 對準選中的那一格（每格寬度不同也對得準） */
+.k-seg-pill { position: absolute; left: 0; top: 3px; bottom: 3px; width: 100px; background: var(--accent); transform-origin: 0 50%; pointer-events: none; }

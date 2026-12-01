@@ -1,12 +1,13 @@
 <form class="k-form" novalidate>
-  <!-- placeholder 留一個空白：CSS 用 :placeholder-shown 判斷「有沒有填」，標籤就知道要不要浮上去 -->
+  <!-- placeholder 留一個空白：CSS 用 :placeholder-shown 判斷「有沒有填」，標籤就知道要不要浮上去（浮動本身不用 JS）
+       data-k-field：離開欄位才檢查、顯示錯誤訊息；data-error：錯誤時顯示的文字 -->
   <div class="k-field">
     <input id="f-name" type="text" placeholder=" " autocomplete="name">
     <label for="f-name">Full name</label>
   </div>
-  <div class="k-field">
-    <input id="f-email" type="email" placeholder=" " autocomplete="email" required aria-describedby="f-email-msg">
+  <div class="k-field" data-k-field data-error="Enter an email like name@studio.com">
+    <input id="f-email" type="email" placeholder=" " autocomplete="email" required>
     <label for="f-email">Email</label>
-    <p class="k-msg" id="f-email-msg"></p>
+    <p class="k-msg"></p>
   </div>
 </form>

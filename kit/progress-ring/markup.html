@@ -1,0 +1,11 @@
+<div class="k-upload">
+  <!-- 進度環：圓環、百分比、完成的勾都由程式產生；role="progressbar" 和 aria-valuenow 由程式補上
+       aria-label 寫在這裡（讀屏唸「Upload progress, 40%」）
+       一般用法是加上 data-k-progress-ring（和 data-value）自動初始化；這個示範要接上傳按鈕，在 script.js 最後自己初始化 -->
+  <div class="k-ring" aria-label="Upload progress"></div>
+  <div class="k-upload-meta">
+    <span class="k-upload-name">brand-guidelines.pdf</span>
+    <span class="k-upload-status" aria-live="polite">Ready to upload · 4.2 MB</span>
+  </div>
+  <button class="k-upload-btn" type="button"><i class="ph-light ph-upload-simple" aria-hidden="true"></i>Upload</button>
+</div>

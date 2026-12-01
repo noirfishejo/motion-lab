@@ -56,3 +56,10 @@
 .cm-s-default .cm-error{color:var(--syn-error)}
 /* 捲軸交會的角落預設是白色，改成背景色 */
 .editor-wrap .CodeMirror-scrollbar-filler,.editor-wrap .CodeMirror-gutter-filler{background:var(--bg)}
+
+/* 短的程式碼片段（動態規範、元件包總覽的用法說明）：只顯示、不上色；完整的程式碼一律用上面的 CodeMirror 面板 */
+.code-block{margin:0;padding:20px;border:1px solid var(--line);background:var(--surface);overflow-x:auto;font:400 13px/1.7 var(--font-mono);color:var(--text)}
+.code-block code{color:inherit;font:inherit}
+.code-block{scrollbar-width:none}
+@media (max-width:599px){.code-block{white-space:pre-wrap;overflow-wrap:anywhere}} /* 手機：程式碼換行，不用左右滑 */
+.code-block::-webkit-scrollbar{display:none} /* 窄螢幕可以左右滑，但不顯示捲軸 */

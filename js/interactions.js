@@ -285,13 +285,25 @@ export async function copyText(text) {
 export function pageReveal() {
   if (!window.gsap || reduce()) return;
   const done = { clearProps: 'transform,opacity' };
-  gsap.from('.page-head, .side-panel', { opacity: 0, y: 32, duration: 1, stagger: 0.08, ease: 'expo.out', ...done });
+  // 起點現在就設好（paused 的 timeline 裡的 from 會立刻套用起點），等初始化的長畫格過去才播（見 afterSettle）
+  const head = gsap.timeline({ paused: true }).from('.page-head, .side-panel', { opacity: 0, y: 32, duration: 1, stagger: 0.08, ease: 'expo.out', ...done });
   const panels = [...document.querySelectorAll('.page-main > .panel')];
-  if (!window.ScrollTrigger) { gsap.from(panels, { opacity: 0, y: 56, duration: 1.2, stagger: 0.08, ease: 'expo.out', ...done }); return; }
-  gsap.registerPlugin(ScrollTrigger);
   gsap.set(panels, { opacity: 0, y: 56 });
-  ScrollTrigger.batch(panels, {
-    start: 'top 92%', once: true,
-    onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out', ...done })
+  afterSettle(() => {
+    head.play();
+    if (!window.ScrollTrigger) { gsap.to(panels, { opacity: 1, y: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out', ...done }); return; }
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.batch(panels, {
+      start: 'top 92%', once: true,
+      onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out', ...done })
+    });
   });
+}
+
+// ── 進場等「初始化的長畫格」過去才開始 ─────────
+// 頁面程式剛跑完（讀語系、產生內容、建立元件）的那一格常常卡 50～100ms；
+// 進場用 expo.out，前 0.15 秒就走完大半的位移，剛好被卡住的幾格吃掉，看起來像「頓一下就直接出現」（2026-12-01 逐格量到）
+// 做法：起點當下就設好（不會先閃出完整畫面），兩個畫格之後才開始播
+export function afterSettle(fn) {
+  requestAnimationFrame(() => requestAnimationFrame(fn));
 }

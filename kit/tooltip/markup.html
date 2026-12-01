@@ -1,8 +1,7 @@
-<div class="k-toolbar" role="toolbar" aria-label="Text formatting">
-  <!-- 提示文字寫在 data-tip；整頁只有一個提示框，滑過或聚焦時移到那顆按鈕上方 -->
+<!-- data-k-tooltips：這個範圍裡所有 data-tip 的元素都會有提示框（提示框由程式產生，放在 body 最外層） -->
+<div class="k-toolbar" role="toolbar" aria-label="Text formatting" data-k-tooltips>
   <button type="button" data-tip="Bold" aria-label="Bold"><i class="ph-light ph-text-b"></i></button>
   <button type="button" data-tip="Italic" aria-label="Italic"><i class="ph-light ph-text-italic"></i></button>
   <button type="button" data-tip="Insert link" aria-label="Insert link"><i class="ph-light ph-link"></i></button>
   <button type="button" data-tip="Add comment" aria-label="Add comment"><i class="ph-light ph-chat-circle"></i></button>
 </div>
-<div class="k-tip" id="k-tip" role="tooltip" hidden></div>

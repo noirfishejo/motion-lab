@@ -1,0 +1,24 @@
+.k-slider-field { width: min(400px, 100%); display: grid; gap: 12px; }
+.k-slider-label { font-size: 13px; color: var(--muted); margin-bottom: 36px; } /* 下面留位置給數值標籤 */
+
+/* 整條都可以按：高 32px 比軌道粗很多，手指也點得到；touch-action: none 讓拖曳不會變成捲動頁面 */
+.k-slider { position: relative; height: 32px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+/* 軌道 6px：已選範圍是 --accent 的填色色塊（不是細線，深色底上才看得清楚） */
+.k-slider-track { position: absolute; left: 0; right: 0; top: 13px; height: 6px; background: var(--surface-2); border: 1px solid var(--line-strong); overflow: hidden; }
+.k-slider-fill { position: absolute; inset: -1px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* 把手：left -10px 讓中心對準 0，JS 再用 x 移到數值的位置 */
+.k-slider-thumb { position: absolute; left: -10px; top: 6px; width: 20px; height: 20px; background: var(--accent); border: 2px solid var(--accent-ink); cursor: grab; transition: background-color var(--dur-fast); }
+.k-slider-thumb:hover { background: var(--accent-hover); }
+.k-slider.is-dragging, .k-slider.is-dragging .k-slider-thumb { cursor: grabbing; }
+.k-slider-thumb:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 3px; }
+
+/* 數值標籤：掛在把手上，跟著一起移動；下緣中間是旋轉支點（拖快時像被甩在後面）
+   置中用 GSAP 的 xPercent（transform 交給 GSAP，CSS 不寫 transform，兩邊才不會搶） */
+.k-slider-bubble {
+  position: absolute; left: 50%; bottom: calc(100% + 10px);
+  padding: 6px 10px; background: var(--text); color: var(--bg);
+  font: 400 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap;
+  transform-origin: 50% 100%; pointer-events: none;
+}
+.k-slider-scale { display: flex; justify-content: space-between; font: 400 11px/1 var(--font-mono); color: var(--muted); }

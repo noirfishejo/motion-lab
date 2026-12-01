@@ -1,0 +1,14 @@
+<!-- data-k-segmented：載入後自動初始化；裡面是原生 radio（name 沒寫會自動補一個不重複的）
+     原生 radio 自帶「多選一」語意、←／→ 切換、表單送出；選中的底色由程式產生，整組只有一塊 -->
+<div class="k-seg-demo">
+  <div class="k-seg" role="radiogroup" aria-label="Date range" data-k-segmented>
+    <label><input type="radio" name="range" value="day" checked><span>Day</span></label>
+    <label><input type="radio" name="range" value="week"><span>Week</span></label>
+    <label><input type="radio" name="range" value="month"><span>Month</span></label>
+    <label><input type="radio" name="range" value="year"><span>Year</span></label>
+  </div>
+  <div class="k-seg" role="radiogroup" aria-label="Layout" data-k-segmented>
+    <label><input type="radio" value="list" checked><span><i class="ph-light ph-list-bullets" aria-hidden="true"></i>List</span></label>
+    <label><input type="radio" value="grid"><span><i class="ph-light ph-squares-four" aria-hidden="true"></i>Grid</span></label>
+  </div>
+</div>

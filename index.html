@@ -63,8 +63,11 @@
           <span class="hero-square" aria-hidden="true"></span>
           <span class="hero-title" aria-hidden="true">Motion Lab</span>
         </h1>
-        <p class="hero-sub" data-i18n="home.hero.sub"></p>
-        <p class="hero-hint" data-i18n="home.hero.hint"></p>
+        <!-- 副標、提示包成一組放在標題下面：標題本身才會在畫面正中央（見 home.css 的三列格線） -->
+        <div class="hero-meta">
+          <p class="hero-sub" data-i18n="home.hero.sub"></p>
+          <p class="hero-hint" data-i18n="home.hero.hint"></p>
+        </div>
         <!-- 隱藏的規格層：游標像手電筒，照到的地方露出這個開場「背後的數值」（尺寸、格線、ease、程式碼）
              只給有滑鼠的電腦和平板；位置由 js/hero-spec.js 依標題的實際大小擺放 -->
         <div class="hero-spec" aria-hidden="true">

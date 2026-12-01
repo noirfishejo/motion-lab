@@ -1,0 +1,9 @@
+<!-- data-k-otp：載入後自動初始化；格子（一格一個 input）由程式依 data-length 產生
+     data-code：示範用的正確碼；真的專案不要把答案寫在頁面上，改傳 onComplete(code) 去問伺服器（回傳 true／false 或 Promise）
+     data-error／data-success：結果訊息；data-k-reset 的按鈕會清空重來 -->
+<div class="k-otp" role="group" aria-labelledby="otp-label" data-k-otp data-length="6" data-code="246810">
+  <p class="k-otp-label" id="otp-label">Enter the 6-digit code we emailed you</p>
+  <div class="k-otp-cells"></div>
+  <p class="k-otp-msg" role="status"></p>
+  <p class="k-otp-hint">Demo code <code>246810</code> · <button type="button" data-k-reset>Start over</button></p>
+</div>

@@ -1,0 +1,13 @@
+<!-- data-k-slider：載入後自動初始化
+     data-min／data-max／data-step：範圍和每一格；data-value：起始值；data-prefix／data-suffix：顯示和讀屏用的前後綴（$、%）
+     把手是 role="slider"：aria-valuenow／min／max／valuetext 由程式補上，標籤用 aria-labelledby 連過去 -->
+<div class="k-slider-field">
+  <span class="k-slider-label" id="price-label">Max price</span>
+  <div class="k-slider" data-k-slider data-min="0" data-max="500" data-step="5" data-value="200" data-prefix="$">
+    <div class="k-slider-track"><span class="k-slider-fill"></span></div>
+    <div class="k-slider-thumb" role="slider" tabindex="0" aria-labelledby="price-label">
+      <span class="k-slider-bubble" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="k-slider-scale" aria-hidden="true"><span>$0</span><span>$500</span></div>
+</div>

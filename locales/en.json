@@ -236,5 +236,11 @@
   "kit.tokensNote": "This component’s CSS uses the shared tokens — paste them into your project once before using it.",
   "kit.pagerLabel": "Previous / next component",
   "kit.notFound": "That component doesn’t exist — here’s the full list.",
-  "guide.search": "Search the guide"
+  "guide.search": "Search the guide",
+  "kit.howTitle": "How to use",
+  "kit.how1": "Tokens: use “Copy tokens”, save it as tokens.css and load it once per page (or at your app’s entry). Editing that one file re-themes every colour and motion timing.",
+  "kit.how2": "Load GSAP and Phosphor Icons from the CDN, then paste the component’s HTML, CSS and JS. Anything marked data-k-… initialises itself, and a page can hold several of each.",
+  "kit.how3": "For control, call initXxx(element, options): it returns methods you can drive (for example tabs.select(2)); call destroy() before removing it. Options can also live in data-* attributes.",
+  "kit.how4": "In React or Vue later, follow shadcn/ui: copy the component code into the project instead of installing a package. Import tokens.css once at the entry, call initXxx after the element mounts, and destroy() on unmount.",
+  "kit.howReact": "React example"
 }

@@ -1,0 +1,19 @@
+<!-- data-k-modal：載入後自動初始化；標題、說明的 id 和 aria 由程式補上，一頁放好幾個也不會衝突
+     data-k-open 的按鈕打開；data-k-close 的元素關閉（值會傳給 onClose，例如 "confirm"）
+     data-sheet="600"：視窗寬度小於 600px 時改成從底部滑上來的抽屜（0＝永遠置中）；data-static：點背景不關閉 -->
+<div data-k-modal data-sheet="600">
+  <button class="k-modal-trigger" type="button" data-k-open><i class="ph-light ph-trash" aria-hidden="true"></i>Delete project</button>
+  <dialog class="k-modal">
+    <div class="k-modal-scrim" data-k-close></div>
+    <div class="k-modal-panel">
+      <span class="k-modal-grip" aria-hidden="true"></span>
+      <h2 class="k-modal-title">Delete “Spring campaign”?</h2>
+      <p class="k-modal-text">All 12 files will be removed. This can’t be undone.</p>
+      <div class="k-modal-actions">
+        <!-- autofocus 放在「取消」：會刪東西的彈窗，按 Enter 不應該直接刪掉 -->
+        <button class="k-modal-btn" type="button" data-k-close="cancel" autofocus>Cancel</button>
+        <button class="k-modal-btn k-modal-btn-danger" type="button" data-k-close="confirm">Delete</button>
+      </div>
+    </div>
+  </dialog>
+</div>

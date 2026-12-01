@@ -1,0 +1,20 @@
+<!-- data-k-checkbox：載入後自動初始化；data-strike：勾選後文字劃上刪除線（待辦清單用，一般表單不用加）
+     底下是真的 <input type="checkbox">：點文字、空白鍵、表單送出、讀屏都是瀏覽器原生的，畫面上的方塊只負責好看 -->
+<div class="k-check-list" role="group" aria-labelledby="todo-title">
+  <p class="k-check-title" id="todo-title">Today</p>
+  <label class="k-check" data-k-checkbox data-strike>
+    <input class="k-check-input" type="checkbox">
+    <span class="k-check-box" aria-hidden="true"><span class="k-check-fill"></span><i class="ph-light ph-check"></i></span>
+    <span class="k-check-text">Review the onboarding flow</span>
+  </label>
+  <label class="k-check" data-k-checkbox data-strike>
+    <input class="k-check-input" type="checkbox">
+    <span class="k-check-box" aria-hidden="true"><span class="k-check-fill"></span><i class="ph-light ph-check"></i></span>
+    <span class="k-check-text">Export icons for handoff</span>
+  </label>
+  <label class="k-check" data-k-checkbox data-strike>
+    <input class="k-check-input" type="checkbox" checked>
+    <span class="k-check-box" aria-hidden="true"><span class="k-check-fill"></span><i class="ph-light ph-check"></i></span>
+    <span class="k-check-text">Write motion specs</span>
+  </label>
+</div>

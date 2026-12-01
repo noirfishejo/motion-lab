@@ -1,0 +1,24 @@
+.k-upload { width: min(420px, 100%); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 20px 16px; padding: 24px; background: var(--surface); border: 1px solid var(--line); }
+
+/* 進度環：--k-ring-size 控制大小；SVG 轉 -90°，進度從 12 點鐘方向開始 */
+.k-ring { --k-ring-size: 64px; position: relative; width: var(--k-ring-size); height: var(--k-ring-size); display: grid; place-items: center; }
+.k-ring > * { grid-area: 1 / 1; }
+.k-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+/* pathLength="100"：把圓周當成 100 單位，dashoffset 直接等於「100 − 百分比」，不用量圓周 */
+.k-ring circle { fill: none; stroke-width: 3; }
+.k-ring-track { stroke: var(--line); }
+.k-ring-bar { stroke: var(--accent-fg); stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke var(--dur-fast); }
+.k-ring-pct { font: 400 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; }   /* 等寬數字：跑的時候寬度不抖 */
+.k-ring-check { font-size: 26px; color: var(--success); opacity: 0; }
+/* 跑完（結果成功）：環和勾都用 success */
+.k-ring.is-done .k-ring-bar { stroke: var(--success); }
+
+.k-upload-meta { min-width: 0; display: grid; gap: 6px; }
+.k-upload-name { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-upload-status { font-size: 13px; color: var(--muted); }
+
+.k-upload-btn { grid-column: 1 / -1; justify-self: start; height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; background: var(--accent); color: var(--accent-ink); transition: background-color var(--dur-fast), transform .15s; }
+.k-upload-btn i { font-size: 16px; }
+.k-upload-btn:hover:not(:disabled) { background: var(--accent-hover); }
+.k-upload-btn:active:not(:disabled) { transform: scale(.97); }
+.k-upload-btn:disabled { opacity: .4; cursor: default; }
