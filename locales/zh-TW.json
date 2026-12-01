@@ -242,5 +242,6 @@
   "kit.how2": "載入 GSAP 和 Phosphor 圖示（CDN），再貼上元件的 HTML、CSS、JS。有 data-k-… 標記的元件會自動初始化，一頁可以放好幾個。",
   "kit.how3": "要自己控制時，呼叫 initXxx(元素, 設定)：會回傳可以操作的方法（例如 tabs.select(2)），移除元件前呼叫 destroy()。設定也可以直接寫在 data-* 屬性上。",
   "kit.how4": "之後用在 React／Vue：參考 shadcn/ui 的做法，把元件的程式碼複製進專案（不是安裝成套件）。tokens.css 在入口引入一次，元件掛上畫面後呼叫 initXxx，卸載時 destroy()。",
-  "kit.howReact": "React 範例"
+  "kit.howReact": "React 範例",
+  "toast.dismiss": "關閉通知"
 }

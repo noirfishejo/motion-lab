@@ -19,8 +19,8 @@
 /* touch-action: pan-y → 手機上下滑仍然捲動頁面，左右滑才交給拖曳 */
 .k-track { list-style: none; display: flex; gap: 16px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .k-slide { flex: 0 0 min(72%, 260px); display: grid; gap: 6px; }
-/* 假圖片：純色底＋圖示 */
-.k-img { aspect-ratio: 16 / 10; display: grid; place-items: center; margin-bottom: 6px; background: var(--accent); color: var(--accent-ink); font-size: 48px; }
+/* 假圖片：--surface-2 純色底＋圖示（不用強調色：強調色只留給選中、可點、正在動的東西） */
+.k-img { aspect-ratio: 16 / 10; display: grid; place-items: center; margin-bottom: 6px; background: var(--surface-2); color: var(--muted); font-size: 48px; }
 .k-name { font-size: 16px; font-weight: 500; line-height: 1.2; }
 .k-meta { font: 400 12px/1 var(--font-mono); color: var(--muted); }
 

@@ -5,4 +5,4 @@
 .k-toolbar button:focus-visible { outline-offset: -2px; }
 
 /* 提示框：fixed 放在 body 最外層，不會被有 overflow 的容器切掉 */
-.k-tip { position: fixed; left: 0; top: 0; z-index: 10; max-width: 240px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line-strong); color: var(--text); font-size: 12px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+.k-tip { position: fixed; left: 0; top: 0; z-index: 10; width: max-content; max-width: 240px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line-strong); color: var(--text); font-size: 12px; line-height: 1.5; pointer-events: none; }

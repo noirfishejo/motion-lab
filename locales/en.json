@@ -242,5 +242,6 @@
   "kit.how2": "Load GSAP and Phosphor Icons from the CDN, then paste the component’s HTML, CSS and JS. Anything marked data-k-… initialises itself, and a page can hold several of each.",
   "kit.how3": "For control, call initXxx(element, options): it returns methods you can drive (for example tabs.select(2)); call destroy() before removing it. Options can also live in data-* attributes.",
   "kit.how4": "In React or Vue later, follow shadcn/ui: copy the component code into the project instead of installing a package. Import tokens.css once at the entry, call initXxx after the element mounts, and destroy() on unmount.",
-  "kit.howReact": "React example"
+  "kit.howReact": "React example",
+  "toast.dismiss": "Dismiss"
 }

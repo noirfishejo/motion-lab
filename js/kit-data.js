@@ -92,19 +92,21 @@ export const KIT = [
     rules: {
       use: [
         L('只有圖示的按鈕，補上它的名稱。', 'Name icon-only buttons.'),
-        L('一句話以內的補充；要更多說明用彈出面板。', 'One short phrase; anything longer belongs in a popover.')
+        L('一句話以內的補充；要更多說明用彈出面板。', 'One short phrase; anything longer belongs in a popover.'),
+        L('Motion Lab 網站本身的提示框就是這一份（頁首按鈕上面沒空間，網站預設 side: \'bottom\'）。', 'Motion Lab’s own tooltips use this exact file (the site defaults to side: \'bottom\' since header buttons have no room above).')
       ],
       avoid: [
         L('不要放可以點的東西（連結、按鈕）：滑鼠移過去提示就消失了。', 'No links or buttons inside — it disappears as the pointer moves to it.'),
         L('不要用瀏覽器的 title：等太久、樣式不一致、觸控和鍵盤都看不到。', 'Not the native title attribute: slow, unstyled, invisible to touch and keyboard.')
       ],
       motion: [
-        L('第一次延遲 0.45 秒，出現 0.3 秒 expo 快出（淡入＋往上 4px）；消失 0.15 秒。', 'First show waits 0.45s, then 0.3s expo out (fade in, rising 4px); hide in 0.15s.'),
+        L('第一次延遲 0.45 秒，出現 0.3 秒 expo 快出（淡入＋從按鈕那一側浮 4px）；消失 0.15 秒。', 'First show waits 0.45s, then 0.3s expo out (fade in, drifting 4px away from the button); hide in 0.15s.'),
+        L('預設在上方，放不下就翻到下方；左右夾在畫面裡，靠邊的按鈕也不會被切掉。', 'Sits above by default and flips below when there’s no room; clamped horizontally so edge buttons never clip it.'),
         L('關掉 0.4 秒內移到別的按鈕：立刻顯示，位置 0.35 秒滑過去。', 'Within 0.4s of closing, the next one shows at once and glides over in 0.35s.')
       ],
       a11y: [
         L('role="tooltip"，顯示時在按鈕上加 aria-describedby；圖示按鈕本身仍要有 aria-label。', 'role="tooltip" and aria-describedby while shown; the icon button still needs its own aria-label.'),
-        L('鍵盤聚焦時立刻顯示，Esc 關閉。', 'Show immediately on keyboard focus; Esc closes it.')
+        L('鍵盤聚焦時立刻顯示，Esc 關閉；觸控不顯示（手指點下去就是要按，提示只會擋住）。', 'Show immediately on keyboard focus; Esc closes it. Skip it on touch — a tap means “press”, a tooltip would only get in the way.')
       ]
     }
   },
@@ -117,7 +119,8 @@ export const KIT = [
       use: [
         L('動作完成的回報（已儲存、已複製），不需要使用者處理。', 'Confirming something finished (saved, copied) that needs no response.'),
         L('最多同時 3 則，再多就先收掉最舊的。', 'At most three at once; the oldest leaves first.'),
-        L('圖示用狀態色：成功 --success、失敗 --danger、一般訊息 --accent-fg。', 'Colour the icon by status: --success, --danger, or --accent-fg for neutral info.')
+        L('圖示用狀態色：成功 --success、失敗 --danger、一般訊息 --accent-fg。', 'Colour the icon by status: --success, --danger, or --accent-fg for neutral info.'),
+        L('要讓人確認結果時可以附一張預覽圖和一行小字（例如分享連結的分享圖＋網址），停留多 2 秒。Motion Lab 網站的通知就是這一份。', 'Add a preview image and a detail line when the result is worth checking (a share image plus URL); it stays 2s longer. Motion Lab’s own toasts use this exact file.')
       ],
       avoid: [
         L('不要放需要決定的事（刪除確認）：自動消失會讓人來不及看，改用對話框。', 'No decisions (like confirming a delete) — it times out; use a dialog.'),

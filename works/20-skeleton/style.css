@@ -78,8 +78,6 @@ body {
   background-position: 100% 100%;   /* 起點：光還在畫面左上外面 */
 }
 
-.media { height: 140px; background: var(--accent); }
-.media[data-tone="2"] { background: var(--line-strong); }
-.media[data-tone="3"] { background: var(--accent-fg); }
+.media { height: 140px; background: var(--surface-2); }   /* 假圖片：純色底，不用強調色 */
 .title { padding: 0 16px; font: 500 16px/1.35 "Inter Tight", sans-serif; }
 .text { padding: 0 16px; font-size: 13px; line-height: 1.55; color: var(--muted); }
