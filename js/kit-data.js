@@ -140,7 +140,7 @@ export const KIT = [
     rules: {
       use: [
         L('常見問題、篩選條件這類「大多數人只看其中幾條」的長清單。', 'Long lists where most people read only a few items — FAQs, filter groups.'),
-        L('一次可以開好幾個；需要比較時才改成一次只開一個（ONLY_ONE）。', 'Allow several open by default; switch to one-at-a-time (ONLY_ONE) only when needed.')
+        L('一次可以開好幾個；需要比較時才加上 data-single，改成一次只開一個。', 'Allow several open by default; add data-single for one-at-a-time only when needed.')
       ],
       avoid: [
         L('不要把重要、每個人都要看的內容收起來。', 'Don’t hide content everyone needs.'),

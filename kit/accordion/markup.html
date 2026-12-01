@@ -1,9 +1,10 @@
-<div class="k-accordion">
-  <!-- 標題用真的 <button>（鍵盤、讀屏都能用），aria-expanded 告訴讀屏現在是開還是關 -->
-  <h3><button type="button" aria-expanded="true" aria-controls="acc-1" id="acc-1-btn">Can I change plans later?<i class="ph-light ph-plus" aria-hidden="true"></i></button></h3>
-  <div class="k-acc-panel" id="acc-1" role="region" aria-labelledby="acc-1-btn"><p>Yes. Upgrades apply right away; downgrades take effect at the next billing date.</p></div>
-  <h3><button type="button" aria-expanded="false" aria-controls="acc-2" id="acc-2-btn">Do you offer refunds?<i class="ph-light ph-plus" aria-hidden="true"></i></button></h3>
-  <div class="k-acc-panel" id="acc-2" role="region" aria-labelledby="acc-2-btn" hidden><p>Within 14 days of any payment, no questions asked.</p></div>
-  <h3><button type="button" aria-expanded="false" aria-controls="acc-3" id="acc-3-btn">Is my data exported if I leave?<i class="ph-light ph-plus" aria-hidden="true"></i></button></h3>
-  <div class="k-acc-panel" id="acc-3" role="region" aria-labelledby="acc-3-btn" hidden><p>You can download everything as JSON or CSV at any time.</p></div>
+<!-- data-k-accordion：載入後自動初始化；id、aria-controls 由程式補上
+     data-single：加上這個屬性 → 打開一個時，其他自動收起 -->
+<div class="k-accordion" data-k-accordion>
+  <h3><button type="button" aria-expanded="true">Can I change plans later?<i class="ph-light ph-plus" aria-hidden="true"></i></button></h3>
+  <div class="k-acc-panel" role="region"><p>Yes. Upgrades apply right away; downgrades take effect at the next billing date.</p></div>
+  <h3><button type="button" aria-expanded="false">Do you offer refunds?<i class="ph-light ph-plus" aria-hidden="true"></i></button></h3>
+  <div class="k-acc-panel" role="region"><p>Within 14 days of any payment, no questions asked.</p></div>
+  <h3><button type="button" aria-expanded="false">Is my data exported if I leave?<i class="ph-light ph-plus" aria-hidden="true"></i></button></h3>
+  <div class="k-acc-panel" role="region"><p>You can download everything as JSON or CSV at any time.</p></div>
 </div>

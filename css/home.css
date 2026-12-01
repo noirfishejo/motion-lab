@@ -9,11 +9,16 @@
 /* 開場播完之前，畫面上只留開場本身：頁首的 logo 和按鈕、作品區、頁尾都先藏起來（播完由 home.js 移除 intro） */
 .intro .site-header .logo,.intro #story,.intro .site-footer{visibility:hidden} /* 頁首選單在開場時由 header.js 的 nav-hidden 藏起來（播完要有出場動畫） */
 .hero{position:relative}
+/* 開場剛好一個螢幕高；三列格線（上 1fr／標題／下 1fr）讓「■ Motion Lab」落在畫面正中央，
+   副標和提示放在下面那一列的頂端，不會把標題往上推（之前整組一起置中、又只有 72% 高，標題偏上）
+   上下內距都是頁首高度：頁首疊在開場上面，扣掉之後中心仍然是整個畫面的中心 */
 .hero-pin{
-  position:relative;min-height:72svh; /* 縮短開場：第一個畫面底部就能看到作品區的開頭 */
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
-  padding:calc(var(--header-h) + 32px) var(--gutter) 40px;text-align:center;overflow:hidden;
+  position:relative;height:100svh;min-height:480px;
+  display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);justify-items:center;
+  padding:var(--header-h) var(--gutter);text-align:center;overflow:hidden;
 }
+.hero-lockup{grid-row:2}
+.hero-meta{grid-row:3;align-self:start;display:grid;justify-items:center;gap:20px;padding-top:28px}
 /* 「■ Motion Lab」：放大版的頁首 logo，比例和頁首一致（方塊約 0.62em） */
 .hero-lockup{
   display:flex;align-items:center;gap:.2em;width:fit-content;
@@ -59,9 +64,6 @@
 .ease-axis{fill:none;stroke:var(--line-strong);stroke-width:1;vector-effect:non-scaling-stroke}
 .ease-curve{fill:none;stroke:var(--accent-fg);stroke-width:1.5;vector-effect:non-scaling-stroke}
 
-@media (min-width:600px){
-  .hero-pin{height:72svh;min-height:480px} /* 開場佔畫面約 7 成，下方露出作品區，提示「往下還有東西」 */
-}
 
 /* ═══ 介紹段落（js/home-story.js）：開場之後，參考 gsap.com 首頁的節奏 ═══ */
 /* 不透明底色＋疊在開場上面：往下捲時像布幕一樣蓋過固定住的開場 */

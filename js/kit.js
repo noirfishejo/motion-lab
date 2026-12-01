@@ -10,7 +10,7 @@ import { initI18n, t, pick } from './i18n.js';
 import { WORKS, TOPICS } from './works.js';
 import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
-import { initCursor, initTooltips, magnetic, slidingIndicator, toast, copyText } from './interactions.js';
+import { initCursor, initTooltips, magnetic, slidingIndicator, toast, copyText, afterSettle } from './interactions.js';
 import { initSideNav, cameFromSideNav } from './side-nav.js';
 import { KIT, RULE_KINDS } from './kit-data.js';
 
@@ -74,6 +74,9 @@ ${code.js}
 </html>`;
 }
 
+// 規則、說明文字裡的秒數、ease、aria、變數名稱、data 屬性、函式名稱標成程式碼樣式
+const rich = s => esc(s).replace(/(\d+(?:\.\d+)?\s?(?:秒|s)\b|expo 快出|expo out|back\.out\(\d\)|power2\.in|aria-[\w-]+(?:="[\w-]+")?|--[a-z][\w-]*|role="[\w/ ]+"|@media \(hover: hover\)|data-[\w-]+(?:…)?|data-\*|init[A-Z]\w*(?:\([^)]*\))?|destroy\(\)|tabs\.select\(2\)|tokens\.css)/g, '<code>$1</code>');
+
 // ── 共用：複製、讀屏訊息 ─────────────────────────
 const status = document.getElementById('status');
 const announce = msg => { status.textContent = ''; requestAnimationFrame(() => { status.textContent = msg; }); };
@@ -127,6 +130,19 @@ function renderOverview() {
       </div>
       ${copyTokensBtn()}
     </section>
+    <section class="panel kit-how" aria-labelledby="how-title">
+      <h2 class="label" id="how-title">${esc(t('kit.howTitle'))}</h2>
+      <ol class="kit-steps-list">
+        <li><p>${rich(t('kit.how1'))}</p>
+          <pre class="code-block"><code>${esc('<link rel="stylesheet" href="tokens.css">\n<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>\n<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">')}</code></pre></li>
+        <li><p>${rich(t('kit.how2'))}</p></li>
+        <li><p>${rich(t('kit.how3'))}</p>
+          <pre class="code-block"><code>${esc("const tabs = initTabs(document.querySelector('.pricing-tabs'), { inset: 12 });\ntabs.select(2);   // 從程式切到第三個分頁\ntabs.destroy();   // 移除前清掉事件")}</code></pre></li>
+        <li><p>${rich(t('kit.how4'))}</p>
+          <p class="label">${esc(t('kit.howReact'))}</p>
+          <pre class="code-block"><code>${esc("// main.jsx：入口引入一次\nimport './tokens.css';\n\n// Tabs.jsx：把 kit 的 tabs/script.js 存成 tabs.js，匯出 initTabs\nimport { useEffect, useRef } from 'react';\nimport { initTabs } from './tabs';\n\nexport function Tabs({ children }) {\n  const ref = useRef(null);\n  useEffect(() => {\n    const tabs = initTabs(ref.current);\n    return () => tabs.destroy();   // 卸載時清掉\n  }, []);\n  return <div className=\"k-tabs\" ref={ref}>{children}</div>;\n}")}</code></pre></li>
+      </ol>
+    </section>
     <p class="label kit-count">${esc(t('kit.count', { count: KIT.length }))}</p>
     <ul class="kit-grid">${ORDERED.map(k => `
       <li><a class="kit-card" href="kit.html?c=${k.id}">
@@ -147,8 +163,6 @@ function renderComponent(k) {
   document.title = `${name}${t('site.titleSep')}${t('kit.title')}${t('site.titleSep')}Motion Lab`;
   const examples = k.from.filter(id => byId[id]).map(id =>
     `<a class="ex-link" href="work.html?id=${id}">${esc(pick(byId[id].short || byId[id].title))}</a>`).join('');
-  // 規則裡的秒數、ease、aria、變數名稱標成程式碼樣式
-  const rich = s => esc(s).replace(/(\d+(?:\.\d+)?\s?(?:秒|s)\b|expo 快出|expo out|back\.out\(\d\)|power2\.in|aria-[\w-]+(?:="[\w-]+")?|--[a-z][\w-]*|role="[\w/ ]+"|@media \(hover: hover\))/g, '<code>$1</code>');
 
   view.innerHTML = `
     <div class="kit-head" id="top">
@@ -232,9 +246,10 @@ function reveal() {
   const fromSideNav = cameFromSideNav();
   const ready = () => document.documentElement.classList.remove('reveal-pending');
   if (fromSideNav || reduce() || !window.gsap) { ready(); return; }
-  gsap.from(view.children.length > 1 && current
+  const tl = gsap.timeline({ paused: true }).from(view.children.length > 1 && current
     ? [...view.querySelector('.kit-head').children, ...[...view.children].slice(1)]
     : [...view.querySelector('.kit-head').children, ...[...view.children].slice(1, 3), ...view.querySelectorAll('.kit-grid li')],
   { opacity: 0, y: 16, duration: 0.6, stagger: 0.04, ease: 'expo.out', clearProps: 'transform,opacity' });
   ready();
+  afterSettle(() => tl.play()); // 起點已經設好；等初始化的長畫格過去才播
 }

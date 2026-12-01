@@ -6,7 +6,7 @@ import { initI18n, t, pick } from './i18n.js';
 import { WORKS, TOPICS, searchText, matches } from './works.js';
 import { initHeader } from './header.js';
 import { initSmooth, scrollToY } from './smooth.js';
-import { initCursor, initTooltips, magnetic, slidingIndicator, toast } from './interactions.js';
+import { initCursor, initTooltips, magnetic, slidingIndicator, toast, afterSettle } from './interactions.js';
 import { addClearButton, addSuggestions, renderEmpty, stopEmpty } from './search.js';
 import { getFavorites, isFavorite, toggleFavorite, exportZip } from './favorites.js';
 
@@ -567,12 +567,16 @@ function reduceMotion() {
 
 // ── 進場：標題、篩選列先上來，卡片捲到時一批一批浮出 ──
 function initReveal() {
-  gsap.from('.works-head, .filters-bar, .refine', { opacity: 0, y: 32, duration: 1, stagger: 0.08, ease: 'expo.out' });
+  // 起點先設好，等初始化（產生 78 張卡片）的長畫格過去才播：不然 expo.out 的前段被卡掉，看起來像直接出現（見 interactions.js 的 afterSettle）
+  const head = gsap.timeline({ paused: true }).from('.works-head, .filters-bar, .refine', { opacity: 0, y: 32, duration: 1, stagger: 0.08, ease: 'expo.out' });
   const cards = [...document.querySelectorAll('.work-item')].filter(c => c.style.display !== 'none');
   gsap.set(cards, { opacity: 0, y: 56 });
-  ScrollTrigger.batch(cards, {
-    start: 'top 92%',
-    once: true,
-    onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out' })
+  afterSettle(() => {
+    head.play();
+    ScrollTrigger.batch(cards, {
+      start: 'top 92%',
+      once: true,
+      onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out' })
+    });
   });
 }

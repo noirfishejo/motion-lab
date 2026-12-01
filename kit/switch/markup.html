@@ -1,11 +1,11 @@
 <ul class="k-settings">
   <li>
     <span id="sw-email">Email notifications</span>
-    <!-- role="switch" + aria-checked：讀屏會唸「開關，開啟」；文字標籤用 aria-labelledby 連過來 -->
-    <button class="k-switch" type="button" role="switch" aria-checked="true" aria-labelledby="sw-email"><span class="k-thumb"></span></button>
+    <!-- data-k-switch：載入後自動初始化；role="switch" + aria-checked：讀屏會唸「開關，開啟」 -->
+    <button class="k-switch" type="button" role="switch" aria-checked="true" aria-labelledby="sw-email" data-k-switch><span class="k-thumb"></span></button>
   </li>
   <li>
     <span id="sw-sound">Sound effects</span>
-    <button class="k-switch" type="button" role="switch" aria-checked="false" aria-labelledby="sw-sound"><span class="k-thumb"></span></button>
+    <button class="k-switch" type="button" role="switch" aria-checked="false" aria-labelledby="sw-sound" data-k-switch><span class="k-thumb"></span></button>
   </li>
 </ul>

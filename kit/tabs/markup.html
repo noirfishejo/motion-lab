@@ -1,12 +1,12 @@
-<div class="k-tabs">
-  <!-- 方向鍵在分頁之間移動：整排只佔一個 Tab 位置（選中的那個 tabindex=0，其他 -1） -->
+<!-- data-k-tabs：載入後自動初始化；id 和 aria-controls 由程式補上，一頁放好幾組也不會衝突
+     data-inset：底線左右各內縮幾 px（對齊文字，不是整顆按鈕） -->
+<div class="k-tabs" data-k-tabs data-inset="16">
   <div class="k-tablist" role="tablist" aria-label="Plan details">
-    <button role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true">Overview</button>
-    <button role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">Pricing</button>
-    <button role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">Reviews</button>
-    <span class="k-ink" aria-hidden="true"></span>
+    <button role="tab" aria-selected="true">Overview</button>
+    <button role="tab" aria-selected="false">Pricing</button>
+    <button role="tab" aria-selected="false">Reviews</button>
   </div>
-  <div class="k-panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0"><p>Everything you need to start: three projects, shared libraries and version history.</p></div>
-  <div class="k-panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="0" hidden><p>$12 per editor a month, billed yearly. Viewers are always free.</p></div>
-  <div class="k-panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" tabindex="0" hidden><p>“Switched in a week and never looked back.” — 4.8 average from 1,200 teams.</p></div>
+  <div class="k-panel" role="tabpanel"><p>Everything you need to start: three projects, shared libraries and version history.</p></div>
+  <div class="k-panel" role="tabpanel"><p>$12 per editor a month, billed yearly. Viewers are always free.</p></div>
+  <div class="k-panel" role="tabpanel"><p>“Switched in a week and never looked back.” — 4.8 average from 1,200 teams.</p></div>
 </div>
