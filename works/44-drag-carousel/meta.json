@@ -1,22 +1,23 @@
 {
   "title": {
-    "zh-TW": "圖片輪播拖曳與滑行吸附",
-    "en": "Image carousel drag, fling and snap"
+    "zh-TW": "圖片輪播拖曳、滑行吸附與無縫循環",
+    "en": "Image carousel drag, fling, snap and loop"
   },
   "short": {
     "zh-TW": "拖曳輪播",
     "en": "Drag carousel"
   },
   "summary": {
-    "zh-TW": "左右拖曳圖片輪播，放開後依照甩動的速度繼續滑行，最後吸附到最近的一張；甩得快可以一次跳過好幾張。拉到頭尾會有阻力。也可以用箭頭按鈕、圓點或鍵盤左右鍵切換。",
-    "en": "Drag the carousel sideways; on release it glides with your fling speed and snaps to the nearest slide — fling hard to skip several. The ends resist. Arrow buttons, dots and the keyboard arrow keys also work."
+    "zh-TW": "左右拖曳圖片輪播，放開後依照甩動的速度繼續滑行，最後吸附到最近的一張；甩得快可以一次跳過好幾張。按右上角的 Loop 切換成無縫循環：最後一張後面直接接第一張，沒有盡頭。也可以用箭頭按鈕、圓點或鍵盤左右鍵切換；示範會先往下一張，再打開循環、從第一張繞回最後一張。",
+    "en": "Drag the carousel sideways; on release it glides with your fling speed and snaps to the nearest slide — fling hard to skip several. Toggle Loop to make it seamless: the first slide follows the last, with no ends. Arrow buttons, dots and the keyboard arrow keys also work; the demo steps forward, turns Loop on and wraps from the first slide back to the last."
   },
   "topic": "pointer",
   "tech": "Draggable",
   "tags": [
     "InertiaPlugin",
     "snap",
-    "edgeResistance"
+    "edgeResistance",
+    "utils.wrap"
   ],
   "date": "2026-11-24",
   "thumb": ".stage",
@@ -44,17 +45,24 @@
       }
     },
     {
-      "code": "s.offsetLeft - first",
+      "code": "gsap.utils.wrap(-step, step * n - step)",
       "text": {
-        "zh-TW": "offsetLeft 是相對外層容器量的，會把頁面左右留白也算進去；減掉第一張的位置，每一張才會剛好貼齊左邊，不會被切掉一截。",
-        "en": "offsetLeft is measured from an outer container and includes page padding; subtract the first slide's offset so each slide lines up flush left instead of being clipped."
+        "zh-TW": "循環的關鍵：每一張的位置都被「繞」進 [-一張, 總長 - 一張) 這一段。從左邊整張出去的那一張，數值超出範圍就直接接到最右邊，不用複製卡片，也不會在頭尾跳一下。總長要比「畫面寬＋一張」長，右邊才不會露出空隙。",
+        "en": "The heart of the loop: every slide position is wrapped into [-one slide, total - one slide). A slide that fully leaves on the left re-enters on the far right, with no cloned slides and no jump at the seam. The total must exceed viewport width plus one slide, or a gap shows on the right."
       }
     },
     {
-      "code": "stops.findLastIndex(s => s > x + 1)",
+      "code": "Draggable.create(proxy, { trigger: track })",
       "text": {
-        "zh-TW": "最後幾張可能共用同一個位置（都是盡頭）。箭頭不用 index ± 1，而是從目前位置找「下一個真的會動的位置」，在盡頭按上一張才不會停在原地。",
-        "en": "The last few slides can share one position (the end). Instead of index ± 1, the arrows look for the next position that actually moves, so Previous works from the end."
+        "zh-TW": "拖的是一個看不見的代理，它的 x 只代表「捲到哪裡」，畫面另外畫：有頭有尾時整條 track 移動，循環時每一張各自繞。兩種模式共用同一個值，切換時畫面不會跳；循環也不需要拖曳範圍。",
+        "en": "Drag an invisible proxy whose x only means \"how far along\"; the view is drawn separately — the whole track moves when bounded, each slide wraps when looping. Both modes share one value, so switching never jumps, and the loop needs no bounds."
+      }
+    },
+    {
+      "code": "有頭有尾 vs 循環",
+      "text": {
+        "zh-TW": "內容有順序、要讓人知道「看完了」（商品圖、步驟、教學）用有頭有尾，盡頭的阻力就是提示。內容沒有順序、只是讓人逛（Logo 牆、推薦、作品集）才用循環；只是裝飾、不需要操作的，用跑馬燈（repeat: -1）更簡單。",
+        "en": "Use bounded when order matters and people should know they reached the end (product shots, steps, tutorials) — the edge resistance is the cue. Loop only unordered browsing (logo walls, recommendations, portfolios); for pure decoration with no interaction, a marquee (repeat: -1) is simpler."
       }
     },
     {
@@ -63,13 +71,7 @@
         "zh-TW": "手機上「上下滑」仍然交給瀏覽器捲動頁面，只有左右滑才是拖曳輪播，不然輪播會擋住整頁的捲動。",
         "en": "On phones, vertical swipes still scroll the page and only horizontal ones drag the carousel; otherwise the carousel would block page scrolling."
       }
-    },
-    {
-      "code": "onUpdate: () => drag.update()",
-      "text": {
-        "zh-TW": "用按鈕切換時是 gsap.to 在移動 track，要通知 Draggable 位置變了，下一次拖曳才會從正確的位置開始。",
-        "en": "When buttons move the track with gsap.to, tell Draggable the position changed so the next drag starts from the right place."
-      }
     }
-  ]
+  ],
+  "thumbAt": 3.9
 }

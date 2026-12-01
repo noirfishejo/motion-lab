@@ -1,0 +1,70 @@
+{
+  "title": {
+    "zh-TW": "表單送出成功彩帶慶祝",
+    "en": "Form submit success confetti"
+  },
+  "short": {
+    "zh-TW": "送出彩帶",
+    "en": "Confetti"
+  },
+  "summary": {
+    "zh-TW": "訂閱電子報的表單：送出成功時，彩帶從按鈕往上噴、在空中翻面，再被重力拉下來；信箱格式不對時只搖一下輸入框、寫出原因，不慶祝。示範會自動填好信箱並送出。",
+    "en": "A newsletter form: on success, confetti shoots up from the button, tumbles and falls back under gravity; an invalid email only shakes the field and explains why — no celebration. The demo fills in an email and submits it."
+  },
+  "topic": "feedback",
+  "tech": "Physics2D",
+  "tags": [
+    "velocity",
+    "gravity",
+    "friction",
+    "gsap.utils.random",
+    "aria-live"
+  ],
+  "date": "2026-12-01",
+  "thumb": ".stage",
+  "thumbAt": 1.95,
+  "useCases": [
+    "saas",
+    "ecommerce",
+    "app"
+  ],
+  "cost": "medium",
+  "costNote": "particles",
+  "notes": [
+    {
+      "code": "physics2D: { velocity, angle, gravity, friction }",
+      "text": {
+        "zh-TW": "只給初速、方向、重力和空氣阻力，軌跡交給外掛算：先往上衝、慢下來、再落下，是一條拋物線（Physics2DPlugin，3.13 起免費）。不用自己算每一片的終點。",
+        "en": "Give only a start speed, direction, gravity and air friction, and the plugin computes the path: up, slowing, then falling — a parabola (Physics2DPlugin, free since 3.13). No per-piece end point to calculate."
+      }
+    },
+    {
+      "code": "直接補間 vs Physics2D",
+      "text": {
+        "zh-TW": "「按讚愛心」的粒子是從中心補間到算好的終點，路徑固定、用 ease 控制快慢，適合小範圍、一閃即逝的回饋。要有往上噴、再落下的重量感（成功、完成、解鎖）才用物理；它也比較貴，所以只留給真正值得慶祝的時刻。",
+        "en": "The Like burst particles tween from the center to a computed end point — fixed path, speed shaped by an ease — ideal for small, quick feedback. Reach for physics when you need weight, shooting up and falling back (success, completion, unlocks); it costs more, so save it for moments worth celebrating."
+      }
+    },
+    {
+      "code": "ease: 'none'",
+      "text": {
+        "zh-TW": "物理已經決定了每一刻的速度，再加 expo.out 之類的 ease 會把時間扭曲，落下時會突然變慢，看起來不像真的。",
+        "en": "Physics already decides the speed at every moment; adding an ease such as expo.out warps time, so the fall suddenly slows down and stops looking real."
+      }
+    },
+    {
+      "code": "scaleY: -1, repeat: -1, yoyo: true",
+      "text": {
+        "zh-TW": "紙片在空中翻面只用 scaleY 來回壓扁，不用 rotationX 這類 3D 轉動：幾十片同時動時便宜很多，看起來差不多。落地前最後 0.4 秒才淡出，不會覺得被切掉。",
+        "en": "The tumbling is just scaleY squashing back and forth instead of a 3D rotationX — much cheaper with dozens of pieces, and it looks about the same. Pieces fade only in their last 0.4 s, so they never look cut off."
+      }
+    },
+    {
+      "code": "gsap.delayedCall(BUSY, succeed)",
+      "text": {
+        "zh-TW": "成功的狀態（文字、aria-live、按鈕）在 succeed 當下就設好，彩帶只是裝飾；減少動態時不噴彩帶，畫面和讀屏軟體得到的資訊完全一樣。",
+        "en": "The success state (text, aria-live, button) is set the moment succeed runs; the confetti is decoration only. With reduced motion there is no confetti, and both the screen and screen readers get exactly the same information."
+      }
+    }
+  ]
+}

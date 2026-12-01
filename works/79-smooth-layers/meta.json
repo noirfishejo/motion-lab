@@ -1,0 +1,70 @@
+{
+  "title": {
+    "zh-TW": "長頁面平滑捲動與分層視差",
+    "en": "Long page smooth scroll with layered parallax"
+  },
+  "short": {
+    "zh-TW": "平滑視差",
+    "en": "Smooth layers"
+  },
+  "summary": {
+    "zh-TW": "整頁交給 ScrollSmoother：捲動停下後內容會慢慢追上，三欄用不同的 data-speed 錯開，圖片在框裡用 data-speed=\"auto\" 移動，文字每一行用 data-lag 晚一點跟上。右上角的 Smooth 可以切回原生捲動比較手感；示範會自己往下捲兩段。",
+    "en": "The whole page runs through ScrollSmoother: content eases to catch up after you stop scrolling, three columns drift at different data-speed values, the image moves inside its frame with data-speed=\"auto\", and each text line catches up later with data-lag. Toggle Smooth in the corner to compare with native scrolling; the demo scrolls down two sections."
+  },
+  "topic": "scroll",
+  "tech": "ScrollSmoother",
+  "tags": [
+    "data-speed",
+    "data-lag",
+    "effects",
+    "smoothTouch",
+    "scrollTo"
+  ],
+  "date": "2026-12-01",
+  "thumb": ".col-label, .col > .tile:nth-child(2)",
+  "thumbAt": 2.2,
+  "useCases": [
+    "brand",
+    "launch",
+    "content"
+  ],
+  "cost": "medium",
+  "costNote": "scroll",
+  "notes": [
+    {
+      "code": "ScrollSmoother.create({ wrapper, content, smooth: 1, effects: true })",
+      "text": {
+        "zh-TW": "捲軸仍是原生的（鍵盤、無障礙、網址錨點都照常），只是 #smooth-content 用 transform 花 1 秒追上捲動位置。effects: true 之後，HTML 裡寫 data-speed、data-lag 就有效果，不用每個元素各寫一個 ScrollTrigger（ScrollSmoother 3.13 起免費）。",
+        "en": "The scrollbar stays native (keyboard, accessibility and anchors all work); #smooth-content just uses a transform to catch up with the scroll position over 1 s. With effects: true, data-speed and data-lag in the HTML just work — no ScrollTrigger per element (ScrollSmoother is free since 3.13)."
+      }
+    },
+    {
+      "code": "data-speed=\"clamp(0.85)\"",
+      "text": {
+        "zh-TW": "小於 1 比頁面慢（像在遠處），大於 1 比頁面快。包一層 clamp() 是讓它從「剛好在原位」開始算，第一屏的元素不會一載入就偏掉。速度差越大，慢的那層落後越多，下方要留夠空間，不然會蓋到下一段。",
+        "en": "Below 1 moves slower than the page (feels far away), above 1 faster. Wrapping it in clamp() starts the offset from the natural position, so above-the-fold elements aren't shifted on load. The bigger the speed gap, the further the slow layer trails, so leave room below or it overlaps the next section."
+      }
+    },
+    {
+      "code": "data-speed=\"auto\"",
+      "text": {
+        "zh-TW": "放在比框高的畫面上（這裡 140%），會自動算出「剛好不露出空白」的移動距離。和「圖片視差」自己用 yPercent 算上限是同一件事，只是交給外掛。",
+        "en": "On an image taller than its frame (140% here), it computes the exact travel that never reveals a gap. Same idea as clamping yPercent by hand in the Parallax practice, handed to the plugin."
+      }
+    },
+    {
+      "code": "position: fixed 放在 #smooth-wrapper 外面",
+      "text": {
+        "zh-TW": "wrapper 裡的內容整個被 transform 移動，裡面的 position: fixed 會跟著跑掉。開關、頁首這類固定的東西要放在外面；要釘住的區塊改用 ScrollTrigger 的 pin。",
+        "en": "Everything inside the wrapper is moved by a transform, which breaks position: fixed inside it. Keep fixed UI such as toggles and headers outside; pin sections with ScrollTrigger instead."
+      }
+    },
+    {
+      "code": "ScrollTrigger＋scrub vs ScrollSmoother vs Lenis",
+      "text": {
+        "zh-TW": "只有幾張圖要視差：用 ScrollTrigger＋scrub（「圖片視差」），不改頁面結構、最輕。整頁要平滑而且很多元素不同速度：ScrollSmoother。只要平滑捲動、不靠 GSAP（本站就是）：Lenis。平滑捲動只能選一個，兩個一起用會互搶捲動位置。觸控裝置預設關掉（smoothTouch: 0），手指拖動有延遲會覺得不跟手。",
+        "en": "A few parallax images: ScrollTrigger + scrub (the Parallax practice) — no structural changes, lightest. A whole page that's smooth with many layered speeds: ScrollSmoother. Smooth scrolling only, without GSAP (as this site does): Lenis. Pick exactly one smooth scroller; two fight over the scroll position. Touch is off by default (smoothTouch: 0) because lag under a finger feels detached."
+      }
+    }
+  ]
+}
