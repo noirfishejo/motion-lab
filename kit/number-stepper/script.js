@@ -81,8 +81,9 @@ function initNumberStepper(root, options = {}) {
   function stepBy(n) {
     commitTyped();
     const next = value + n * step;
-    if (next > max) return refuse(opts.maxMessage.replace('{max}', max));
-    if (next < min) return;
+    // 一次跳好幾格（PageUp／PageDown）跳過頭：先停在上下限；已經在上限再按才拒絕
+    if (next > max) return value < max && Math.abs(n) > 1 ? set(max) : refuse(opts.maxMessage.replace('{max}', max));
+    if (next < min) return value > min && Math.abs(n) > 1 ? set(min) : undefined;
     set(next);
   }
   // 打字：只留數字（範圍可以是負的、step 有小數時才留 - 和 .），離開或按 Enter 才確認
