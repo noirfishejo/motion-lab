@@ -1,0 +1,113 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, a { font: inherit; color: inherit; }
+
+/* ── 固定的舞台：四張疊在同一個位置 ── */
+.deck { position: relative; height: 100vh; overflow: hidden; }
+.slide {
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(20px, 5vw, 64px);
+  padding: clamp(24px, 6vw, 72px) clamp(56px, 9vw, 120px) clamp(24px, 6vw, 72px) clamp(20px, 6vw, 72px);
+  background: var(--bg);
+}
+.slide:nth-child(even) { background: var(--surface); } /* 交錯底色：下一張蓋上來時看得出邊界 */
+
+.copy { display: grid; gap: 14px; justify-items: start; }
+.kicker { display: flex; gap: 10px; font: 400 12px/1 "JetBrains Mono", monospace; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.kicker span { color: var(--accent-fg); }
+.title { font: 500 clamp(26px, 5vw, 48px)/1.08 "Poppins", sans-serif; letter-spacing: -0.03em; max-width: 14ch; }
+.body { max-width: 34ch; font-size: clamp(14px, 1.6vw, 16px); line-height: 1.5; color: var(--muted); }
+.hint { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.cta { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; margin-top: 6px; padding: 0 18px; background: var(--accent); color: #fff; text-decoration: none; font-size: 14px; }
+.cta:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 3px; }
+
+/* ── 每張的示意圖：純色塊 ── */
+.visual { position: relative; justify-self: center; width: min(100%, 300px); aspect-ratio: 1; }
+.v-product { display: grid; place-items: center; }
+.v-product .case { position: relative; width: 78%; height: 52%; background: var(--surface-2); border: 1px solid var(--line-strong); }
+.slide:nth-child(even) .v-product .case { background: var(--bg); }
+.v-product .case::before { content: ""; position: absolute; left: 0; right: 0; top: 36%; height: 1px; background: var(--line-strong); } /* 蓋子的接縫 */
+.v-product .case::after { content: ""; position: absolute; left: 50%; bottom: 14%; width: 6px; height: 6px; margin-left: -3px; background: var(--accent-fg); } /* 充電燈：唯一的強調色 */
+.v-product .bud { position: absolute; top: 20%; width: 11%; height: 30%; background: var(--muted); }
+.v-product .bud:first-child { left: 30%; }
+.v-product .bud:last-child { right: 30%; }
+
+/* 電池：外框＋十格，亮八格（主文字色），強調色只留給最後亮著的那一格 */
+.v-battery { display: grid; place-items: center; }
+.v-battery .pack { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 84%; height: 34%; padding: 6px; border: 1px solid var(--line-strong); }
+.v-battery .pack::after { content: ""; position: absolute; right: -9px; top: 32%; width: 8px; height: 36%; border: 1px solid var(--line-strong); border-left: 0; } /* 電池頭 */
+.v-battery .cell { background: var(--text); transform-origin: 50% 100%; }
+.v-battery .cell:nth-child(8) { background: var(--accent-fg); }
+.v-battery .cell:nth-child(n+9) { background: var(--line); }
+.v-battery b { position: absolute; left: 8%; bottom: 22%; font: 400 13px/1 "JetBrains Mono", monospace; color: var(--muted); }
+
+.v-waves .ring, .v-waves .core { position: absolute; inset: 0; margin: auto; border: 1px solid var(--line-strong); }
+.v-waves .ring:nth-child(1) { width: 100%; height: 100%; }
+.v-waves .ring:nth-child(2) { width: 72%; height: 72%; }
+.v-waves .ring:nth-child(3) { width: 44%; height: 44%; border-color: var(--accent-fg); }
+.v-waves .core { width: 16%; height: 16%; background: var(--text); border: 0; }
+
+.v-price { display: grid; place-items: center; }
+.v-price b { font: 500 clamp(56px, 11vw, 112px)/1 "Poppins", sans-serif; letter-spacing: -0.05em; }
+
+/* ── 分頁點（右側）── */
+.dots { position: absolute; right: clamp(12px, 3vw, 32px); top: 50%; transform: translateY(-50%); display: grid; gap: 4px; z-index: 2; }
+.dots button { display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 44px; height: 32px; border: 0; background: none; cursor: pointer; color: var(--muted); }
+.dots button span { font: 400 11px/1 "JetBrains Mono", monospace; }
+.dots button::after { content: ""; width: 8px; height: 2px; background: var(--line-strong); }
+.dots button[aria-current="true"] { color: var(--text); }
+.dots button[aria-current="true"]::after { width: 18px; background: var(--accent-fg); }
+.dots button:hover { color: var(--text); }
+.dots button:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
+
+/* ── 結尾（一般捲動）── */
+.end { min-height: 60vh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 40px 20px; border-top: 1px solid var(--line); color: var(--muted); }
+.top { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); background: none; color: var(--text); cursor: pointer; font-size: 14px; }
+.top:hover { border-color: var(--text); }
+.top:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+/* 窄螢幕：圖在上、文字在下；分頁點只留短線 */
+@media (max-width: 640px) {
+  .slide { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 24px; padding: 24px 52px 24px 20px; }
+  .visual { order: -1; justify-self: start; width: min(56vw, 200px, 30vh); }
+  .dots button { width: 32px; }
+  .dots button span { display: none; }
+}
