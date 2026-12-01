@@ -1,26 +1,15 @@
 /* ═══════════════════════════════════════════════
    動態規範頁（guide.html）
-   閱讀型頁面：一欄好讀的寬度；電腦版左邊目錄固定在畫面上
+   閱讀型頁面：一欄；目錄在左邊的共用側欄（和作品頁、元件包同一套）
    示範只在「說明 ease、時長、stagger」的地方出現，其他區塊不加進場動畫
    ═══════════════════════════════════════════════ */
 
-/* ── 左側欄：目錄＋減少動態開關（面板外框、固定位置由 base.css 的 side-panel 負責） ── */
-.guide-side{gap:20px}
-.guide-meta{display:grid;gap:8px;padding-top:16px;border-top:1px solid var(--line);font:400 12px/1.4 var(--font-mono);color:var(--muted)}
-.guide-meta .switch{justify-self:start;margin-left:-10px}
-.guide-toc .label{margin-bottom:12px}
-.guide-toc ol{position:relative;list-style:none;border-left:1px solid var(--line)}
-.guide-toc a{display:flex;gap:10px;padding:7px 0 7px 14px;font-size:var(--fs-small);color:var(--muted);transition:color var(--dur-fast)}
-.guide-toc a:hover,.guide-toc a[aria-current]{color:var(--text)}
-.guide-toc .num{font:400 11px/1.8 var(--font-mono);color:var(--muted)}
-/* 指示條：本身高 100px，guide.js 用 y 和 scaleY 對準目前那一項 */
-.toc-bar{position:absolute;left:-1px;top:0;width:2px;height:100px;background:var(--accent-fg);transform-origin:0 0;pointer-events:none}
-/* 手機、平板：目錄改成兩欄的清單，放在標題下面 */
-@media (max-width:1023px){
-  .guide-toc ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-left:0}
-  .guide-toc a{padding-left:0}
-  .toc-bar{display:none}
-}
+/* ── 版面：一欄；目錄在左邊的共用側欄（css/side-nav.css），電腦版固定、手機從頁首左邊打開 ── */
+.guide{padding-top:calc(var(--header-h) + 40px);display:grid;gap:24px}
+.guide .page-head{margin-bottom:8px}
+/* 標題下面一行：依據幾個練習＋預覽減少動態 */
+.guide-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;font:400 12px/1.4 var(--font-mono);color:var(--muted)}
+.guide-meta .switch{margin-left:-10px}
 
 /* ── 各節：每節一個面板 ── */
 .guide-section{gap:24px;scroll-margin-top:calc(var(--header-h) + 16px)}

@@ -19,18 +19,31 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&family=Noto+Sans+TC:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
 
+  <!-- 目錄側欄（和作品頁、元件包同一套）：在畫面出現前就套用上次的開關狀態，並暫停側欄動畫 -->
+  <script>
+    document.documentElement.classList.add('nav-init');
+    try { if (matchMedia('(min-width: 1280px)').matches && localStorage.getItem('worksNav') !== 'closed') document.documentElement.classList.add('nav-preload'); } catch (e) {}
+  </script>
+
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/side-nav.css">
   <link rel="stylesheet" href="css/guide.css">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="nav.skip"></a>
 
-  <header class="site-header">
+  <header class="site-header is-scrolled">
     <div class="container">
-      <a class="logo" href="index.html" data-i18n-attr="aria-label:nav.home">
-        <span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Motion Lab</span>
-      </a>
+      <div class="header-start">
+        <!-- 目錄側欄的開關（和作品頁、元件包同一套） -->
+        <button class="icon-toggle" type="button" id="worksNavToggle" aria-expanded="false" aria-controls="worksNav" data-i18n-attr="aria-label:guide.toc;data-tip:guide.toc">
+          <i class="ph-light ph-sidebar-simple" aria-hidden="true"></i>
+        </button>
+        <a class="logo" href="index.html" data-i18n-attr="aria-label:nav.home">
+          <span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Motion Lab</span>
+        </a>
+      </div>
       <div class="header-end">
         <button class="icon-toggle lang-toggle" type="button" id="langToggle" data-i18n-attr="aria-label:lang.switchLabel;data-tip:lang.switchTip"><span data-i18n="lang.switch"></span></button>
         <button class="icon-toggle" type="button" id="themeToggle"><i class="ph-light ph-sun" aria-hidden="true"></i></button>
@@ -38,32 +51,35 @@
     </div>
   </header>
 
-  <!-- 版面和 Ease 實驗室相同（base.css 的 page-grid）：標題橫跨整頁；電腦版左邊側欄固定，右邊每一節是一個面板 -->
-  <main id="main" tabindex="-1" class="page-grid container">
+  <!-- 目錄在左邊的側欄（js/side-nav.js）：電腦版固定、可收合；手機、平板從頁首左邊的按鈕打開，隨時可以跳到其他節 -->
+  <main id="main" tabindex="-1" class="guide container">
     <div class="page-head" id="top">
       <h1 data-i18n="guide.title"></h1>
       <p class="page-lead" data-i18n="guide.lead"></p>
-    </div>
-
-    <!-- ── 左：目錄、依據幾個練習、預覽減少動態的開關 ── -->
-    <aside class="side-panel guide-side">
-      <nav class="guide-toc" aria-labelledby="toc-title">
-        <p class="label" id="toc-title" data-i18n="guide.toc"></p>
-        <ol id="guideToc"></ol>
-      </nav>
+      <!-- 依據幾個練習；預覽減少動態只影響這一頁的示範：示範改成直接切換，讓人看看「減少動態」時是什麼樣子 -->
       <div class="guide-meta">
         <span id="guideBasis"></span>
-        <!-- 只影響這一頁的示範：示範改成直接切換，讓人看看「減少動態」時是什麼樣子 -->
         <button class="switch" type="button" role="switch" aria-checked="false" id="reduceToggle">
           <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
           <span data-i18n="guide.reduce"></span>
         </button>
       </div>
-    </aside>
+    </div>
 
-    <!-- ── 右：各節（js/guide.js 依 js/guide-data.js 產生） ── -->
+    <!-- 各節（js/guide.js 依 js/guide-data.js 產生） -->
     <div class="page-main" id="guideBody"></div>
   </main>
+
+  <aside class="works-nav" id="worksNav" aria-labelledby="worksNavTitle">
+    <h2 class="visually-hidden" id="worksNavTitle" data-i18n="guide.toc"></h2>
+    <div class="works-nav-search">
+      <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="worksSearch" autocomplete="off" data-i18n-attr="aria-label:guide.search;placeholder:guide.search">
+    </div>
+    <div class="works-nav-list" id="worksNavList"></div>
+    <div class="works-nav-empty" id="worksNavEmpty" hidden></div>
+  </aside>
+  <div class="works-nav-scrim" id="worksNavScrim" hidden></div>
 
   <footer class="site-footer">
     <div class="container">

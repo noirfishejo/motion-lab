@@ -34,7 +34,7 @@
 }
 .works-nav-group a:hover{color:var(--text)}
 .works-nav-group a:focus-visible{outline-offset:-2px}
-.works-nav-group a[aria-current="page"]{color:var(--text);background:var(--surface);font-weight:500}
+.works-nav-group a[aria-current]{color:var(--text);background:var(--surface);font-weight:500}
 @media (pointer:coarse){.works-nav-group a{min-height:var(--tap)}}
 /* 頁面剛載入：側欄和內容直接到位，不播放滑入 */
 html.nav-init body,html.nav-init .works-nav{transition:none!important}

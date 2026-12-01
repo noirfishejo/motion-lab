@@ -235,5 +235,6 @@
   "kit.start": "Getting started",
   "kit.tokensNote": "This component’s CSS uses the shared tokens — paste them into your project once before using it.",
   "kit.pagerLabel": "Previous / next component",
-  "kit.notFound": "That component doesn’t exist — here’s the full list."
+  "kit.notFound": "That component doesn’t exist — here’s the full list.",
+  "guide.search": "Search the guide"
 }

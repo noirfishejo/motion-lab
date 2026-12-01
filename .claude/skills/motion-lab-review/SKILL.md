@@ -23,7 +23,7 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
 | 首頁 | `index.html` | 開場（方塊＋標題、聚光燈）→ 介紹段落：大字逐字亮起、數字、方法尺規、分類卡片、最新練習輪播、工具；每段向上覆蓋 |
 | 作品 | `works.html`、`works.html?topic=pointer` | 篩選、搜尋、GSAP 功能、排序；從首頁分類進來要直接套用分類 |
 | 練習 | `work.html?id=11-toggle-switch` 等 | 預覽、程式碼、筆記（ease 連到實驗室）、側欄 |
-| 動態規範 | `guide.html` | 側欄目錄、示範、預覽減少動態、手機排版 |
+| 動態規範 | `guide.html` | 側欄目錄（點了捲到那一節、捲動時標示目前這一節；手機打開後點選會關閉並捲過去）、示範、預覽減少動態、手機排版 |
 | Ease 實驗室 | `ease.html?ease=back.out(2.5)&d=0.8` | 網址帶入設定、比較、複製 |
 | 動態元件包 | `kit.html`、`kit.html?c=toast` | 總覽卡片；側欄換頁（不播進場、側欄捲動位置保留）、手機側欄蓋在畫面上（Esc 關閉、後方 inert）；每個預覽都能操作、複製（單一分頁／完整頁面／共用變數）、亮暗色切換時預覽跟著換 |
 | 舊網址 | `index.html#works`、`work.html?id=09-micro-interactions` | 要自動轉到新頁面 |
