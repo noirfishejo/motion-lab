@@ -1,32 +1,26 @@
 /* ═══════════════════════════════════════════════
    動態元件包（kit.html）
-   版面和動態規範相同：左邊目錄固定，右邊每個元件一個面板
-   面板由上往下：名稱和說明 → 預覽（iframe）→ 程式碼 → 四類規則
+   左邊是和作品頁同一套的側欄（css/side-nav.css）；右邊兩種畫面：
+   · 總覽：大標、共用變數、所有元件的卡片
+   · 單一元件：名稱與說明 → 預覽（iframe）→ 程式碼（css/code.css）→ 四類規則 → 上一個／下一個
    ═══════════════════════════════════════════════ */
 
-/* ── 左側欄：目錄＋共用變數 ── */
-.kit-side{gap:20px}
-.kit-toc .label{margin-bottom:12px}
-.kit-toc ol{position:relative;list-style:none;border-left:1px solid var(--line)}
-.kit-toc a{display:flex;gap:10px;padding:7px 0 7px 14px;font-size:var(--fs-small);color:var(--muted);transition:color var(--dur-fast)}
-.kit-toc a:hover,.kit-toc a[aria-current]{color:var(--text)}
-.kit-toc .num{font:400 11px/1.8 var(--font-mono);color:var(--muted)}
-.toc-bar{position:absolute;left:-1px;top:0;width:2px;height:100px;background:var(--accent-fg);transform-origin:0 0;pointer-events:none}
-.kit-tokens{display:grid;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
-.kit-tokens-text{font-size:var(--fs-small);line-height:1.6;color:var(--muted)}
-.kit-tokens .btn{justify-self:start}
-@media (max-width:1023px){
-  .kit-toc ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-left:0}
-  .kit-toc a{padding-left:0}
-  .toc-bar{display:none}
-}
+.kit{padding-top:calc(var(--header-h) + 24px);padding-bottom:64px}
+#kitView{display:grid;gap:24px;min-width:0}
+/* 進場動畫的起點設好之前先藏起來（見 kit.html 開頭） */
+.reveal-pending #kitView > *{visibility:hidden}
 
-/* ── 每個元件 ── */
-.kit-section{gap:20px;scroll-margin-top:calc(var(--header-h) + 16px)}
-.kit-head{display:grid;gap:8px}
-.kit-head h2{display:flex;align-items:baseline;gap:14px;font:500 var(--fs-h2)/1.15 var(--font-display);letter-spacing:-.02em}
-.kit-head h2 .num{font:400 var(--fs-label)/1 var(--font-mono);color:var(--accent-fg);letter-spacing:.08em}
-.kit-text{max-width:62ch;color:var(--muted);line-height:1.7}
+/* ── 標題區 ── */
+.kit-head{display:grid;gap:10px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.kit-title-lg{font:500 var(--fs-h1)/1.1 var(--font-display);letter-spacing:-.03em}       /* 總覽：每頁大標 */
+.kit-title{font:500 var(--fs-h2)/1.15 var(--font-display);letter-spacing:-.02em}           /* 單一元件：同單一練習的標題 */
+.kit-lead,.kit-text{max-width:68ch;color:var(--muted);line-height:1.7}
+.kit-missing{font-size:var(--fs-small);color:var(--warning)}
+/* 麵包屑：元件包 / 分類（同作品頁的 kicker） */
+.kit-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:400 12px/1.4 var(--font-mono);letter-spacing:.04em;color:var(--muted)}
+.kit-kicker a{color:var(--accent-fg);text-underline-offset:3px}
+.kit-kicker a:hover{text-decoration:underline}
+.kicker-sep{color:var(--line-strong)}
 
 /* 相關練習（和動態規範頁相同的樣式） */
 .ex{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:var(--fs-small)}
@@ -35,6 +29,23 @@
 .ex-link::after{content:"→";margin-left:4px;color:var(--muted)}
 .ex-link:hover{text-decoration-color:var(--accent-fg)}
 
+/* ── 總覽 ── */
+.kit-tokens{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;background:var(--surface)}
+.kit-tokens > div{display:grid;gap:8px;flex:1 1 320px}
+.kit-tokens p{max-width:68ch;font-size:var(--fs-small);line-height:1.6;color:var(--muted)}
+.kit-count{margin-top:8px}
+.kit-grid{list-style:none;display:grid;gap:var(--grid-gap);grid-template-columns:minmax(0,1fr)}
+@media (min-width:600px){.kit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1440px){.kit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kit-card{position:relative;height:100%;display:grid;align-content:start;gap:8px;padding:20px 20px 48px;border:1px solid var(--line);background:var(--surface);transition:border-color var(--dur-fast)}
+.kit-card:hover{border-color:var(--accent-fg)}
+.kit-card-topic{font:400 var(--fs-label)/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kit-card-name{font:500 var(--fs-h3)/1.3 var(--font-display)}
+.kit-card-text{font-size:var(--fs-small);line-height:1.6;color:var(--muted)}
+.kit-card-arrow{position:absolute;right:20px;bottom:18px;font-size:18px;color:var(--muted);transition:color var(--dur-fast)}
+.kit-card:hover .kit-card-arrow{color:var(--accent-fg)}
+
+/* ── 單一元件 ── */
 /* 預覽：iframe 底色和元件的 body 一樣（--bg），外框分出區塊 */
 .kit-demo{position:relative;border:1px solid var(--line);background:var(--bg)}
 .kit-frame{display:block;width:100%;border:0}
@@ -42,13 +53,15 @@
 
 /* 程式碼：標題列、分頁、編輯器配色都在 css/code.css（和作品頁共用），這裡只決定高度 */
 .kit-code{border:1px solid var(--line);background:var(--surface);min-width:0}
-.kit-code .editor-wrap .CodeMirror{height:360px}
-@media (max-width:599px){.kit-code .editor-wrap .CodeMirror{height:min(360px,60svh)}}
+.kit-code .editor-wrap .CodeMirror{height:min(420px,60svh)}
 
-/* 規則：四欄（寬）→ 兩欄 → 一欄 */
+/* 共用變數提醒：放在程式碼下面，複製之前看得到 */
+.kit-tokens-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:var(--fs-small);color:var(--muted)}
+
+/* 規則：一欄 → 兩欄 → 四欄（側欄打開時內容比較窄，四欄要更寬才排） */
 .kit-rules{display:grid;gap:var(--grid-gap)}
 @media (min-width:600px){.kit-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1440px){.kit-rules{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1680px){.kit-rules{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kit-rule{display:grid;align-content:start;gap:12px;padding:18px 20px;border:1px solid var(--line);background:var(--surface)}
 .kit-rule[data-kind="avoid"] .label{color:var(--syn-error)}
 .kit-rule ul{list-style:none;display:grid;gap:10px}
@@ -56,3 +69,5 @@
 .kit-rule li::before{content:"";position:absolute;left:0;top:.7em;width:5px;height:5px;background:var(--line-strong)}
 .kit-rule[data-kind="avoid"] li::before{background:var(--syn-error)}
 .kit-rule code{font:400 .92em/1 var(--font-mono);color:var(--accent-fg)}
+
+.kit .pager{margin-top:40px}

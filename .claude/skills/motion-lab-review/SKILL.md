@@ -25,7 +25,7 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
 | 練習 | `work.html?id=11-toggle-switch` 等 | 預覽、程式碼、筆記（ease 連到實驗室）、側欄 |
 | 動態規範 | `guide.html` | 側欄目錄、示範、預覽減少動態、手機排版 |
 | Ease 實驗室 | `ease.html?ease=back.out(2.5)&d=0.8` | 網址帶入設定、比較、複製 |
-| 動態元件包 | `kit.html` | 目錄跟著捲動、每個預覽都能操作、複製（單一分頁／完整頁面／共用變數）、亮暗色切換時預覽跟著換 |
+| 動態元件包 | `kit.html`、`kit.html?c=toast` | 總覽卡片；側欄換頁（不播進場、側欄捲動位置保留）、手機側欄蓋在畫面上（Esc 關閉、後方 inert）；每個預覽都能操作、複製（單一分頁／完整頁面／共用變數）、亮暗色切換時預覽跟著換 |
 | 舊網址 | `index.html#works`、`work.html?id=09-micro-interactions` | 要自動轉到新頁面 |
 
 ## 2. 寬度 × 語言 × 配色

@@ -1,26 +1,25 @@
 // ═══════════════════════════════════════════════
 // 動態元件包（kit.html）：把練習整理成可以直接複製的元件
+// · 兩種畫面：kit.html＝總覽（介紹、共用變數、所有元件）；kit.html?c=<元件>＝單一元件
+// · 左邊是和作品頁同一套的側欄（js/side-nav.js）：依用途分組，換頁用 View Transitions 淡出淡入
 // · 每個元件的程式碼是 kit/<id>/ 的三個真檔案（markup.html、style.css、script.js），這裡讀進來顯示、組成預覽
 // · 預覽放在 iframe 裡：元件的 CSS 和網站本身的 CSS 互不影響，看到的就是複製出去的樣子
 // · 規則（何時用、不要、動態、無障礙）在 js/kit-data.js，中英文
 // ═══════════════════════════════════════════════
 import { initI18n, t, pick } from './i18n.js';
-import { WORKS } from './works.js';
+import { WORKS, TOPICS } from './works.js';
 import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
-import { initCursor, initTooltips, magnetic, slidingIndicator, toast, copyText, pageReveal } from './interactions.js';
+import { initCursor, initTooltips, magnetic, slidingIndicator, toast, copyText } from './interactions.js';
+import { initSideNav, cameFromSideNav } from './side-nav.js';
 import { KIT, RULE_KINDS } from './kit-data.js';
 
 await initI18n();
-document.title = `${t('kit.title')}${t('site.titleSep')}Motion Lab`;
 initHeader();
 initSmooth();
 initCursor();
-initTooltips();
 magnetic('.site-header .icon-toggle');
 
-const hasGsap = !!window.gsap;
-if (hasGsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = Object.fromEntries(WORKS.map(w => [w.id, w]));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,10 +31,20 @@ const MODES = { html: 'htmlmixed', css: 'css', js: 'javascript' }; // 和作品�
 // 預覽的高度：元件本身＋上下留白（Toast 疊在右下角、提示框在按鈕上方，所以要多留一點）
 const HEIGHT = { button: 200, switch: 220, tabs: 240, tooltip: 200, toast: 320, accordion: 330, stepper: 240, field: 250 };
 
+// 分組：跟著來源練習的分類（和作品頁同一套用途分類），資料裡寫了 topic 就用資料的
+const topicOf = k => k.topic || byId[k.from[0]]?.topic || 'forms';
+// 側欄和上一個／下一個都照「分類 → 資料順序」排，兩邊才一致
+const ORDERED = TOPICS.flatMap(topic => KIT.filter(k => topicOf(k) === topic));
+
+// 網址：?c=<元件>；不存在的元件回到總覽，並提示一下
+const params = new URLSearchParams(location.search);
+const requested = params.get('c');
+const current = ORDERED.find(k => k.id === requested) || null;
+
 // ── 讀程式碼 ───────────────────────────────────
 const fetchText = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.text(); });
 const tokensP = fetchText('kit/tokens.css');
-const codeP = Object.fromEntries(KIT.map(k => [k.id, Promise.all(Object.entries(FILES).map(([l, f]) => fetchText(`kit/${k.id}/${f}`).then(s => [l, s.trimEnd()]))).then(Object.fromEntries)]));
+const codeOf = k => Promise.all(Object.entries(FILES).map(([l, f]) => fetchText(`kit/${k.id}/${f}`).then(s => [l, s.trimEnd()]))).then(Object.fromEntries);
 
 // 組成一個可以直接打開的 HTML：共用變數＋元件；預覽和「複製完整頁面」用的是同一份
 function buildPage(k, code, tokens, { forCopy = false } = {}) {
@@ -65,47 +74,7 @@ ${code.js}
 </html>`;
 }
 
-// ── 版面 ───────────────────────────────────────
-const examples = ids => ids.filter(id => byId[id]).map(id =>
-  `<a class="ex-link" href="work.html?id=${id}">${esc(pick(byId[id].short || byId[id].title))}</a>`).join('');
-
-document.getElementById('kitToc').innerHTML = KIT.map((k, i) =>
-  `<li><a href="#kit-${k.id}"><span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(pick(k.name))}</a></li>`).join('');
-
-document.getElementById('kitBody').innerHTML = KIT.map((k, i) => {
-  const name = pick(k.name);
-  return `
-  <section class="panel kit-section" id="kit-${k.id}" aria-labelledby="kit-${k.id}-title" data-id="${k.id}">
-    <div class="kit-head">
-      <h2 id="kit-${k.id}-title"><span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(name)}</h2>
-      <p class="kit-text">${esc(pick(k.text))}</p>
-      <p class="ex"><span class="ex-label">${t('kit.from')}</span>${examples(k.from)}</p>
-    </div>
-    <div class="kit-demo">
-      <iframe class="kit-frame" title="${esc(t('kit.previewLabel', { name }))}" style="height:${HEIGHT[k.id] || 240}px"></iframe>
-      <button class="btn btn-ghost btn-sm btn-icon kit-reset" type="button" aria-label="${esc(t('kit.reset'))}" data-tip="${esc(t('kit.reset'))}"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
-    </div>
-    <div class="kit-code">
-      <div class="panel-bar code-bar">
-        <div class="code-tabs" role="tablist" aria-label="${esc(t('kit.codeLabel', { name }))}">
-          ${Object.keys(FILES).map((l, j) => `<button type="button" role="tab" id="kit-${k.id}-tab-${l}" data-lang="${l}" aria-selected="${j === 2}" tabindex="${j === 2 ? 0 : -1}" aria-controls="kit-${k.id}-code">${LANG_NAMES[l]}</button>`).join('')}
-        </div>
-        <div class="panel-actions">
-          <button class="btn btn-ghost btn-sm kit-copy" type="button"><i class="ph-light ph-copy" aria-hidden="true"></i><span></span></button>
-          <button class="btn btn-primary btn-sm kit-copy-all" type="button"><i class="ph-light ph-file-html" aria-hidden="true"></i><span>${esc(t('kit.copyAll'))}</span></button>
-        </div>
-      </div>
-      <div class="editor-wrap" id="kit-${k.id}-code" role="tabpanel" aria-labelledby="kit-${k.id}-tab-js"></div>
-    </div>
-    <div class="kit-rules">${RULE_KINDS.map(kind => `
-      <div class="kit-rule" data-kind="${kind}">
-        <h3 class="label">${esc(t(`kit.rule.${kind}`))}</h3>
-        <ul>${k.rules[kind].map(r => `<li>${esc(pick(r)).replace(/(\d+(?:\.\d+)?\s?(?:秒|s)\b|expo 快出|expo out|back\.out\(\d\)|power2\.in|aria-[\w-]+(?:="[\w-]+")?|--[a-z][\w-]*|role="[\w/ ]+"|@media \(hover: hover\))/g, '<code>$1</code>')}</li>`).join('')}</ul>
-      </div>`).join('')}
-    </div>
-  </section>`;
-}).join('');
-
+// ── 共用：複製、讀屏訊息 ─────────────────────────
 const status = document.getElementById('status');
 const announce = msg => { status.textContent = ''; requestAnimationFrame(() => { status.textContent = msg; }); };
 async function copy(getText, what) {
@@ -117,28 +86,122 @@ async function copy(getText, what) {
     toast(msg); announce(msg);
   } catch { toast(t('work.copyFailed'), 'error'); announce(t('work.copyFailed')); }
 }
-document.getElementById('copyTokens').addEventListener('click', () => copy(() => tokensP, t('kit.copiedTokens')));
+const copyTokensBtn = () => `<button class="btn btn-ghost btn-sm" type="button" data-copy-tokens><i class="ph-light ph-copy" aria-hidden="true"></i><span>${esc(t('kit.copyTokens'))}</span></button>`;
 
-// ── 每個元件：分頁、複製、預覽 ─────────────────
-for (const sec of document.querySelectorAll('.kit-section')) {
-  const k = KIT.find(x => x.id === sec.dataset.id);
-  const tabs = [...sec.querySelectorAll('[role="tab"]')];
-  const wrap = sec.querySelector('.editor-wrap');
+// ── 側欄：「開始」（總覽）＋依用途分組的元件 ─────────
+initSideNav({
+  scrollKey: 'kitNavScroll',
+  onToggle: () => document.querySelectorAll('.CodeMirror').forEach(cm => cm.CodeMirror?.refresh()),
+  groups: [
+    { title: t('kit.start'), items: [{ href: 'kit.html', label: t('kit.overview'), current: !current, search: `${t('kit.overview')} overview tokens` }] },
+    ...TOPICS.map(topic => ({
+      title: t(`topic.${topic}`),
+      items: ORDERED.filter(k => topicOf(k) === topic).map(k => ({
+        href: `kit.html?c=${k.id}`, label: pick(k.name), current: k === current,
+        search: [k.name['zh-TW'], k.name.en, k.id, t(`topic.${topic}`)].join(' ')
+      }))
+    }))
+  ]
+});
+
+const view = document.getElementById('kitView');
+if (current) renderComponent(current); else renderOverview();
+initTooltips(); // 畫面產生之後才掃 data-tip
+document.addEventListener('click', e => { if (e.target.closest('[data-copy-tokens]')) copy(() => tokensP, t('kit.copiedTokens')); });
+reveal();
+
+// ═══ 總覽 ═══════════════════════════════════════
+function renderOverview() {
+  document.title = `${t('kit.title')}${t('site.titleSep')}Motion Lab`;
+  if (requested) history.replaceState(null, '', 'kit.html' + (params.has('lang') ? `?lang=${params.get('lang')}` : ''));
+  view.innerHTML = `
+    <div class="kit-head" id="top">
+      <h1 class="kit-title-lg">${esc(t('kit.title'))}</h1>
+      <p class="kit-lead">${esc(t('kit.lead'))}</p>
+      ${requested ? `<p class="kit-missing">${esc(t('kit.notFound'))}</p>` : ''}
+    </div>
+    <section class="panel kit-tokens" aria-labelledby="tokens-title">
+      <div>
+        <h2 class="label" id="tokens-title">${esc(t('kit.tokensTitle'))}</h2>
+        <p>${esc(t('kit.tokensText'))}</p>
+      </div>
+      ${copyTokensBtn()}
+    </section>
+    <p class="label kit-count">${esc(t('kit.count', { count: KIT.length }))}</p>
+    <ul class="kit-grid">${ORDERED.map(k => `
+      <li><a class="kit-card" href="kit.html?c=${k.id}">
+        <span class="kit-card-topic">${esc(t(`topic.${topicOf(k)}`))}</span>
+        <span class="kit-card-name">${esc(pick(k.name))}</span>
+        <span class="kit-card-text">${esc(pick(k.text))}</span>
+        <i class="ph-light ph-arrow-right kit-card-arrow" aria-hidden="true"></i>
+      </a></li>`).join('')}
+    </ul>`;
+}
+
+// ═══ 單一元件 ═══════════════════════════════════
+function renderComponent(k) {
+  const name = pick(k.name);
+  const topic = topicOf(k);
+  const i = ORDERED.indexOf(k);
+  const prev = ORDERED[i - 1], next = ORDERED[i + 1];
+  document.title = `${name}${t('site.titleSep')}${t('kit.title')}${t('site.titleSep')}Motion Lab`;
+  const examples = k.from.filter(id => byId[id]).map(id =>
+    `<a class="ex-link" href="work.html?id=${id}">${esc(pick(byId[id].short || byId[id].title))}</a>`).join('');
+  // 規則裡的秒數、ease、aria、變數名稱標成程式碼樣式
+  const rich = s => esc(s).replace(/(\d+(?:\.\d+)?\s?(?:秒|s)\b|expo 快出|expo out|back\.out\(\d\)|power2\.in|aria-[\w-]+(?:="[\w-]+")?|--[a-z][\w-]*|role="[\w/ ]+"|@media \(hover: hover\))/g, '<code>$1</code>');
+
+  view.innerHTML = `
+    <div class="kit-head" id="top">
+      <p class="kit-kicker"><a href="kit.html">${esc(t('kit.title'))}</a><span class="kicker-sep" aria-hidden="true">/</span><span>${esc(t(`topic.${topic}`))}</span></p>
+      <h1 class="kit-title">${esc(name)}</h1>
+      <p class="kit-text">${esc(pick(k.text))}</p>
+      <p class="ex"><span class="ex-label">${t('kit.from')}</span>${examples}</p>
+    </div>
+    <div class="kit-demo">
+      <iframe class="kit-frame" title="${esc(t('kit.previewLabel', { name }))}" style="height:${HEIGHT[k.id] || 240}px"></iframe>
+      <button class="btn btn-ghost btn-sm btn-icon kit-reset" type="button" aria-label="${esc(t('kit.reset'))}" data-tip="${esc(t('kit.reset'))}"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
+    </div>
+    <div class="kit-code">
+      <div class="panel-bar code-bar">
+        <div class="code-tabs" role="tablist" aria-label="${esc(t('kit.codeLabel', { name }))}">
+          ${Object.keys(FILES).map((l, j) => `<button type="button" role="tab" id="tab-${l}" data-lang="${l}" aria-selected="${j === 2}" tabindex="${j === 2 ? 0 : -1}" aria-controls="kitCode">${LANG_NAMES[l]}</button>`).join('')}
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-ghost btn-sm" type="button" id="copyBtn"><i class="ph-light ph-copy" aria-hidden="true"></i><span></span></button>
+          <button class="btn btn-primary btn-sm" type="button" id="copyAllBtn"><i class="ph-light ph-file-html" aria-hidden="true"></i><span>${esc(t('kit.copyAll'))}</span></button>
+        </div>
+      </div>
+      <div class="editor-wrap" id="kitCode" role="tabpanel" aria-labelledby="tab-js"></div>
+    </div>
+    <p class="kit-tokens-note"><span>${esc(t('kit.tokensNote'))}</span>${copyTokensBtn()}</p>
+    <div class="kit-rules">${RULE_KINDS.map(kind => `
+      <section class="kit-rule" data-kind="${kind}" aria-labelledby="rule-${kind}">
+        <h2 class="label" id="rule-${kind}">${esc(t(`kit.rule.${kind}`))}</h2>
+        <ul>${k.rules[kind].map(r => `<li>${rich(pick(r))}</li>`).join('')}</ul>
+      </section>`).join('')}
+    </div>
+    <nav class="pager" aria-label="${esc(t('kit.pagerLabel'))}">${
+      (prev ? `<a class="prev" href="kit.html?c=${prev.id}"><small class="label">← ${t('work.prev')}</small><span>${esc(pick(prev.name))}</span></a>` : '') +
+      (next ? `<a class="next" href="kit.html?c=${next.id}"><small class="label">${t('work.next')} →</small><span>${esc(pick(next.name))}</span></a>` : '')
+    }</nav>`;
+
+  const codeP = codeOf(k);
+  const frame = view.querySelector('.kit-frame');
+  const wrap = document.getElementById('kitCode');
+  const tabs = [...view.querySelectorAll('[role="tab"]')];
+  const copyBtn = document.getElementById('copyBtn');
+  let lang = 'js', docs = null;
+
   // 唯讀的 CodeMirror：配色、行號、字級和作品頁一樣（css/code.css）；每個分頁一份文件，切換時 swapDoc
-  const editor = window.CodeMirror ? CodeMirror(wrap, { lineNumbers: true, readOnly: true, tabSize: 2, lineWrapping: false, screenReaderLabel: t('kit.codeLabel', { name: pick(k.name) }) }) : null;
-  let docs = null;
-  const frame = sec.querySelector('.kit-frame');
-  const copyBtn = sec.querySelector('.kit-copy');
-  let lang = 'js';
-
+  const editor = window.CodeMirror ? CodeMirror(wrap, { lineNumbers: true, readOnly: true, tabSize: 2, lineWrapping: false, screenReaderLabel: t('kit.codeLabel', { name }) }) : null;
   const show = async () => {
-    const code = await codeP[k.id];
+    const code = await codeP;
     if (!editor) { wrap.textContent = code[lang]; return; }
     docs ??= Object.fromEntries(Object.keys(FILES).map(l => [l, CodeMirror.Doc(code[l], MODES[l])]));
     editor.swapDoc(docs[lang]);
   };
   const label = () => { copyBtn.querySelector('span').textContent = t('work.copy', { lang: LANG_NAMES[lang] }); };
-  const moveLine = slidingIndicator(sec.querySelector('.code-tabs'), b => b.getAttribute('aria-selected') === 'true', 16);
+  const moveLine = slidingIndicator(view.querySelector('.code-tabs'), b => b.getAttribute('aria-selected') === 'true', 16);
   const select = tab => {
     tabs.forEach(b => { const on = b === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     wrap.setAttribute('aria-labelledby', tab.id);
@@ -146,58 +209,32 @@ for (const sec of document.querySelectorAll('.kit-section')) {
     label(); show(); moveLine();
   };
   tabs.forEach(b => b.addEventListener('click', () => select(b)));
-  sec.querySelector('.code-tabs').addEventListener('keydown', e => {
+  view.querySelector('.code-tabs').addEventListener('keydown', e => {
     if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const next = tabs[(tabs.indexOf(document.activeElement) + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
-    next.focus(); select(next);
+    const nextTab = tabs[(tabs.indexOf(document.activeElement) + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+    nextTab.focus(); select(nextTab);
   });
   label(); show();
 
-  copyBtn.addEventListener('click', () => copy(async () => (await codeP[k.id])[lang], LANG_NAMES[lang]));
-  sec.querySelector('.kit-copy-all').addEventListener('click', () => copy(async () => buildPage(k, await codeP[k.id], await tokensP, { forCopy: true }), t('kit.copiedAll')));
+  copyBtn.addEventListener('click', () => copy(async () => (await codeP)[lang], LANG_NAMES[lang]));
+  document.getElementById('copyAllBtn').addEventListener('click', () => copy(async () => buildPage(k, await codeP, await tokensP, { forCopy: true }), t('kit.copiedAll')));
 
-  // 預覽：捲到附近才載入（8 個 iframe 一次載入會拖慢第一個畫面）
-  const load = async () => { frame.srcdoc = buildPage(k, await codeP[k.id], await tokensP); };
-  sec.querySelector('.kit-reset').addEventListener('click', load);
-  new IntersectionObserver((entries, io) => {
-    if (entries.some(e => e.isIntersecting)) { io.disconnect(); load(); }
-  }, { rootMargin: '300px 0px' }).observe(frame);
+  // 預覽：一頁只有一個元件，直接載入；重設＝重新載入
+  const load = async () => { frame.srcdoc = buildPage(k, await codeP, await tokensP); };
+  view.querySelector('.kit-reset').addEventListener('click', load);
+  load();
+  // 切換亮暗色：預覽跟著換（不用重新載入，元件的狀態保留）
+  document.addEventListener('themechange', () => { try { frame.contentDocument.documentElement.dataset.theme = theme(); } catch {} });
 }
 
-// 切換亮暗色：預覽跟著換（不用重新載入，元件的狀態保留）
-document.addEventListener('themechange', () => document.querySelectorAll('.kit-frame').forEach(f => {
-  try { f.contentDocument.documentElement.dataset.theme = theme(); } catch {}
-}));
-
-// ── 目錄：目前讀到哪一個就標起來（和動態規範頁相同：一條指示條用 y、scaleY 滑過去） ──
-{
-  const toc = document.getElementById('kitToc');
-  const links = [...toc.querySelectorAll('a')];
-  const bar = document.createElement('span');
-  bar.className = 'toc-bar';
-  bar.setAttribute('aria-hidden', 'true');
-  toc.append(bar);
-  let current = KIT[0].id;
-  const mark = (id, animate = true) => {
-    current = id;
-    links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === `#kit-${id}`));
-    const a = links.find(l => l.hasAttribute('aria-current'));
-    if (!a) return;
-    const to = { y: a.offsetTop, scaleY: a.offsetHeight / 100 };
-    if (!hasGsap) bar.style.transform = `translateY(${to.y}px) scaleY(${to.scaleY})`;
-    else if (!animate || reduce()) gsap.set(bar, to);
-    else gsap.to(bar, { ...to, duration: 0.5, ease: 'expo.out', overwrite: true });
-  };
-  if (window.ScrollTrigger) {
-    KIT.forEach(k => ScrollTrigger.create({
-      trigger: `#kit-${k.id}`, start: 'top 40%', end: 'bottom 40%',
-      onToggle: self => { if (self.isActive) mark(k.id); }
-    }));
-  }
-  mark(current, false);
-  new ResizeObserver(() => mark(current, false)).observe(toc);
+// ── 進場：和作品頁一樣短（約 0.6 秒）；從側欄換頁、減少動態時不播 ──
+function reveal() {
+  const fromSideNav = cameFromSideNav();
+  const ready = () => document.documentElement.classList.remove('reveal-pending');
+  if (fromSideNav || reduce() || !window.gsap) { ready(); return; }
+  gsap.from(view.children.length > 1 && current
+    ? [...view.querySelector('.kit-head').children, ...[...view.children].slice(1)]
+    : [...view.querySelector('.kit-head').children, ...[...view.children].slice(1, 3), ...view.querySelectorAll('.kit-grid li')],
+  { opacity: 0, y: 16, duration: 0.6, stagger: 0.04, ease: 'expo.out', clearProps: 'transform,opacity' });
+  ready();
 }
-
-pageReveal();
-// 程式碼是讀進來之後才填上的（每段會變高）：全部填好後重新量一次，目錄的位置才對得上
-Promise.allSettled(Object.values(codeP)).then(() => requestAnimationFrame(() => window.ScrollTrigger?.refresh()));

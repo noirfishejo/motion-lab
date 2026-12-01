@@ -4,11 +4,11 @@
 // 原始程式碼直接讀 works/<id>/ 的檔案；按「存回檔案」才會寫回（需用 tools/serve.py 開啟）
 // ═══════════════════════════════════════════════
 import { initI18n, t, pick, list, lang } from './i18n.js';
-import { WORKS, TOPICS, searchText, matches } from './works.js';
+import { WORKS, TOPICS, searchText } from './works.js';
 import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
 import { initCursor, initTooltips, magnetic, slidingIndicator, toast, copyText } from './interactions.js';
-import { addClearButton, renderEmpty, stopEmpty } from './search.js';
+import { initSideNav, cameFromSideNav } from './side-nav.js';
 import { isFavorite, toggleFavorite, stripDemo } from './favorites.js';
 
 // 三個程式碼檔案（放在最前面：下方的流程一開始就會用到）
@@ -230,93 +230,17 @@ function setupFullscreen() {
 // 寬螢幕（≥1280px）：固定在左側，內容往右讓位；開或關會記住，下次沿用（預設打開）
 // 較窄：蓋在畫面上方，點外面、按 Esc 就收起
 function setupWorksNav() {
-  const nav = document.getElementById('worksNav');
-  const toggle = document.getElementById('worksNavToggle');
-  const scrim = document.getElementById('worksNavScrim');
-  const wide = matchMedia('(min-width: 1280px)');
-  const behind = [document.getElementById('main'), document.querySelector('.site-footer')];
-
-  // 依主題分組，只列短名稱（參考 shadcn/ui 文件的側欄）
-  document.getElementById('worksNavList').innerHTML = TOPICS
-    .filter(topic => WORKS.some(w => w.topic === topic))
-    .map(topic => `
-      <div class="works-nav-group">
-        <h3>${t(`topic.${topic}`)}</h3>
-        <ul>${WORKS.filter(w => w.topic === topic).map(w => `
-          <li><a href="work.html?id=${w.id}"${w.id === id ? ' aria-current="page"' : ''} data-search="${escapeHtml(searchText(w, t(`topic.${w.topic}`)))}">${pick(w.short || w.title)}</a></li>`).join('')}
-        </ul>
-      </div>`).join('');
-
-  // 搜尋：輸入時即時篩選，沒有符合的分組整組藏起來
-  const search = document.getElementById('worksSearch');
-  const empty = document.getElementById('worksNavEmpty');
-  search.addEventListener('input', () => {
-    let any = false;
-    nav.querySelectorAll('.works-nav-group').forEach(group => {
-      let groupHit = false;
-      group.querySelectorAll('li').forEach(li => {
-        const hit = matches(li.firstElementChild.dataset.search, search.value);
-        li.hidden = !hit;
-        groupHit ||= hit;
-      });
-      group.hidden = !groupHit;
-      any ||= groupHit;
-    });
-    empty.hidden = any;
-    if (any) stopEmpty(empty);
-    else renderEmpty(empty, search.value.trim(), { compact: true, onPick: word => {
-      search.value = word;
-      search.dispatchEvent(new Event('input'));
-      search.focus();
-    } });
-  });
-  addClearButton(search, () => search.dispatchEvent(new Event('input')));
-  search.addEventListener('keydown', e => { if (e.key === 'Escape' && search.value) { search.value = ''; search.dispatchEvent(new Event('input')); e.stopPropagation(); } });
-
-  const remembered = () => { try { return localStorage.getItem('worksNav') !== 'closed'; } catch { return true; } };
-  const list = document.getElementById('worksNavList');
-  const set = (open, { focus = true, save = true, init = false, keyboard = false } = {}) => {
-    nav.classList.toggle('is-open', open);
-    toggle.setAttribute('aria-expanded', open);
-    const overlay = !wide.matches;
-    document.body.classList.toggle('nav-docked', open && !overlay);
-    scrim.hidden = !(open && overlay);
-    behind.forEach(el => { if (el) el.inert = open && overlay; }); // 蓋住時，後方內容不能被 Tab 到
-    if (save && !overlay) try { localStorage.setItem('worksNav', open ? 'open' : 'closed'); } catch {}
-    if (open && !init) nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
-    if (focus && !open) toggle.focus();
-    // 手機、平板打開側欄（蓋在畫面上）：焦點要留在側欄裡（後面的內容已經不能操作）
-    // 用鍵盤打開才直接進搜尋欄、可以馬上打字；用手指點開時聚焦側欄本身，不會跳出手機鍵盤蓋住列表、讓人滑不動
-    if (focus && open && overlay) {
-      if (keyboard) search.focus();
-      else { nav.tabIndex = -1; nav.focus({ preventScroll: true }); }
-    }
-    if (!init) requestAnimationFrame(() => editor?.refresh()); // 內容寬度直接改變（不補間），下一格就重新量編輯器尺寸
-    // 打開時：分組標題和連結依序浮出（GSAP）；背景遮罩淡入
-    if (open && !init && window.gsap && !reduceMotion()) {
-      gsap.fromTo(nav.querySelectorAll('.works-nav-search, .works-nav-group h3, .works-nav-group li'),
-        { x: -12, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, stagger: 0.015, ease: 'expo.out', clearProps: 'transform,opacity' });
-      if (overlay) gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' });
-    }
-  };
-
-  set(wide.matches && remembered(), { focus: false, save: false, init: true });
-  // 換頁時保留側欄的捲動位置，看起來像同一個側欄（不會跳回最上面）
-  try {
-    const y = sessionStorage.getItem('worksNavScroll');
-    if (y !== null) list.scrollTop = +y; else nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
-  } catch {}
-  list.addEventListener('click', e => {
-    // 從側欄換頁：記住側欄捲動位置，並讓下一頁跳過進場動畫（像在同一頁切換內容）
-    if (e.target.closest('a')) try { sessionStorage.setItem('worksNavScroll', list.scrollTop); sessionStorage.setItem('skipReveal', '1'); } catch {}
-  });
-  // 初始狀態畫好之後，才恢復側欄的開合動畫
-  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('nav-init', 'nav-preload')));
-  wide.addEventListener('change', e => set(e.matches && remembered(), { focus: false, save: false }));
-  toggle.addEventListener('click', e => set(!nav.classList.contains('is-open'), { keyboard: e.detail === 0 })); // detail 0＝用鍵盤（Enter／空白鍵）按的
-  scrim.addEventListener('click', () => set(false));
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && nav.classList.contains('is-open') && !wide.matches) set(false);
+  // 側欄本身在 js/side-nav.js（和動態元件包共用）；這裡只提供「依主題分組、只列短名稱」的資料
+  initSideNav({
+    scrollKey: 'worksNavScroll',
+    onToggle: () => editor?.refresh(), // 內容寬度改變：重新量編輯器尺寸
+    groups: TOPICS.map(topic => ({
+      title: t(`topic.${topic}`),
+      items: WORKS.filter(w => w.topic === topic).map(w => ({
+        href: `work.html?id=${w.id}`, label: pick(w.short || w.title), current: w.id === id,
+        search: searchText(w, t(`topic.${w.topic}`))
+      }))
+    }))
   });
 }
 
@@ -691,8 +615,7 @@ function setupToPreview() {
 
 // ── 進場動態 ─────────────────────────────────────
 function reveal() {
-  let fromSidebar = false;
-  try { fromSidebar = sessionStorage.getItem('skipReveal') === '1'; sessionStorage.removeItem('skipReveal'); } catch {}
+  const fromSidebar = cameFromSideNav();
   const ready = () => document.documentElement.classList.remove('reveal-pending');
   if (fromSidebar || reduceMotion() || !window.gsap || !window.SplitText) { ready(); return; }
   document.fonts.ready.then(() => {
