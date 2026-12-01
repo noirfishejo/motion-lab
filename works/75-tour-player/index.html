@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Product tour player with chapters</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <section class="player" aria-label="Product tour">
+      <!-- 導覽畫面：假的產品介面，只是示意（內容由下面的字幕說明，所以讀螢幕軟體略過） -->
+      <div class="screen" aria-hidden="true">
+        <div class="app-bar">
+          <span class="app-title">Projects</span>
+          <span class="btn btn-new"><i class="ph-light ph-plus"></i>New project</span>
+        </div>
+        <div class="app-body">
+          <p class="empty"><i class="ph-light ph-folder-simple-dashed"></i>No projects yet</p>
+          <article class="project">
+            <header class="project-head">
+              <strong>Website relaunch</strong>
+              <span class="members">
+                <span class="avatars"><i>AL</i><i>BK</i><i>CM</i></span>
+                <span class="count"><b>0</b> members</span>
+              </span>
+              <span class="btn btn-icon btn-invite"><i class="ph-light ph-user-plus"></i></span>
+              <span class="btn btn-share"><i class="ph-light ph-link-simple"></i><span class="label">Share</span></span>
+            </header>
+            <ul class="tasks">
+              <li><span>Design</span><span class="bar"><span class="fill"></span></span></li>
+              <li><span>Build</span><span class="bar"><span class="fill"></span></span></li>
+              <li><span>Content</span><span class="bar"><span class="fill"></span></span></li>
+            </ul>
+            <p class="overall"><b class="pct">0</b>% done</p>
+          </article>
+          <p class="toast"><i class="ph-light ph-check-circle"></i>Link copied</p>
+        </div>
+        <i class="ph-light ph-cursor cursor"></i>
+      </div>
+
+      <!-- 字幕：換章節時讀出來 -->
+      <div class="caption" aria-live="polite">
+        <p class="step"><span class="step-no">01</span> / 04</p>
+        <h1 class="caption-title">Start a project</h1>
+        <p class="caption-text">Name it and you are ready to go.</p>
+      </div>
+
+      <!-- 控制列：播放／暫停＋四個章節（點一下跳過去、按住左右拖可以拖進度） -->
+      <div class="controls">
+        <button class="play" type="button" aria-label="Play"><i class="ph-light ph-play" aria-hidden="true"></i></button>
+        <ol class="chapters" aria-label="Chapters">
+          <li><button type="button" data-label="create"><span class="track"><span class="track-fill"></span></span><span class="name">Create</span></button></li>
+          <li><button type="button" data-label="invite"><span class="track"><span class="track-fill"></span></span><span class="name">Invite</span></button></li>
+          <li><button type="button" data-label="track"><span class="track"><span class="track-fill"></span></span><span class="name">Track</span></button></li>
+          <li><button type="button" data-label="share"><span class="track"><span class="track-fill"></span></span><span class="name">Share</span></button></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "title": {
+    "zh-TW": "產品功能導覽播放器章節跳轉與拖曳進度",
+    "en": "Product tour player with chapter jumps and scrubbing"
+  },
+  "short": {
+    "zh-TW": "導覽播放器",
+    "en": "Tour player"
+  },
+  "summary": {
+    "zh-TW": "一段產品導覽分成四章：建立專案、邀請成員、追蹤進度、分享連結，整段是一條時間軸，每章開頭放一個標籤。點章節會快轉或倒轉到那一章再接著播，按住章節列左右拖可以拖進度，←／→ 換上一章、下一章。示範會播到第二章時跳到第三章，再倒回第二章。",
+    "en": "A four-chapter product tour — create a project, invite the team, track progress, share a link — built as one timeline with a label at each chapter. Clicking a chapter fast-forwards or rewinds to it and keeps playing, dragging along the chapter bar scrubs, and ←/→ step between chapters. The demo jumps from chapter two to three, then rewinds to two."
+  },
+  "topic": "overlays",
+  "tech": "Timeline",
+  "tags": [
+    "addLabel",
+    "tweenTo",
+    "currentLabel",
+    "nextLabel",
+    "previousLabel",
+    "scrub"
+  ],
+  "date": "2026-12-01",
+  "thumb": ".player",
+  "thumbAt": 3.9,
+  "useCases": [
+    "saas",
+    "launch",
+    "app"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "tl.addLabel('invite')",
+      "text": {
+        "zh-TW": "整段導覽只有一條時間軸，每章開頭放一個標籤。播放、暫停、跳章節、拖進度，全部都只是在移動這條時間軸的播放頭；章節的起訖時間也直接從 tl.labels 讀，改了動畫長短，章節列自動對得上。",
+        "en": "The whole tour is one timeline with a label at the start of each chapter. Play, pause, chapter jumps and scrubbing all just move its playhead, and chapter boundaries are read from tl.labels, so changing an animation's length keeps the chapter bar in sync."
+      }
+    },
+    {
+      "code": "tl.tweenTo('track', { duration: 0.8, ease: 'expo.inOut' })",
+      "text": {
+        "zh-TW": "tweenTo 建立一個補間，把播放頭從現在的位置快轉或倒轉到標籤，中間每一格都會畫出來。比起 seek 直接跳過去，看得到畫面一路長出來或收回去，比較知道發生了什麼。tweenTo 前先 pause()，到了再依使用者原本的狀態決定要不要接著播。",
+        "en": "tweenTo creates a tween that fast-forwards or rewinds the playhead to a label, rendering every frame on the way. Unlike seek, you see the UI build up or fold back, so the jump makes sense. Pause before tweenTo and decide on arrival whether to resume."
+      }
+    },
+    {
+      "code": "tl.previousLabel(tl.time() - 0.5)",
+      "text": {
+        "zh-TW": "nextLabel()／previousLabel() 從播放頭往後／往前找最近的標籤，← → 換章節就靠它們。往前時用「現在往前 0.5 秒」來找：章節才剛開始就回上一章，已經播了一段就回這一章開頭，和影音播放器的習慣一樣。",
+        "en": "nextLabel() / previousLabel() find the nearest label after or before the playhead, which drives ←/→. Searching back from half a second earlier means: just started a chapter → go to the previous one; partway in → go to this chapter's start, as media players do."
+      }
+    },
+    {
+      "code": "onUpdate: () => tl.currentLabel()",
+      "text": {
+        "zh-TW": "currentLabel() 是播放頭「目前或之前」最近的標籤，也就是現在在哪一章。每一格只在章節真的換了才改字幕、aria-current，所以播放、快轉、拖曳都走同一條更新路徑，不會有哪種操作忘了換字幕。",
+        "en": "currentLabel() is the nearest label at or before the playhead — the current chapter. The caption and aria-current only change when that changes, so playback, jumps and scrubbing share one update path and none forgets to switch the caption."
+      }
+    },
+    {
+      "code": "tl.time(timeAt(e.clientX))",
+      "text": {
+        "zh-TW": "拖進度時把手指的 x 換算成時間：每一段對應那一章的起訖，所以章節長短不同也對得上。移動不到 4px 當成點一下（跳章節），超過才開始拖。寬度改變時，游標要點的位置不一樣，所以記住播放頭、revert() 後重建時間軸。",
+        "en": "Scrubbing maps the pointer's x to time per segment, using each chapter's own start and end so uneven chapters still line up. Under 4px of movement counts as a click (chapter jump). On width change the cursor targets move, so the playhead is kept and the timeline is reverted and rebuilt."
+      }
+    }
+  ]
+}

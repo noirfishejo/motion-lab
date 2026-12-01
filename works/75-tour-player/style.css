@@ -1,0 +1,118 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+  --success: #4CC38A;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --success: #0B7354;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+
+.stage { min-height: 100vh; display: grid; align-content: center; width: min(100%, 640px); margin: 0 auto; padding: 20px clamp(16px, 4vw, 32px); }
+.player { display: grid; gap: 14px; }
+
+/* ── 導覽畫面（假的產品介面）── */
+.screen { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); font-size: 13px; }
+.app-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.app-title { font-weight: 500; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line-strong); white-space: nowrap; }
+.btn i { font-size: 15px; }
+.btn-new { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-icon { width: 28px; padding: 0; justify-content: center; }
+
+.app-body { position: relative; display: grid; min-height: 196px; padding: 12px; }
+.empty { grid-area: 1 / 1; place-self: center; display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.empty i { font-size: 18px; }
+.project { grid-area: 1 / 1; align-self: start; display: grid; gap: 12px; padding: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+.project-head { display: flex; align-items: center; gap: 8px; }
+.project-head strong { margin-right: auto; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.members { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.avatars { display: flex; }
+.avatars i { display: grid; place-items: center; width: 22px; height: 22px; margin-left: -4px; background: var(--surface); border: 1px solid var(--line-strong); font: 400 9px/1 "JetBrains Mono", monospace; font-style: normal; color: var(--text); }
+.avatars i:first-child { margin-left: 0; }
+
+.tasks { list-style: none; display: grid; gap: 8px; }
+.tasks li { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.bar { height: 4px; background: var(--line); }
+.fill { display: block; height: 100%; background: var(--accent-fg); transform-origin: left; }
+.overall { font-size: 12px; color: var(--muted); }
+.overall b { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--text); }
+
+.toast { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line-strong); }
+.toast i { font-size: 16px; color: var(--success); }
+
+/* 假游標：放在畫面左上角，位置全部由 GSAP 的 x／y 決定 */
+.cursor { position: absolute; left: 0; top: 0; font-size: 22px; color: var(--text); pointer-events: none; }
+
+/* ── 字幕 ── */
+.caption { display: grid; gap: 4px; min-height: 64px; }
+.step { font: 400 11px/1 "JetBrains Mono", monospace; color: var(--muted); }
+.step-no { color: var(--accent-fg); }
+.caption-title { font: 500 clamp(18px, 3.4vw, 22px)/1.2 "Poppins", sans-serif; letter-spacing: -0.01em; }
+.caption-text { font-size: 14px; color: var(--muted); }
+
+/* ── 控制列 ── */
+.controls { display: flex; align-items: flex-start; gap: 12px; }
+.play { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line-strong); background: none; cursor: pointer; font-size: 18px; }
+.play:hover { border-color: var(--text); }
+.play:focus-visible, .chapters button:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+/* 四段章節：每段的長條是那一章自己的進度；按住左右拖就是拖整段導覽的時間 */
+.chapters { flex: 1; min-width: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.chapters button { width: 100%; display: grid; gap: 8px; padding: 6px 0 4px; border: 0; background: none; text-align: left; cursor: pointer; }
+.track { display: block; height: 4px; background: var(--line-strong); overflow: hidden; }
+.track-fill { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.name { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chapters button:hover .name { color: var(--text); }
+.chapters button[aria-current="step"] .name { color: var(--text); }
+
+/* 窄螢幕：畫面裡的次要資訊收起來，四段章節還是一排 */
+@media (max-width: 460px) {
+  .stage { padding: 12px; }
+  .player { gap: 10px; }
+  .screen { font-size: 12px; }
+  .app-body { min-height: 176px; padding: 10px; }
+  .project { padding: 10px; gap: 10px; }
+  .count { display: none; }
+  .btn-share { width: 28px; padding: 0; justify-content: center; } /* 分享只留圖示，標題列才放得下 */
+  .btn-share .label { display: none; }
+  .tasks li { grid-template-columns: 52px 1fr; }
+  .caption { min-height: 56px; }
+  .caption-text { font-size: 13px; }
+  .name { font-size: 11px; }
+}
