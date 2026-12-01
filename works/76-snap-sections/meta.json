@@ -1,0 +1,72 @@
+{
+  "title": {
+    "zh-TW": "全螢幕分段捲動吸附到每一張",
+    "en": "Full-screen sections that snap on scroll"
+  },
+  "short": {
+    "zh-TW": "分段吸附",
+    "en": "Snap sections"
+  },
+  "summary": {
+    "zh-TW": "產品發表頁的四張全螢幕分段固定在畫面上，捲動時下一張用遮罩從下緣蓋上來，上一張的文字往上退。放開時照捲動方向吸到下一張或上一張，不會停在兩張中間；右側分頁點顯示目前第幾張，點一下捲過去。示範會自己捲到第二張、第三張。",
+    "en": "Four full-screen sections of a product launch stay pinned while the next one wipes up from the bottom edge and the previous copy lifts away. Release and it snaps to the next or previous section in the direction you scrolled — never stuck in between. Side dots show the current section and scroll to one on click. The demo scrolls to the second and third sections."
+  },
+  "topic": "scroll",
+  "tech": "ScrollTrigger",
+  "tags": [
+    "snap",
+    "labelsDirectional",
+    "pin",
+    "scrub",
+    "labelToScroll",
+    "ScrollToPlugin",
+    "clip-path"
+  ],
+  "date": "2026-12-01",
+  "markers": true,
+  "thumb": ".deck",
+  "thumbAt": 3.9,
+  "useCases": [
+    "launch",
+    "brand"
+  ],
+  "cost": "medium",
+  "costNote": "pin",
+  "notes": [
+    {
+      "code": "snap: { snapTo: 'labelsDirectional' }",
+      "text": {
+        "zh-TW": "放開後把捲動位置吸到時間軸的標籤上（每張到位的地方各放一個）。labelsDirectional 只往剛剛捲的方向吸：輕輕往下捲一點就到下一張，不會被拉回原本那張；用 'labels' 則是吸到最近的，捲不到一半會彈回去。",
+        "en": "On release, the scroll position snaps to a timeline label (one where each section settles). labelsDirectional only snaps in the direction you scrolled, so a small nudge down reaches the next section instead of springing back; plain 'labels' snaps to the nearest one, so less than halfway returns you."
+      }
+    },
+    {
+      "code": "duration: { min: 0.3, max: 0.8 }, delay: 0.08",
+      "text": {
+        "zh-TW": "吸附的時長給一個範圍：離目標近就快、遠就慢，不會短距離也拖很久。delay 是停下來多久才開始吸，太短會在手指或滾輪還在動時搶走控制，太長會讓人以為卡在中間。ease 用 power3.inOut，起步和到位都柔和。",
+        "en": "Give the snap duration a range so short distances settle fast and long ones take longer. delay is how long scrolling must stop before snapping: too short fights a moving wheel or finger, too long feels stuck between sections. power3.inOut softens both ends."
+      }
+    },
+    {
+      "code": "gsap.to(window, { scrollTo: st.labelToScroll('s2') })",
+      "text": {
+        "zh-TW": "labelToScroll 把時間軸上的標籤換算成實際的捲動位置，分頁點直接捲到那裡，不用自己算「第幾張 × 螢幕高」。版面或捲動長度改了也一樣準，因為 ScrollTrigger 重新計算後換算也跟著變。",
+        "en": "labelToScroll converts a timeline label into the actual scroll position, so the dots scroll right there without computing index × viewport height. It stays correct when the layout or scroll length changes, since it follows ScrollTrigger's own recalculation."
+      }
+    },
+    {
+      "code": "clipPath: 'inset(100% 0% 0% 0%)' → 'inset(0%)'",
+      "text": {
+        "zh-TW": "下一張用 clip-path 從下緣往上露出來，蓋在上一張上面。和移動整張比起來，背景不動、只有邊界往上推，比較像「翻到下一頁」；clip-path 只影響繪製，不會重新排版。交錯兩種底色，蓋上來的邊界才看得出來。",
+        "en": "The next section is revealed upward with clip-path over the previous one. Compared with sliding the whole panel, the background stays put and only the edge moves up, which reads as turning a page; clip-path only affects painting, not layout. Alternating backgrounds keep that edge visible."
+      }
+    },
+    {
+      "code": "slides.forEach((s, j) => (s.inert = j !== i))",
+      "text": {
+        "zh-TW": "四張疊在同一個位置，被蓋住的張還在 DOM 裡。設成 inert 後 Tab 不會跑到看不見的按鈕上；讀螢幕軟體也只讀目前那張。CSS 的 scroll-snap 也能吸附，但只有 GSAP 能讓吸附和換張的動畫用同一條時間軸、同一個 ease。",
+        "en": "All four sections overlap, so covered ones are still in the DOM. Making them inert keeps Tab off hidden buttons and screen readers on the current one. CSS scroll-snap can snap too, but only GSAP keeps the snap and the transition on one timeline with one ease."
+      }
+    }
+  ]
+}
