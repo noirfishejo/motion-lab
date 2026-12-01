@@ -238,9 +238,9 @@
   "kit.notFound": "That component doesn’t exist — here’s the full list.",
   "guide.search": "Search the guide",
   "kit.howTitle": "How to use",
-  "kit.how1": "Tokens: use “Copy tokens”, save it as tokens.css and load it once per page (or at your app’s entry). Editing that one file re-themes every colour and motion timing.",
-  "kit.how2": "Load GSAP and Phosphor Icons from the CDN, then paste the component’s HTML, CSS and JS. Anything marked data-k-… initialises itself, and a page can hold several of each.",
-  "kit.how3": "For control, call initXxx(element, options): it returns methods you can drive (for example tabs.select(2)); call destroy() before removing it. Options can also live in data-* attributes.",
+  "kit.how1": "Once per project: use “Copy tokens”, save it as tokens.css and load it at your entry with Phosphor Icons and GSAP. Editing tokens.css re-themes every colour and motion timing.",
+  "kit.how2": "Each component page has a “Usage” block: include that component’s style.css and script.js (saved from “Source”), then paste its HTML. Anything marked data-k-… initialises itself, a page can hold several, and options live in data-* attributes.",
+  "kit.how3": "For control (added later, switched from code), drop data-k-… and call initXxx(element, options): it returns methods you can drive (for example tabs.select(2)); call destroy() before removing it.",
   "kit.how4": "In React or Vue later, follow shadcn/ui: copy the component code into the project instead of installing a package. Import tokens.css once at the entry, call initXxx after the element mounts, and destroy() on unmount.",
   "kit.howReact": "React example",
   "toast.dismiss": "Dismiss",
@@ -270,5 +270,9 @@
   "kit.source": "Source",
   "kit.sourceHint": "Full HTML, CSS and JS — open it to save the files or edit",
   "kit.copySnippet": "Copy this snippet",
-  "kit.snippet": "Snippet"
+  "kit.snippet": "Snippet",
+  "kit.howC1": "Once per project: tokens, icons, GSAP",
+  "kit.howC2": "Each component: its own styles and script (defer: initialises after the HTML is parsed)",
+  "kit.howC3": "switch to the third tab from code",
+  "kit.howC4": "clean up before removing it"
 }
