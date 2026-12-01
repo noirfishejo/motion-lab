@@ -81,10 +81,11 @@ button { font: inherit; color: inherit; }
 .like[aria-pressed="true"], .like[aria-pressed="true"] i { color: var(--accent-fg); }
 .like:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
 
-/* 閃一下：一層淡色底蓋在列上，只動它的透明度（不改背景色） */
+/* 閃一下：剛儲存時，一層淡淡的成功色底亮一下再退掉（「黃色淡出」手法），文字和圖示留著，因為「已儲存」是目前的狀態
+   只動這一層的透明度（不改背景色） */
 .saved { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 14px; color: var(--muted); }
 .saved i { position: relative; font-size: 18px; color: var(--success); }
-.saved .flash { position: absolute; inset: 0; background: var(--surface-2); border: 1px solid var(--line-strong); opacity: 0; }
+.saved .flash { position: absolute; inset: 0; background: color-mix(in srgb, var(--success) 18%, transparent); border: 1px solid color-mix(in srgb, var(--success) 45%, transparent); opacity: 0; }
 .saved > :not(.flash) { position: relative; }
 
 .play-all { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); background: none; cursor: pointer; font-size: 14px; }
