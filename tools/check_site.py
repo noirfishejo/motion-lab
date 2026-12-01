@@ -8,6 +8,8 @@
 #   3. 設計規範：元件 CSS 不寫死顏色（tokens.css 以外）、沒有圓角、不用已移除的 token
 #   4. 連結：頁面裡連到的 .html 檔都存在
 #   5. 會動的圖示：資料裡用到的 icon 都有存在 icons/<名稱>-light.svg
+#   3d. 元件包：kit/<元件>/style.css 不寫死顏色、沒有圓角
+#   3e. 共用 token 一致：網站、元件包、每個練習的顏色變數數值相同；成功狀態不能用強調色
 #   6. 分享：顯示中的練習都有分享圖 og.jpg／og-en.jpg 和最新的分享頁 share/<練習>/；隱藏的練習沒有分享頁
 # 有問題時列出來並回傳 1；全部通過回傳 0
 # ═══════════════════════════════════════════════
@@ -94,6 +96,43 @@ zh_texts += [(str(p.relative_to(ROOT)), json.dumps(json.loads(p.read_text(encodi
 for name, text in zh_texts:
     m = JP.search(text)
     if m: bad(f'{name} 有日文字元「{m.group()}」（中文的分隔請用「·」）')
+
+# ── 3d. 元件包：元件的 CSS 只能用 kit/tokens.css 的變數，直角 ──
+for css in sorted((ROOT / 'kit').glob('*/style.css')):
+    for line_no, line in enumerate(css.read_text(encoding='utf-8').splitlines(), 1):
+        code = re.sub(r'/\*.*?\*/', '', line)
+        if re.search(r'#[0-9a-fA-F]{3,8}\b', code) or re.search(r'rgba?\(', code):
+            bad(f'{css.relative_to(ROOT)}:{line_no} 寫死顏色（請用 kit/tokens.css 的變數）')
+        m = re.search(r'border-radius:\s*([^;}]+)', code)
+        if m and m.group(1).strip() not in ('0', '0px'):
+            bad(f'{css.relative_to(ROOT)}:{line_no} 有圓角（全站直角）')
+
+# ── 3e. 共用 token 一致（DESIGN.md「狀態色怎麼用」）──
+#   網站 css/tokens.css 是標準；元件包 kit/tokens.css、每個練習 style.css 最上面的同名變數，深色、亮色數值都要一樣
+SHARED = ['--bg', '--surface', '--surface-2', '--line', '--line-strong', '--text', '--muted',
+          '--accent', '--accent-hover', '--accent-fg', '--success', '--warning', '--danger']
+def token_blocks(text):
+    """回傳 (深色, 亮色) 兩組 {變數: 值}：深色＝第一個 :root{…}，亮色＝[data-theme="light"] 的那一塊"""
+    text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
+    def grab(pattern):
+        m = re.search(pattern + r'\s*\{([^}]*)\}', text)
+        return {k: v.strip().upper() for k, v in re.findall(r'(--[\w-]+)\s*:\s*([^;]+);', m.group(1))} if m else {}
+    return grab(r'(?<![\w\]])\:root(?!\[)'), grab(r'\[data-theme="light"\]')
+site_dark, site_light = token_blocks((ROOT / 'css/tokens.css').read_text(encoding='utf-8'))
+others = [ROOT / 'kit/tokens.css'] + sorted((ROOT / 'works').glob('[0-9]*/style.css'))
+for f in others:
+    if not f.exists(): continue
+    dark, light = token_blocks(f.read_text(encoding='utf-8'))
+    for name in SHARED:
+        for mode, mine, site in (('深色', dark, site_dark), ('亮色', light, site_light)):
+            if name in mine and name in site and mine[name] != site[name]:
+                bad(f'{f.relative_to(ROOT)}：{mode} {name} 是 {mine[name]}，網站是 {site[name]}（css/tokens.css）')
+# 成功的「結果」用 --success，不用強調色（藍色代表可點、選中、進度）
+for css in sorted(list((ROOT / 'css').glob('*.css')) + list((ROOT / 'kit').glob('*/style.css')) + list((ROOT / 'works').glob('*/style.css'))):
+    for line_no, line in enumerate(css.read_text(encoding='utf-8').splitlines(), 1):
+        code = re.sub(r'/\*.*?\*/', '', line)
+        if re.search(r'(success|is-ok)\b[^{]*\{[^}]*color:\s*var\(--accent', code):
+            bad(f'{css.relative_to(ROOT)}:{line_no} 成功狀態用了強調色（改用 --success）')
 
 # ── 4. 連結 ──
 for f in list(ROOT.glob('*.html')) + list((ROOT / 'js').glob('*.js')):

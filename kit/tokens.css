@@ -13,7 +13,9 @@
   --accent-hover: #2B45F0;
   --accent-ink: #FFFFFF;
   --accent-fg: #6E83FF;   /* 深色底上的字和線：#1733E5 當字只有 2.4:1，看不清楚 */
+  /* 狀態色：只用在小面積的字、圖示、外框；結果成功 → success，失敗 → danger，提醒 → warning */
   --success: #4CC38A;
+  --warning: #F2B35A;
   --danger: #FF7A7A;
 
   /* 動態：expo 快出，時長分三級 */
@@ -36,6 +38,7 @@
   --muted: #62625D;
   --accent-fg: #1733E5;
   --success: #0B7354;
+  --warning: #8A5300;
   --danger: #C0262D;
 }
 

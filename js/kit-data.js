@@ -96,7 +96,7 @@ export const KIT = [
         L('不要用瀏覽器的 title：等太久、樣式不一致、觸控和鍵盤都看不到。', 'Not the native title attribute: slow, unstyled, invisible to touch and keyboard.')
       ],
       motion: [
-        L('第一次延遲 0.45 秒，出現 0.3 秒 expo 快出（透明度＋從 0.94 放大）；消失 0.15 秒。', 'First show waits 0.45s, then 0.3s expo out (fade + scale from 0.94); hide in 0.15s.'),
+        L('第一次延遲 0.45 秒，出現 0.3 秒 expo 快出（淡入＋往上 4px）；消失 0.15 秒。', 'First show waits 0.45s, then 0.3s expo out (fade in, rising 4px); hide in 0.15s.'),
         L('關掉 0.4 秒內移到別的按鈕：立刻顯示，位置 0.35 秒滑過去。', 'Within 0.4s of closing, the next one shows at once and glides over in 0.35s.')
       ],
       a11y: [
@@ -113,7 +113,8 @@ export const KIT = [
     rules: {
       use: [
         L('動作完成的回報（已儲存、已複製），不需要使用者處理。', 'Confirming something finished (saved, copied) that needs no response.'),
-        L('最多同時 3 則，再多就先收掉最舊的。', 'At most three at once; the oldest leaves first.')
+        L('最多同時 3 則，再多就先收掉最舊的。', 'At most three at once; the oldest leaves first.'),
+        L('圖示用狀態色：成功 --success、失敗 --danger、一般訊息 --accent-fg。', 'Colour the icon by status: --success, --danger, or --accent-fg for neutral info.')
       ],
       avoid: [
         L('不要放需要決定的事（刪除確認）：自動消失會讓人來不及看，改用對話框。', 'No decisions (like confirming a delete) — it times out; use a dialog.'),

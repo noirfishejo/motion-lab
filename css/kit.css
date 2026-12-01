@@ -40,28 +40,10 @@
 .kit-frame{display:block;width:100%;border:0}
 .kit-reset{position:absolute;top:8px;right:8px}
 
-/* 程式碼 */
+/* 程式碼：標題列、分頁、編輯器配色都在 css/code.css（和作品頁共用），這裡只決定高度 */
 .kit-code{border:1px solid var(--line);background:var(--surface);min-width:0}
-.kit-code-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding-right:8px;border-bottom:1px solid var(--line)}
-.kit-code .code-tabs{position:relative;display:flex} /* relative：滑動底線以這裡為基準 */
-.kit-code .code-tabs button{height:48px;padding:0 16px;font:400 13px/1 var(--font-mono);color:var(--muted);transition:color var(--dur-fast)}
-.kit-code .code-tabs button:hover,.kit-code .code-tabs button[aria-selected="true"]{color:var(--text)}
-.kit-code .code-tabs button:focus-visible{outline-offset:-4px}
-.kit-actions{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
-.kit-pre{max-height:360px;overflow:auto;padding:16px;font:400 13px/1.65 var(--font-mono);color:var(--text);tab-size:2}
-.kit-pre:focus-visible{outline-offset:-2px}
-@media (max-width:599px){
-  .kit-code-bar{padding:0 8px 0 0}
-  .kit-code .code-tabs{flex:1 1 100%;border-bottom:1px solid var(--line)}
-  .kit-actions{padding:6px 0 6px 8px}
-  .kit-pre{max-height:60svh;font-size:12px}
-}
-.tok-c{color:var(--syn-comment)}
-.tok-s{color:var(--syn-str)}
-.tok-k{color:var(--syn-key)}
-.tok-n{color:var(--syn-num)}
-.tok-t{color:var(--syn-tag)}
-.tok-a{color:var(--syn-attr)}
+.kit-code .editor-wrap .CodeMirror{height:360px}
+@media (max-width:599px){.kit-code .editor-wrap .CodeMirror{height:min(360px,60svh)}}
 
 /* 規則：四欄（寬）→ 兩欄 → 一欄 */
 .kit-rules{display:grid;gap:var(--grid-gap)}

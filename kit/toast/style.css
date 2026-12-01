@@ -8,7 +8,8 @@
 .k-toast-wrap { overflow: hidden; }
 .k-toast-wrap + .k-toast-wrap .k-toast { margin-top: 8px; }
 .k-toast { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line-strong); font-size: 14px; }
-.k-toast i { font-size: 18px; color: var(--accent-fg); }
+.k-toast i { font-size: 18px; color: var(--accent-fg); }      /* 一般訊息 */
+.k-toast[data-type="success"] i { color: var(--success); } /* 結果成功：綠色（藍色留給「可點、選中、進度」） */
 .k-toast[data-type="error"] i { color: var(--danger); }
 .k-toast span { flex: 1; }
 .k-toast-close { width: 28px; height: 28px; display: grid; place-items: center; color: var(--muted); }

@@ -33,7 +33,7 @@ export function initCursor() {
   let el = null, on = false;
 
   const setState = target => {
-    const native = !!target.closest('iframe, .CodeMirror, .kit-pre, input, textarea, select, .preview-frame');
+    const native = !!target.closest('iframe, .CodeMirror, input, textarea, select, .preview-frame');
     const card = !native && !!target.closest('.work-card');
     const link = !native && !card && !!target.closest('a, button, [role="tab"], [role="switch"], [role="option"], label, summary');
     root.classList.toggle('cursor-native', native);
