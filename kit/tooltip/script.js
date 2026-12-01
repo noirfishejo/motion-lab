@@ -23,7 +23,9 @@ function show(target, immediate) {
   if (open) return place(target, true);                       // 已經打開：滑過去
   const go = () => {
     open = true; tip.hidden = false; place(target, false);
-    if (!reduce) gsap.fromTo(tip, { opacity: 0, scale: 0.94, transformOrigin: '50% 100%' }, { opacity: 1, scale: 1, duration: 0.3, ease: 'expo.out' });
+    // 從下方 4px 往上浮到定位、淡入（提示框在按鈕上方，往上像是從按鈕冒出來）
+    const y = gsap.getProperty(tip, 'y');
+    if (!reduce) gsap.fromTo(tip, { opacity: 0, y: y + 4 }, { opacity: 1, y, duration: 0.3, ease: 'expo.out' });
   };
   const recent = gsap.ticker.time - closedAt < GRACE;          // 剛關掉：不用再等
   if (immediate || recent) go(); else wait = gsap.delayedCall(DELAY, go);

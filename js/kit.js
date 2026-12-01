@@ -28,6 +28,7 @@ const theme = () => document.documentElement.dataset.theme === 'light' ? 'light'
 
 const FILES = { html: 'markup.html', css: 'style.css', js: 'script.js' };
 const LANG_NAMES = { html: 'HTML', css: 'CSS', js: 'JS' };
+const MODES = { html: 'htmlmixed', css: 'css', js: 'javascript' }; // 和作品頁相同
 // 預覽的高度：元件本身＋上下留白（Toast 疊在右下角、提示框在按鈕上方，所以要多留一點）
 const HEIGHT = { button: 200, switch: 220, tabs: 240, tooltip: 200, toast: 320, accordion: 330, stepper: 240, field: 250 };
 
@@ -64,23 +65,6 @@ ${code.js}
 </html>`;
 }
 
-// ── 程式碼上色（只分幾類：註解、字串、關鍵字、數字、標籤、屬性；夠讀就好，不載入整套編輯器） ──
-const HL = {
-  js: /(?<c>\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(?<s>'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(?<k>const|let|function|return|if|else|new|true|false|null|of|in|for|await|async)\b|(?<n>\b\d+(?:\.\d+)?\b)/g,
-  css: /(?<c>\/\*[\s\S]*?\*\/)|(?<s>"[^"\n]*"|'[^'\n]*')|(?<a>--[\w-]+|(?<![\w-])[a-z-]+(?=\s*:(?!hover|focus|not|active|disabled|empty|root)))|(?<n>-?\b\d*\.?\d+(?:px|s|%|em|vh|vw|deg)?\b)/g,
-  html: /(?<c><!--[\s\S]*?-->)|(?<t><\/?[\w-]+|\/?>)|(?<a>\b[\w-]+(?==))|(?<s>"[^"]*")/g
-};
-const CLASS = { c: 'tok-c', s: 'tok-s', k: 'tok-k', n: 'tok-n', t: 'tok-t', a: 'tok-a' };
-function highlight(code, lang) {
-  let out = '', last = 0;
-  for (const m of code.matchAll(HL[lang])) {
-    const kind = Object.keys(m.groups).find(g => m.groups[g] !== undefined);
-    out += esc(code.slice(last, m.index)) + `<span class="${CLASS[kind]}">${esc(m[0])}</span>`;
-    last = m.index + m[0].length;
-  }
-  return out + esc(code.slice(last));
-}
-
 // ── 版面 ───────────────────────────────────────
 const examples = ids => ids.filter(id => byId[id]).map(id =>
   `<a class="ex-link" href="work.html?id=${id}">${esc(pick(byId[id].short || byId[id].title))}</a>`).join('');
@@ -102,21 +86,21 @@ document.getElementById('kitBody').innerHTML = KIT.map((k, i) => {
       <button class="btn btn-ghost btn-sm btn-icon kit-reset" type="button" aria-label="${esc(t('kit.reset'))}" data-tip="${esc(t('kit.reset'))}"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
     </div>
     <div class="kit-code">
-      <div class="kit-code-bar">
+      <div class="panel-bar code-bar">
         <div class="code-tabs" role="tablist" aria-label="${esc(t('kit.codeLabel', { name }))}">
           ${Object.keys(FILES).map((l, j) => `<button type="button" role="tab" id="kit-${k.id}-tab-${l}" data-lang="${l}" aria-selected="${j === 2}" tabindex="${j === 2 ? 0 : -1}" aria-controls="kit-${k.id}-code">${LANG_NAMES[l]}</button>`).join('')}
         </div>
-        <div class="kit-actions">
+        <div class="panel-actions">
           <button class="btn btn-ghost btn-sm kit-copy" type="button"><i class="ph-light ph-copy" aria-hidden="true"></i><span></span></button>
-          <button class="btn btn-ghost btn-sm kit-copy-all" type="button"><i class="ph-light ph-file-html" aria-hidden="true"></i><span>${esc(t('kit.copyAll'))}</span></button>
+          <button class="btn btn-primary btn-sm kit-copy-all" type="button"><i class="ph-light ph-file-html" aria-hidden="true"></i><span>${esc(t('kit.copyAll'))}</span></button>
         </div>
       </div>
-      <pre class="kit-pre" id="kit-${k.id}-code" role="tabpanel" aria-labelledby="kit-${k.id}-tab-js" tabindex="0" data-lenis-prevent><code></code></pre>
+      <div class="editor-wrap" id="kit-${k.id}-code" role="tabpanel" aria-labelledby="kit-${k.id}-tab-js"></div>
     </div>
     <div class="kit-rules">${RULE_KINDS.map(kind => `
       <div class="kit-rule" data-kind="${kind}">
         <h3 class="label">${esc(t(`kit.rule.${kind}`))}</h3>
-        <ul>${k.rules[kind].map(r => `<li>${esc(pick(r)).replace(/(\d+(?:\.\d+)?\s?(?:秒|s)\b|expo 快出|expo out|back\.out\(\d\)|power2\.in|aria-[\w-]+(?:="[\w-]+")?|role="[\w/ ]+"|@media \(hover: hover\))/g, '<code>$1</code>')}</li>`).join('')}</ul>
+        <ul>${k.rules[kind].map(r => `<li>${esc(pick(r)).replace(/(\d+(?:\.\d+)?\s?(?:秒|s)\b|expo 快出|expo out|back\.out\(\d\)|power2\.in|aria-[\w-]+(?:="[\w-]+")?|--[a-z][\w-]*|role="[\w/ ]+"|@media \(hover: hover\))/g, '<code>$1</code>')}</li>`).join('')}</ul>
       </div>`).join('')}
     </div>
   </section>`;
@@ -139,21 +123,25 @@ document.getElementById('copyTokens').addEventListener('click', () => copy(() =>
 for (const sec of document.querySelectorAll('.kit-section')) {
   const k = KIT.find(x => x.id === sec.dataset.id);
   const tabs = [...sec.querySelectorAll('[role="tab"]')];
-  const pre = sec.querySelector('.kit-pre');
+  const wrap = sec.querySelector('.editor-wrap');
+  // 唯讀的 CodeMirror：配色、行號、字級和作品頁一樣（css/code.css）；每個分頁一份文件，切換時 swapDoc
+  const editor = window.CodeMirror ? CodeMirror(wrap, { lineNumbers: true, readOnly: true, tabSize: 2, lineWrapping: false, screenReaderLabel: t('kit.codeLabel', { name: pick(k.name) }) }) : null;
+  let docs = null;
   const frame = sec.querySelector('.kit-frame');
   const copyBtn = sec.querySelector('.kit-copy');
   let lang = 'js';
 
   const show = async () => {
     const code = await codeP[k.id];
-    pre.firstElementChild.innerHTML = highlight(code[lang], lang);
-    pre.scrollTop = 0;
+    if (!editor) { wrap.textContent = code[lang]; return; }
+    docs ??= Object.fromEntries(Object.keys(FILES).map(l => [l, CodeMirror.Doc(code[l], MODES[l])]));
+    editor.swapDoc(docs[lang]);
   };
   const label = () => { copyBtn.querySelector('span').textContent = t('work.copy', { lang: LANG_NAMES[lang] }); };
   const moveLine = slidingIndicator(sec.querySelector('.code-tabs'), b => b.getAttribute('aria-selected') === 'true', 16);
   const select = tab => {
     tabs.forEach(b => { const on = b === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-    pre.setAttribute('aria-labelledby', tab.id);
+    wrap.setAttribute('aria-labelledby', tab.id);
     lang = tab.dataset.lang;
     label(); show(); moveLine();
   };

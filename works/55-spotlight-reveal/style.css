@@ -2,7 +2,7 @@
   color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
   --bg: #0B0D10;
   --surface: #14161A;
-  --surface-2: #1C1F24;
+  --surface-2: #1B1E23;
   --line: #23262B;
   --line-strong: #3B3E44;
   --text: #F0F0F0;
@@ -17,7 +17,7 @@
   color-scheme: light;
   --bg: #F5F5F2;
   --surface: #FFFFFF;
-  --surface-2: #EDEDE8;
+  --surface-2: #ECECE8;
   --line: #E0E0DB;
   --line-strong: #C4C4BE;
   --text: #141518;
