@@ -612,7 +612,9 @@ function setupShare() {
   document.getElementById('shareBtn').addEventListener('click', async () => {
     const base = location.hostname.endsWith('github.io') ? new URL('./', location.href).href : SITE;
     const url = `${base}share/${work.id}/${lang === 'en' ? 'en/' : ''}`;
-    try { await copyText(url); toast(t('work.shareCopied')); announce(t('work.shareCopied')); }
+    // 通知裡直接放這個練習的分享圖：貼到社群時會看到的就是這張
+    const image = `works/${work.id}/${lang === 'en' ? 'og-en' : 'og'}.jpg`;
+    try { await copyText(url); toast(t('work.shareCopied'), 'success', { image, detail: url.replace(/^https?:\/\//, '') }); announce(t('work.shareCopied')); }
     catch { toast(t('work.copyFailed'), 'error'); announce(t('work.copyFailed')); }
   });
 }
