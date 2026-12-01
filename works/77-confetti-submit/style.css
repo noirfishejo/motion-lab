@@ -1,0 +1,102 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-hover: #2B45F0; /* 實心按鈕滑過 */
+  --accent-fg: #6E83FF;
+  --success: #4CC38A;
+  --warning: #F2B35A;
+  --danger: #FF7A7A;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --success: #0B7354;
+  --warning: #8A5300;
+  --danger: #C0262D;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.tag { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--accent-fg); }
+
+/* 欄寬限制在畫面內：不然輸入框的預設寬度會把 grid 撐開，窄預覽會橫向溢出 */
+body { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.stage { width: min(440px, 100%); padding: 32px 16px; }
+
+/* 電子報訂閱卡片 */
+.card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 28px 24px; background: var(--surface); border: 1px solid var(--line); }
+.title { font: 500 22px/1.2 "Poppins", sans-serif; letter-spacing: -0.01em; }
+.lead { font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.label { font-size: 13px; color: var(--muted); }
+.row { display: flex; gap: 8px; }
+.input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font: 400 14px/1 "Inter Tight", sans-serif; transition: border-color 0.3s; }
+.input:hover { border-color: var(--muted); }
+.input:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -1px; border-color: transparent; }
+.input[aria-invalid="true"] { border-color: var(--danger); }
+
+/* 送出按鈕：文字放在一個「窗口」裡，換狀態時舊字往上捲走、新字從下面捲上來 */
+.submit { position: relative; flex: none; min-width: 124px; justify-content: center; overflow: hidden; }
+.face { display: inline-flex; align-items: center; gap: 6px; }
+.face + .face { position: absolute; inset: 0; justify-content: center; }
+.face i { font-size: 16px; }
+.spin { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.is-done .submit { pointer-events: none; }
+
+.status { min-height: 20px; font-size: 13px; color: var(--muted); }
+.status.is-error { color: var(--danger); }
+.status.is-ok { color: var(--success); }
+.again { justify-self: start; height: 32px; padding: 0 10px; margin-left: -10px; }
+.again:hover { background: var(--surface-2); }
+
+/* 彩帶：蓋在整個畫面上、不擋點擊；每一片是小長方形，從按鈕中間噴出來 */
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
+.piece { position: absolute; left: 0; top: 0; will-change: transform; }
+
+/* ── 按鈕：和作品集網站相同的規則（見 DESIGN.md「按鈕」）──
+   實心：滑過底色變亮｜外框：滑過外框和文字變主文字色｜無框：滑過出現淺色底
+   全部：按下縮成 0.97、停用 40% 透明 */
+.btn { height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; background: transparent; color: var(--text); font: 400 14px/1 "Inter Tight", sans-serif; cursor: pointer; transition: background-color 0.3s, border-color 0.3s, color 0.3s, transform 0.15s; }
+.btn-solid { background: var(--accent); color: #fff; }
+.btn-solid:hover { background: var(--accent-hover); }
+.btn-outline { border-color: var(--line-strong); color: var(--muted); }
+.btn-outline:hover { border-color: var(--text); color: var(--text); }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; transition: border-color 0.3s, color 0.3s, opacity 0.3s, transform 0.15s; }
+.icon-btn:hover { border-color: var(--text); color: var(--text); }
+.btn:active, .icon-btn:active { transform: scale(0.97); }
+.btn:disabled, .icon-btn:disabled, [aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+.btn:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

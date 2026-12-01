@@ -1,0 +1,62 @@
+{
+  "title": {
+    "zh-TW": "方塊落地壓扁再彈起",
+    "en": "Block squash and bounce on landing"
+  },
+  "short": {
+    "zh-TW": "落地壓扁",
+    "en": "Squash bounce"
+  },
+  "summary": {
+    "zh-TW": "三個方塊從同一個高度落下，並排比較：只用 bounce.out、用 CustomBounce 調彈性、再加上落地瞬間壓扁（變寬變矮）。點一條跑道重播那一個，或按 Drop all 一起落下；示範會一起放開。",
+    "en": "Three blocks fall from the same height side by side: bounce.out alone, CustomBounce with tuned strength, and CustomBounce plus a squash on every impact. Click a lane to replay it, or Drop all; the demo releases all three."
+  },
+  "topic": "graphics",
+  "tech": "CustomBounce",
+  "tags": [
+    "squash",
+    "squashID",
+    "CustomEase",
+    "transform-origin",
+    "bounce.out"
+  ],
+  "date": "2026-12-01",
+  "thumb": ".stage",
+  "thumbAt": 1.15,
+  "useCases": [
+    "brand",
+    "app"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "CustomBounce.create('drop', { strength, squash, squashID })",
+      "text": {
+        "zh-TW": "一次產生兩條 ease：drop 給位置（彈跳），drop-squash 給形變。drop-squash 平常是 0，每次撞到地板的瞬間衝到 1 再回來；兩條出自同一組設定，撞地和壓扁的時間保證對得上，不用自己算每一下彈跳在第幾秒（需要 CustomEase，3.13 起免費）。",
+        "en": "Creates two eases at once: drop for position (the bounce) and drop-squash for the deformation. drop-squash rests at 0 and spikes to 1 at every impact; built from the same settings, the hits and squashes always line up, with no timing math per bounce (needs CustomEase, free since 3.13)."
+      }
+    },
+    {
+      "code": "scaleX: 1.4, scaleY: 0.6, ease: 'drop-squash'",
+      "text": {
+        "zh-TW": "壓扁的那個 tween 和落下一樣長、一起開始，目標值就是「最扁的樣子」；ease 大部分時間是 0，所以方塊平常維持原狀，只在落地時變寬變矮。寬乘高大約維持不變（1.4 × 0.6 ≈ 0.84），看起來像體積被擠開，而不是縮小。",
+        "en": "The squash tween is as long as the fall and starts with it; its target is the flattest pose. The ease sits at 0 most of the time, so the block keeps its shape and only widens and flattens on impact. Width × height stays roughly constant (1.4 × 0.6 ≈ 0.84), so it reads as volume pushed aside, not shrinking."
+      }
+    },
+    {
+      "code": "transform-origin: 50% 100%",
+      "text": {
+        "zh-TW": "變形的基準點放在底部中間，壓扁時才會貼著地板往兩邊擠開；用預設的正中間，方塊會往上縮、看起來浮在地板上。",
+        "en": "Put the transform origin at the bottom center so the squash spreads along the floor; with the default center origin the block shrinks upward and seems to hover."
+      }
+    },
+    {
+      "code": "bounce.out vs CustomBounce",
+      "text": {
+        "zh-TW": "只要跳一下當作回饋（星等、按鈕）用 bounce.out 就夠，彈性固定、不用載外掛。要調整彈幾下、彈多高，或要有落地壓扁的「物體感」（吉祥物、掉落的圖示、遊戲化的獎勵）才用 CustomBounce；squash 太大會很卡通，產品介面裡 1.2～1.4 就好。",
+        "en": "For a quick hop as feedback (ratings, buttons), bounce.out is enough — fixed elasticity, no plugin. Use CustomBounce when you need to tune how many and how high the bounces are, or want a physical squash on landing (mascots, dropping icons, gamified rewards); a big squash looks cartoonish, so keep it around 1.2–1.4 in product UI."
+      }
+    }
+  ]
+}

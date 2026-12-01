@@ -53,6 +53,9 @@ body {
 .stage { width: min(720px, 100%); padding: 32px 16px; display: grid; gap: 16px; }
 .head { display: flex; align-items: center; justify-content: space-between; }
 .arrows { display: flex; gap: 8px; }
+/* Loop 開關：按下時外框和文字變強調色（「選取中」才用強調色） */
+.loop-btn { padding: 0 12px; }
+.loop-btn[aria-pressed="true"] { border-color: var(--accent-fg); color: var(--accent-fg); }
 
 .viewport { overflow: hidden; cursor: grab; outline-offset: 4px; }
 .viewport:active { cursor: grabbing; }

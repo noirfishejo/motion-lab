@@ -16,7 +16,7 @@
       setTimeout(show, 3000);
     })();
   </script>
-  <title>44 Draggable: Drag Carousel with Inertia</title>
+  <title>44 Draggable: Drag Carousel with Inertia and Loop</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
   <link rel="stylesheet" href="style.css">
@@ -26,6 +26,8 @@
     <div class="head">
       <span class="tag">drag carousel</span>
       <div class="arrows">
+        <!-- 切換「有頭有尾」和「無縫循環」：兩種寫法放在同一個練習裡比較 -->
+        <button type="button" class="btn btn-outline loop-btn" id="loop" aria-pressed="false"><i class="ph-light ph-infinity" aria-hidden="true"></i><span>Loop</span></button>
         <button type="button" class="icon-btn" id="prev" aria-label="Previous slide"><i class="ph-light ph-arrow-left"></i></button>
         <button type="button" class="icon-btn" id="next" aria-label="Next slide"><i class="ph-light ph-arrow-right"></i></button>
       </div>
