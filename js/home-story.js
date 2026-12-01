@@ -310,8 +310,10 @@ function initLatestCarousel(box) {
     onUpdate: self => render(toIndex(Math.min(1, self.progress * (slide() + innerHeight) / slide())))
   });
   // 鍵盤：Tab 到（畫面上藏起來的）卡片連結時，輪播捲到那一張
+  // 卡片本身藏起來了（寬度 0），焦點框看不到 → 改在輪播的縮圖上畫焦點框，鍵盤使用者才知道焦點在哪
   grid.addEventListener('focusin', e => {
     const i = [...grid.querySelectorAll('.latest-card')].indexOf(e.target.closest('.latest-card'));
-    if (i >= 0) window.scrollTo(0, st.start + slide() * (i + 0.5) / N);
+    if (i >= 0) { window.scrollTo(0, st.start + slide() * (i + 0.5) / N); carousel.classList.add('has-focus'); }
   });
+  grid.addEventListener('focusout', () => carousel.classList.remove('has-focus'));
 }

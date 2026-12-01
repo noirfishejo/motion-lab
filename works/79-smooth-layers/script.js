@@ -7,6 +7,12 @@ const SMOOTH_TOUCH = 0;  // 觸控裝置的平滑（0 = 用手機原生的捲動
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const toggle = document.getElementById('toggle');
 
+// 開關：狀態寫在 aria-checked（讀屏會唸「開關，開啟」），滑塊滑到另一邊
+function setSwitch(sw, on) {
+  sw.setAttribute('aria-checked', on);
+  gsap.to(sw.querySelector('.switch-thumb'), { x: on ? 16 : 0, duration: reduce ? 0 : 0.4, ease: 'expo.out', overwrite: true });
+}
+
 // 整頁交給 ScrollSmoother：捲軸照常是原生的，#smooth-content 用 transform 慢慢追上捲動位置
 // effects: true → HTML 裡的 data-speed、data-lag 自動生效，不用一個一個寫 ScrollTrigger
 const smoother = ScrollSmoother.create({
@@ -19,10 +25,13 @@ const smoother = ScrollSmoother.create({
 
 // 開關：比較「平滑」和「原生」捲動的手感（視差仍然有，只是不再延遲追上）
 if (reduce) toggle.hidden = true;
+gsap.set(toggle.querySelector('.switch-thumb'), { x: 16 }); // 一開始是開著的：滑塊直接放在右邊
 toggle.addEventListener('click', () => {
-  const on = toggle.getAttribute('aria-pressed') !== 'true';
-  toggle.setAttribute('aria-pressed', on);
-  smoother.smooth(on ? SMOOTH : 0);
+  const on = toggle.getAttribute('aria-checked') !== 'true';
+  setSwitch(toggle, on);
+  // 關掉時不能用 smooth(0)：建立之後才改成 0，內容就不再跟著捲軸移動（畫面卡住、捲不動）
+  // 給一個極小的秒數：看起來就是原生捲動，內容仍然每一格對齊捲軸
+  smoother.smooth(on ? SMOOTH : 0.001);
 });
 
 // #region demo（複製時會自動拿掉這一段：只是載入後自己播一次給你看）

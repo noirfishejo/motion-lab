@@ -38,8 +38,8 @@ function drop(lane) {
 }
 
 lanes.forEach(lane => lane.addEventListener('click', () => drop(lane)));
-// 三個一起落下（稍微錯開一點，眼睛才來得及比較）
-document.getElementById('dropAll').addEventListener('click', () => lanes.forEach((lane, i) => gsap.delayedCall(i * 0.12, () => drop(lane))));
+// 三個同時落下：起點、時間都一樣，差別只剩 ease，才看得出哪一條比較有重量
+document.getElementById('dropAll').addEventListener('click', () => lanes.forEach(lane => drop(lane)));
 
 // #region demo（複製時會自動拿掉這一段：只是載入後自己播一次給你看）
 // 一開始先停在高處（放在 context 外面：示範被取消時不會連它一起停在半空，而是下面一有操作就直接放開）

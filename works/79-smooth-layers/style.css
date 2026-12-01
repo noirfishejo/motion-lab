@@ -48,8 +48,18 @@ body {
 .tag { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--accent-fg); }
 
 /* 固定在畫面上的東西要放在 #smooth-wrapper 外面：wrapper 裡的內容整個被 transform 移動，position: fixed 會跟著跑 */
-.toggle { position: fixed; top: 12px; right: 12px; z-index: 5; background: var(--bg); }
-.toggle[aria-pressed="true"] { border-color: var(--accent-fg); color: var(--accent-fg); }
+.toggle { position: fixed; top: 12px; right: 12px; z-index: 5; padding: 0 12px; border: 1px solid var(--line); background: var(--bg); }
+
+/* 開關：「設定開／關」用 role="switch"，看滑塊在左右就知道現在的狀態（不用猜按鈕是不是按下去了）
+   滑塊位置交給 GSAP（CSS transition 會被縮圖工具跳過）；顏色直接換 */
+.switch { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: 400 14px/1 "Inter Tight", sans-serif; cursor: pointer; }
+.switch:hover { color: var(--text); }
+.switch:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.switch-track { position: relative; flex: none; width: 36px; height: 20px; border: 1px solid var(--line-strong); background: var(--bg); }
+.switch-thumb { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: var(--muted); }
+.switch[aria-checked="true"] { color: var(--text); }
+.switch[aria-checked="true"] .switch-track { background: var(--accent); border-color: var(--accent); }
+.switch[aria-checked="true"] .switch-thumb { background: #fff; }
 
 .intro { min-height: 82vh; display: grid; align-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; }
 .intro-title { font: 500 clamp(32px, 6vw, 64px)/1.08 "Poppins", sans-serif; letter-spacing: -0.03em; }

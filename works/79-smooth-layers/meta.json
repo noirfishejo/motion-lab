@@ -8,8 +8,8 @@
     "en": "Smooth layers"
   },
   "summary": {
-    "zh-TW": "整頁交給 ScrollSmoother：捲動停下後內容會慢慢追上，三欄用不同的 data-speed 錯開，圖片在框裡用 data-speed=\"auto\" 移動，文字每一行用 data-lag 晚一點跟上。右上角的 Smooth 可以切回原生捲動比較手感；示範會自己往下捲兩段。",
-    "en": "The whole page runs through ScrollSmoother: content eases to catch up after you stop scrolling, three columns drift at different data-speed values, the image moves inside its frame with data-speed=\"auto\", and each text line catches up later with data-lag. Toggle Smooth in the corner to compare with native scrolling; the demo scrolls down two sections."
+    "zh-TW": "整頁交給 ScrollSmoother：捲動停下後內容會慢慢追上，三欄用不同的 data-speed 錯開，圖片在框裡用 data-speed=\"auto\" 移動，文字每一行用 data-lag 晚一點跟上。右上角的 Smooth scroll 開關可以切回原生捲動比較手感；示範會自己往下捲兩段。",
+    "en": "The whole page runs through ScrollSmoother: content eases to catch up after you stop scrolling, three columns drift at different data-speed values, the image moves inside its frame with data-speed=\"auto\", and each text line catches up later with data-lag. Switch Smooth scroll off in the corner to compare with native scrolling; the demo scrolls down two sections."
   },
   "topic": "scroll",
   "tech": "ScrollSmoother",
@@ -64,6 +64,13 @@
       "text": {
         "zh-TW": "只有幾張圖要視差：用 ScrollTrigger＋scrub（「圖片視差」），不改頁面結構、最輕。整頁要平滑而且很多元素不同速度：ScrollSmoother。只要平滑捲動、不靠 GSAP（本站就是）：Lenis。平滑捲動只能選一個，兩個一起用會互搶捲動位置。觸控裝置預設關掉（smoothTouch: 0），手指拖動有延遲會覺得不跟手。",
         "en": "A few parallax images: ScrollTrigger + scrub (the Parallax practice) — no structural changes, lightest. A whole page that's smooth with many layered speeds: ScrollSmoother. Smooth scrolling only, without GSAP (as this site does): Lenis. Pick exactly one smooth scroller; two fight over the scroll position. Touch is off by default (smoothTouch: 0) because lag under a finger feels detached."
+      }
+    },
+    {
+      "code": "smoother.smooth(on ? 1 : 0.001)",
+      "text": {
+        "zh-TW": "執行中切回原生捲動不要寫 smooth(0)：建立之後才改成 0，內容就不再跟著捲軸移動，看起來像捲不動。給一個極小的秒數，手感就是原生捲動。一開始就不要平滑（例如減少動態）才在 create 時寫 smooth: 0。",
+        "en": "Don't switch back to native with smooth(0) at runtime: once created, setting 0 stops the content following the scrollbar, so the page looks frozen. A tiny duration feels native. Only pass smooth: 0 to create() when it should never be smooth (e.g. reduced motion)."
       }
     }
   ]

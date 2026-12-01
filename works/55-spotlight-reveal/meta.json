@@ -17,7 +17,7 @@
     "mask-image",
     "CSS variables",
     "radial-gradient",
-    "aria-pressed"
+    "role=switch"
   ],
   "date": "2026-11-25",
   "thumbAt": 1.6,
@@ -52,10 +52,10 @@
       }
     },
     {
-      "code": "<button aria-pressed>",
+      "code": "<button role=\"switch\">",
       "text": {
-        "zh-TW": "鍵盤和觸控沒有「游標停在上面」：按鈕把半徑放大到畫面對角線，一次露出全部標註。被遮住的上層設 aria-hidden，讀屏只唸下層的正文。",
-        "en": "Keyboard and touch have no hover: the button grows the radius to the diagonal and reveals everything. The masked layer is aria-hidden, so screen readers read only the real content."
+        "zh-TW": "鍵盤和觸控沒有「游標停在上面」：開關把半徑放大到畫面對角線，一次露出全部標註。用開關而不是一般按鈕，是因為它是「開著／關著」的設定，滑塊的位置一眼看得出狀態。被遮住的上層設 aria-hidden，讀屏只唸下層的正文。",
+        "en": "Keyboard and touch have no hover: the switch grows the radius to the diagonal and reveals everything. It's a switch rather than a plain button because it's an on/off setting — the thumb shows the state at a glance. The masked layer is aria-hidden, so screen readers read only the real content."
       }
     },
     {

@@ -47,9 +47,15 @@ build();
 
 document.getElementById('replay').addEventListener('click', () => intro?.restart());
 const toggle = document.getElementById('reduceToggle');
+
+// 開關：狀態寫在 aria-checked（讀屏會唸「開關，開啟」），滑塊滑到另一邊
+function setSwitch(sw, on) {
+  sw.setAttribute('aria-checked', on);
+  gsap.to(sw.querySelector('.switch-thumb'), { x: on ? 16 : 0, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.4, ease: 'expo.out', overwrite: true });
+}
 toggle.addEventListener('click', () => {
   forceReduce = !forceReduce;
-  toggle.setAttribute('aria-pressed', forceReduce);
+  setSwitch(toggle, forceReduce);
   build(); // 重建：上一個版本的動畫和樣式先還原，再用新的條件跑一次
 });
 

@@ -14,6 +14,12 @@ const loopBtn = document.getElementById('loop');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const n = slides.length;
 
+// 開關：狀態寫在 aria-checked（讀屏會唸「開關，開啟」），滑塊滑到另一邊
+function setSwitch(sw, on) {
+  sw.setAttribute('aria-checked', on);
+  gsap.to(sw.querySelector('.switch-thumb'), { x: on ? 16 : 0, duration: reduce ? 0 : 0.4, ease: 'expo.out', overwrite: true });
+}
+
 // Draggable 拖的是一個看不見的「代理」：它的 x 就是「捲到哪裡」（pos）
 // 畫面由 render() 依模式畫出來：有頭有尾 → 整條 track 移動；循環 → 每一張各自繞回來
 // 兩種模式共用同一個 pos，切換時畫面不會跳
@@ -128,7 +134,7 @@ function stepBy(dir) {
 // 切換模式
 function setLoop(on) {
   LOOP = on;
-  loopBtn.setAttribute('aria-pressed', on);
+  setSwitch(loopBtn, on);
   gsap.killTweensOf(proxy);
   drag.applyBounds(bounds());
   if (on) {

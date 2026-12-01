@@ -210,7 +210,8 @@ export function slidingIndicator(container, isActive, inset = 0) {
 const LIFETIME = 2.6;
 let stack;
 
-export function toast(message, type = 'success') {
+// media：{ image, detail, alt } → 通知上方多一張圖（例如分享連結的分享圖），下面一行小字（網址）；圖要看一下，所以停久一點
+export function toast(message, type = 'success', media) {
   if (!stack) {
     stack = document.createElement('ol');
     stack.className = 'toasts';
@@ -222,6 +223,28 @@ export function toast(message, type = 'success') {
   wrap.className = 'toast-wrap';
   wrap.innerHTML = `<div class="toast" data-type="${type}"><i class="ph-light ${icon}"></i><span></span></div>`;
   wrap.querySelector('span').textContent = message;
+  const life = media ? LIFETIME + 2 : LIFETIME;
+  if (media) {
+    const card = wrap.firstElementChild;
+    card.classList.add('toast-media');
+    // 圖先佔好位置（1200×630 的比例、純色底），載入後才淡入；讀不到就整塊拿掉，只留文字
+    const fig = document.createElement('figure');
+    fig.className = 'toast-figure';
+    const img = new Image();
+    img.alt = media.alt || '';
+    img.decoding = 'async';
+    img.onload = () => { if (window.gsap && !reduce()) gsap.fromTo(img, { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' }); };
+    img.onerror = () => fig.remove();
+    img.src = media.image;
+    fig.append(img);
+    card.prepend(fig);
+    if (media.detail) {
+      const small = document.createElement('small');
+      small.className = 'toast-detail';
+      small.textContent = media.detail;
+      card.append(small);
+    }
+  }
   stack.append(wrap);
 
   const remove = () => {
@@ -234,9 +257,9 @@ export function toast(message, type = 'success') {
     gsap.timeline()
       .from(wrap, { height: 0, duration: 0.4, ease: 'expo.out' })
       .from(wrap.firstElementChild, { y: 20, opacity: 0, duration: 0.45, ease: 'expo.out' }, 0);
-    gsap.delayedCall(LIFETIME, remove);
+    gsap.delayedCall(life, remove);
   } else {
-    setTimeout(remove, LIFETIME * 1000);
+    setTimeout(remove, life * 1000);
   }
 }
 

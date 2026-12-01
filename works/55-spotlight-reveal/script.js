@@ -5,6 +5,12 @@ const FOLLOW = 0.35;  // 光圈跟上游標要幾秒：越大越「拖」
 const spot = document.getElementById('spot');
 const specs = spot.querySelector('.specs');
 const toggle = document.getElementById('toggle');
+
+// 開關：狀態寫在 aria-checked（讀屏會唸「開關，開啟」），滑塊滑到另一邊
+function setSwitch(sw, on) {
+  sw.setAttribute('aria-checked', on);
+  gsap.to(sw.querySelector('.switch-thumb'), { x: on ? 16 : 0, duration: reduce ? 0 : 0.4, ease: 'expo.out', overwrite: true });
+}
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dur = s => (reduce ? 0 : s);
 
@@ -37,8 +43,7 @@ spot.addEventListener('pointerleave', () => { if (!allOn) closeLight(); });
 // 全部打開：光圈從畫面中間放大到蓋住整塊（半徑 = 對角線）
 toggle.addEventListener('click', () => {
   allOn = !allOn;
-  toggle.setAttribute('aria-pressed', allOn);
-  toggle.querySelector('span').textContent = allOn ? 'Hide specs' : 'Show all specs';
+  setSwitch(toggle, allOn);
   if (allOn) {
     gsap.set(specs, { '--x': spot.clientWidth / 2, '--y': spot.clientHeight / 2 });
     openLight(Math.hypot(spot.clientWidth, spot.clientHeight));
