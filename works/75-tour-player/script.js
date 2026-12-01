@@ -25,6 +25,7 @@ const stepNo = $('.step-no'), capTitle = $('.caption-title'), capText = $('.capt
 
 let tl;          // 整段導覽的時間軸
 let jump;        // 正在進行的 tweenTo（快轉／倒轉）
+let target = null; // 正在快轉過去的那一章（連按 → 時從這裡往後算，不是從快轉途中的播放頭）
 let wantPlay = false; // 使用者想不想讓它播（快轉、拖曳結束後依這個決定要不要接著播）
 let current = -1;     // 目前在第幾章
 
@@ -123,6 +124,7 @@ function goTo(label) {
   stopJump();
   tl.pause();
   wantPlay = true; // 點章節就是想看那一章：到了接著播
+  target = label;
   if (reduce) { tl.seek(label).play(); syncPlayBtn(); return; } // 減少動態：直接跳過去
   jump = tl.tweenTo(label, { duration: JUMP, ease: JUMP_EASE, onComplete: () => { jump = null; if (wantPlay) tl.play(); } });
   syncPlayBtn();
@@ -133,7 +135,7 @@ playBtn.addEventListener('click', () => (wantPlay ? pause() : play()));
 // ── 章節列：點一下跳章節；按住左右拖就是拖進度 ──
 // 拖曳時把 x 換算成時間：每一段對應那一章的起訖，所以章節長短不同也對得上
 const row = $('.chapters');
-let drag = null; // { x, resume, moved }
+let drag = null; // { x, btn, resume, moved }
 function timeAt(clientX) {
   const items = chapterBtns.map(b => b.getBoundingClientRect());
   const b = bounds();
@@ -143,36 +145,49 @@ function timeAt(clientX) {
   return b[i][0] + gsap.utils.clamp(0, 1, (clientX - r.left) / r.width) * (b[i][1] - b[i][0]);
 }
 row.addEventListener('pointerdown', e => {
-  drag = { x: e.clientX, resume: wantPlay, moved: false };
-  row.setPointerCapture(e.pointerId);
+  if (e.button !== 0) return;
+  drag = { x: e.clientX, btn: e.target.closest('button'), resume: wantPlay, moved: false };
 });
 row.addEventListener('pointermove', e => {
   if (!drag) return;
   if (!drag.moved && Math.abs(e.clientX - drag.x) < 4) return; // 移動不到 4px 當成點一下
-  if (!drag.moved) { drag.moved = true; stopJump(); tl.pause(); }
+  if (!drag.moved) {
+    drag.moved = true; stopJump(); tl.pause();
+    // 確定是拖曳才抓住游標（拖出章節列也跟得到）
+    // 注意：一按下就抓的話，瀏覽器會把「點一下」的 click 也算在章節列上，按鈕自己收不到
+    row.setPointerCapture(e.pointerId);
+  }
   tl.time(timeAt(e.clientX)); // 直接設定播放頭：手指在哪、畫面就在哪
 });
 row.addEventListener('pointerup', () => {
-  if (drag && drag.moved) {
+  if (!drag) return;
+  if (drag.moved) {
     wantPlay = drag.resume;
     if (wantPlay && tl.progress() < 1) tl.play();
     syncPlayBtn();
+  } else if (drag.btn) {
+    goTo(drag.btn.dataset.label); // 點一下：跳到按下去的那一章
   }
-  setTimeout(() => (drag = null)); // 等 click 事件判斷完再清掉
+  drag = null;
 });
 row.addEventListener('pointercancel', () => (drag = null));
-chapterBtns.forEach(btn => btn.addEventListener('click', () => {
-  if (drag && drag.moved) return; // 剛剛是拖曳，不是點一下
-  goTo(btn.dataset.label);
-}));
+// 鍵盤（Tab 到章節按 Enter／空白鍵）：click 的 detail 是 0；滑鼠和觸控在上面的 pointerup 處理過了
+chapterBtns.forEach(btn => btn.addEventListener('click', e => { if (e.detail === 0) goTo(btn.dataset.label); }));
 
 // ── 鍵盤：←／→ 上一章、下一章，空白鍵播放／暫停 ──
-// nextLabel()／previousLabel()：從播放頭往後／往前找最近的標籤
+// nextLabel()／previousLabel()：從某個時間往後／往前找最近的標籤
+// 正在快轉時，從「要去的那一章」往後／往前算，連按 → 才會一章一章往後跳（不然快轉途中又找到同一章）
 // 往前用「現在往前 0.5 秒」來找：章節才剛開始就回上一章，已經播了一段就回到這一章開頭（和影音播放器一樣）
 addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight') { const next = tl.nextLabel(); if (next) { e.preventDefault(); goTo(next); } }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(tl.previousLabel(tl.time() - 0.5) || 'create'); }
-  else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); wantPlay ? pause() : play(); }
+  const jumping = !!jump; // 不用 isActive()：快轉剛建立、還沒畫第一格時它是 false，連按就會又找到同一章
+  if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    const next = tl.nextLabel(jumping ? tl.labels[target] : tl.time());
+    if (next) goTo(next);
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    goTo(tl.previousLabel(jumping ? tl.labels[target] : tl.time() - 0.5) || 'create');
+  } else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); wantPlay ? pause() : play(); }
 });
 
 // ── 版面寬度變了：游標要去的位置跟著變，所以保留播放頭、重建時間軸 ──
