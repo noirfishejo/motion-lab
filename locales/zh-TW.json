@@ -235,5 +235,6 @@
   "kit.start": "開始",
   "kit.tokensNote": "這個元件的 CSS 用到共用變數，第一次用之前先貼一次到你的專案。",
   "kit.pagerLabel": "上一個／下一個元件",
-  "kit.notFound": "找不到這個元件，先看看全部的元件。"
+  "kit.notFound": "找不到這個元件，先看看全部的元件。",
+  "guide.search": "搜尋規範"
 }

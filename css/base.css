@@ -303,7 +303,7 @@ html.lenis,html.lenis body{height:auto}
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 
-/* ── 工具／規範頁共用版面（動態規範 guide.html、Ease 實驗室 ease.html）──
+/* ── 工具頁版面（Ease 實驗室 ease.html；動態規範的 .page-head、.panel 也用這裡的樣式）──
    標題橫跨整頁；電腦版左邊 300px 的側欄面板固定在畫面上，右邊是一個個有框線的面板，撐滿剩下的寬度 */
 .page-grid{padding-top:calc(var(--header-h) + 40px);display:grid;gap:24px}
 .page-head{display:grid;gap:12px}

@@ -10,6 +10,7 @@ import { WORKS } from './works.js';
 import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
 import { initCursor, initTooltips, magnetic, pageReveal } from './interactions.js';
+import { initSideNav } from './side-nav.js';
 import { SECTIONS, PRINCIPLES, EASES, DURATIONS, STAGGER, COSTS, CSS_OR_GSAP, CHECKLIST, REDUCED } from './guide-data.js';
 
 await initI18n();
@@ -128,8 +129,17 @@ const RENDER = {
 };
 
 document.getElementById('guideBody').innerHTML = SECTIONS.map((s, i) => section(s, i, RENDER[s.id]())).join('');
-document.getElementById('guideToc').innerHTML = SECTIONS.map((s, i) =>
-  `<li><a href="#${s.id}"><span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(pick(s.title))}</a></li>`).join('');
+// 目錄放在左邊的側欄（和作品頁、元件包同一套）：搜尋也比對每一節裡的小標（例如 ease 名稱），打「expo」會找到「Ease 怎麼選」
+const sideNav = initSideNav({
+  scrollKey: 'guideNavScroll',
+  groups: [{
+    title: t('guide.toc'),
+    items: SECTIONS.map((s, i) => ({
+      href: `#${s.id}`, label: pick(s.title), current: i === 0,
+      search: [s.title['zh-TW'], s.title.en, ...[...document.querySelectorAll(`#${s.id} h3`)].map(h => h.textContent)].join(' ')
+    }))
+  }]
+});
 pageReveal(); // 進場：和作品頁相同（標題、側欄浮上來，面板捲到時一批一批浮出）
 
 // ── Ease 曲線：直接取樣 GSAP 的 ease 畫出來（elastic、back 會超出方框，所以 y 不裁切） ──
@@ -236,32 +246,10 @@ document.querySelector('.stagger-total').textContent = t('guide.total', { s: (ST
   });
 }
 
-// ── 目錄：目前讀到哪一節就標起來（電腦版目錄固定在左邊） ──
-// 左邊只有一條指示條，量出目前那一項的位置和高度，用 y 和 scaleY 滑過去（同首頁篩選列底線的做法，改成直的）
-{
-  const toc = document.getElementById('guideToc');
-  const links = [...toc.querySelectorAll('a')];
-  const bar = document.createElement('span');
-  bar.className = 'toc-bar';
-  bar.setAttribute('aria-hidden', 'true');
-  toc.append(bar);
-  let current = null;
-  const mark = (id, animate = true) => {
-    current = id;
-    links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === `#${id}`));
-    const a = links.find(l => l.hasAttribute('aria-current'));
-    if (!a) return;
-    const to = { y: a.offsetTop, scaleY: a.offsetHeight / 100 }; // CSS 裡指示條本身高 100px
-    if (!hasGsap) bar.style.transform = `translateY(${to.y}px) scaleY(${to.scaleY})`;
-    else if (!animate || reduced) gsap.set(bar, to);
-    else gsap.to(bar, { ...to, duration: 0.5, ease: 'expo.out', overwrite: true });
-  };
-  if (window.ScrollTrigger) {
-    SECTIONS.forEach(s => ScrollTrigger.create({
-      trigger: `#${s.id}`, start: 'top 40%', end: 'bottom 40%',
-      onToggle: self => { if (self.isActive) mark(s.id); }
-    }));
-  }
-  mark(SECTIONS[0].id, false);
-  new ResizeObserver(() => mark(current, false)).observe(toc);
+// ── 目錄：目前讀到哪一節，側欄就標到哪一項 ──
+if (window.ScrollTrigger) {
+  SECTIONS.forEach(sec => ScrollTrigger.create({
+    trigger: `#${sec.id}`, start: 'top 40%', end: 'bottom 40%',
+    onToggle: self => { if (self.isActive) sideNav.setCurrent(`#${sec.id}`); }
+  }));
 }
