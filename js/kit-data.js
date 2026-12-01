@@ -286,7 +286,7 @@ export const KIT = [
     topic: 'overlays',
     name: L('指令面板', 'Command palette'),
     text: L('⌘K 打開，輸入即篩選，一塊高亮底色跟著 ↑／↓ 滑動；Enter 開啟、Esc 關閉。網站頁首的全站搜尋就是它。', 'Opens with ⌘K, filters as you type, and one highlight glides with ↑/↓; Enter opens, Esc closes. It powers this site’s header search.'),
-    from: ['24-dropdown', '59-search-expand'],
+    from: ['80-command-palette', '24-dropdown'],
     rules: {
       use: [
         L('東西很多、知道名字就想直接跳過去的地方：全站搜尋、切換頁面、常用動作。', 'When there’s a lot and people know what they want: site search, jumping between pages, frequent actions.'),

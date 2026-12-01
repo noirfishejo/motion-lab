@@ -1,0 +1,71 @@
+{
+  "title": {
+    "zh-TW": "指令面板輸入即篩選、高亮滑動",
+    "en": "Command palette with live filter and gliding highlight"
+  },
+  "short": {
+    "zh-TW": "指令面板",
+    "en": "Command palette"
+  },
+  "summary": {
+    "zh-TW": "按 ⌘K（Ctrl+K）或搜尋按鈕打開指令面板：面板從上方浮下來，輸入即篩選，整組沒有結果的分組一起藏起來；一塊高亮底色跟著 ↑／↓ 和滑鼠滑動，Enter 換頁或執行動作、Esc 關閉。示範會打開面板、往下移兩項，再打「set」篩出 Settings 並按 Enter。",
+    "en": "Press ⌘K (Ctrl+K) or the search button: the palette drops in from above, filters as you type and hides groups with no matches, while one highlight glides with ↑/↓ and the pointer. Enter switches page or runs an action, Esc closes. The demo opens it, moves down twice, types “set” to narrow it to Settings and presses Enter."
+  },
+  "topic": "overlays",
+  "tech": "Tween",
+  "tags": [
+    "quickTo",
+    "stagger",
+    "role=\"combobox\"",
+    "aria-activedescendant",
+    "keyboard shortcut",
+    "inert"
+  ],
+  "date": "2026-12-01",
+  "thumb": ".panel",
+  "thumbAt": 1.6,
+  "useCases": [
+    "saas",
+    "app",
+    "content"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "gsap.quickTo(hl, 'y', { duration: FOLLOW, ease: 'expo.out' })",
+      "text": {
+        "zh-TW": "整個列表只有一塊高亮底色，quickTo 每次只改目標值：連按方向鍵、滑鼠快速掃過，都是同一個補間在追，不會一直新建補間。高度也用 quickTo，選項高度不同時一起對齊。",
+        "en": "The whole list has a single highlight and quickTo only updates its target, so holding an arrow key or sweeping the pointer keeps one tween chasing instead of spawning new ones. Height gets its own quickTo, so options of different heights line up too."
+      }
+    },
+    {
+      "code": "moveY(y, y)",
+      "text": {
+        "zh-TW": "quickTo 的第二個參數是起點：起點等於終點就是「直接放在那裡」。打字篩選時結果已經換了一批，高亮直接跳到第一個結果；只有方向鍵、滑鼠移動才滑過去，眼睛才知道「是同一個東西在移動」。",
+        "en": "quickTo’s second argument is the start value; passing the same value places it instantly. Filtering replaces the results, so the highlight jumps straight to the first one; only arrow keys and pointer moves glide, which is when the eye should read it as one thing moving."
+      }
+    },
+    {
+      "code": "input.setAttribute('aria-activedescendant', o.id)",
+      "text": {
+        "zh-TW": "焦點一直留在輸入框（role=\"combobox\"），目前這一項用 aria-activedescendant 指給讀屏：方向鍵換項目時不用把焦點移走，打字也不會被打斷。選項不在 Tab 順序裡，Tab 也被攔下，面板就是「一個輸入框」。",
+        "en": "Focus stays in the input (role=\"combobox\") and aria-activedescendant tells screen readers which option is current, so arrow keys never move focus and typing is never interrupted. Options aren’t in the tab order and Tab is held, so the palette behaves as one input."
+      }
+    },
+    {
+      "code": "if (firstOpen) tl.fromTo(options, { opacity: 0, y: -4 }, { stagger: STAGGER })",
+      "text": {
+        "zh-TW": "選項依序出現只在第一次打開時播：指令面板是天天在用的工具，每次都等一排動畫會讓人覺得慢。之後打開只有面板本身 0.35 秒 expo.out 浮下來，關閉 0.15 秒 power2.in，比打開短很多。",
+        "en": "The staggered options play only on the first open: a palette is a daily tool, and waiting for a cascade every time feels slow. After that only the panel drops in (0.35s expo.out), and closing takes 0.15s power2.in — much shorter than opening."
+      }
+    },
+    {
+      "code": "e.key === 'Enter' && !e.isComposing",
+      "text": {
+        "zh-TW": "用注音、日文輸入法選字時按的 Enter 也會觸發 keydown，用 isComposing 排除，不然選字的同時就把第一個結果執行掉了。另外面板打開時把後面的 App 設成 inert，點不到也 Tab 不到。",
+        "en": "Pressing Enter to confirm an IME candidate (Zhuyin, Japanese) also fires keydown; isComposing filters it out, otherwise the first result would run mid-composition. While open, the app behind is set to inert so it can’t be clicked or tabbed into."
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+  --scrim: rgba(11, 13, 16, 0.72);
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --scrim: rgba(245, 245, 242, 0.72);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+kbd { padding: 3px 6px; border: 1px solid var(--line-strong); font: 400 11px/1 "JetBrains Mono", monospace; color: var(--muted); }
+.tag { font: 400 12px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* ── 後面的 App ── */
+.app { width: min(100%, 640px); margin: 0 auto; padding: 16px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 8px; font: 500 16px/1 "Poppins", sans-serif; }
+.brand-mark { width: 12px; height: 12px; background: var(--accent); }
+.search {
+  width: min(240px, 60%); height: 40px; padding: 0 8px 0 12px;
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); font-size: 14px; text-align: left; cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.search:hover { border-color: var(--text); color: var(--text); }
+.search i { font-size: 18px; }
+.search span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.page { padding: clamp(32px, 10vh, 72px) 0 24px; }
+.page-title { margin-top: 10px; font: 500 clamp(28px, 6vw, 44px)/1.1 "Poppins", sans-serif; letter-spacing: -.02em; }
+.status { margin-top: 12px; min-height: 1.5em; font-size: 14px; color: var(--muted); }
+
+/* ── 指令面板：蓋住整個畫面；面板靠上（像 Spotlight），打字時結果往下長，輸入框不會被推走 ── */
+.palette { position: fixed; inset: 0; z-index: 10; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.panel {
+  position: relative; margin-top: min(12vh, 96px);
+  width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px - min(12vh, 96px));
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line-strong);
+}
+.field { flex: none; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); }
+.field > i { font-size: 18px; color: var(--muted); }
+/* 16px：iPhone 聚焦時不會自動放大頁面 */
+.input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-size: 16px; }
+.input::placeholder { color: var(--muted); }
+
+/* 列表自己捲動；overscroll-behavior：捲到底不會帶動後面 */
+.list { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px; scrollbar-width: none; }
+.heading { padding: 12px 10px 6px; font: 400 11px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* 整個列表只有一塊高亮底色：y 和高度用 quickTo 追到目前這一項；左邊 2px 是「目前這一項」的記號 */
+.hl { position: absolute; left: 4px; right: 4px; top: 0; height: 40px; background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent-fg); opacity: 0; pointer-events: none; }
+.option {
+  position: relative; z-index: 1;   /* 疊在高亮底色上面 */
+  min-height: 40px; padding: 0 10px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; color: var(--muted); cursor: pointer;
+}
+.option i { flex: none; font-size: 18px; }
+.option[aria-selected="true"] { color: var(--text); }
+.hint { margin-left: auto; font: 400 12px/1 "JetBrains Mono", monospace; color: var(--muted); }
+.empty { padding: 32px 16px; text-align: center; font-size: 14px; color: var(--muted); }
+.empty span { color: var(--text); }

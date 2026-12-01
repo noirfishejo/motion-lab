@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Command palette</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 後面的 App：面板打開時整塊設成 inert（不能點、不能 Tab、讀屏讀不到） -->
+  <main class="app" id="app">
+    <header class="bar">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Acme</span>
+      <button class="search" type="button" id="openBtn" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K">
+        <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i><span>Search…</span><kbd>⌘K</kbd>
+      </button>
+    </header>
+    <section class="page">
+      <p class="tag">Current page</p>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <p class="status" id="status" aria-live="polite">Press ⌘K (Ctrl+K) or the search button.</p>
+    </section>
+  </main>
+
+  <!-- 指令面板：輸入框是 combobox，列表是 listbox；焦點一直留在輸入框，目前這一項用 aria-activedescendant 告訴讀屏 -->
+  <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+    <div class="scrim" data-close></div>
+    <div class="panel">
+      <div class="field">
+        <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+        <input class="input" id="input" type="text" placeholder="Type a command or search…" autocomplete="off" spellcheck="false"
+          role="combobox" aria-expanded="true" aria-controls="list" aria-autocomplete="list" aria-label="Search commands">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="list" id="list" role="listbox" aria-label="Commands">
+        <span class="hl" aria-hidden="true"></span>
+        <div class="group" role="group" aria-labelledby="g-pages">
+          <p class="heading" id="g-pages">Pages</p>
+          <div class="option" role="option" id="o-dashboard" data-page="Dashboard" data-keywords="home overview"><i class="ph-light ph-house" aria-hidden="true"></i>Dashboard</div>
+          <div class="option" role="option" id="o-projects" data-page="Projects" data-keywords="work list"><i class="ph-light ph-squares-four" aria-hidden="true"></i>Projects</div>
+          <div class="option" role="option" id="o-settings" data-page="Settings" data-keywords="preferences account profile"><i class="ph-light ph-gear-six" aria-hidden="true"></i>Settings</div>
+          <div class="option" role="option" id="o-billing" data-page="Billing" data-keywords="invoice plan payment"><i class="ph-light ph-receipt" aria-hidden="true"></i>Billing</div>
+        </div>
+        <div class="group" role="group" aria-labelledby="g-actions">
+          <p class="heading" id="g-actions">Actions</p>
+          <div class="option" role="option" id="o-new" data-action="new" data-keywords="create add"><i class="ph-light ph-plus" aria-hidden="true"></i>New project<span class="hint">N</span></div>
+          <div class="option" role="option" id="o-invite" data-action="invite" data-keywords="share team member"><i class="ph-light ph-user-plus" aria-hidden="true"></i>Invite a teammate</div>
+          <div class="option" role="option" id="o-theme" data-action="theme" data-keywords="dark light mode colour"><i class="ph-light ph-circle-half" aria-hidden="true"></i>Toggle theme</div>
+        </div>
+      </div>
+      <p class="empty" id="empty" hidden>No results for “<span></span>”</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
