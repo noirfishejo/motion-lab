@@ -19,20 +19,42 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&family=Noto+Sans+TC:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
 
+  <!-- 換頁時側欄不要重新滑入：在畫面出現前就套用上次的開關狀態（和作品頁共用同一個設定）
+       進場動畫的起點設好之前先藏起內容；從側欄換頁、減少動態時不播進場，所以不用藏 -->
+  <script>
+    (function () {
+      var skip = false;
+      try { skip = sessionStorage.getItem('skipReveal') === '1'; } catch (e) {}
+      if (!skip && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('reveal-pending');
+        setTimeout(function () { document.documentElement.classList.remove('reveal-pending'); }, 2500);
+      }
+    })();
+    document.documentElement.classList.add('nav-init');
+    try { if (matchMedia('(min-width: 1280px)').matches && localStorage.getItem('worksNav') !== 'closed') document.documentElement.classList.add('nav-preload'); } catch (e) {}
+  </script>
+
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
   <link rel="stylesheet" href="css/code.css">
+  <link rel="stylesheet" href="css/side-nav.css">
   <link rel="stylesheet" href="css/kit.css">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="nav.skip"></a>
 
-  <header class="site-header">
+  <header class="site-header is-scrolled">
     <div class="container">
-      <a class="logo" href="index.html" data-i18n-attr="aria-label:nav.home">
-        <span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Motion Lab</span>
-      </a>
+      <div class="header-start">
+        <!-- 元件列表側欄的開關（和作品頁的練習列表同一套） -->
+        <button class="icon-toggle" type="button" id="worksNavToggle" aria-expanded="false" aria-controls="worksNav" data-i18n-attr="aria-label:kit.list;data-tip:kit.list">
+          <i class="ph-light ph-sidebar-simple" aria-hidden="true"></i>
+        </button>
+        <a class="logo" href="index.html" data-i18n-attr="aria-label:nav.home">
+          <span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Motion Lab</span>
+        </a>
+      </div>
       <div class="header-end">
         <button class="icon-toggle lang-toggle" type="button" id="langToggle" data-i18n-attr="aria-label:lang.switchLabel;data-tip:lang.switchTip"><span data-i18n="lang.switch"></span></button>
         <button class="icon-toggle" type="button" id="themeToggle"><i class="ph-light ph-sun" aria-hidden="true"></i></button>
@@ -40,30 +62,26 @@
     </div>
   </header>
 
-  <!-- 版面和動態規範、Ease 實驗室相同（base.css 的 page-grid）：電腦版左邊目錄固定，右邊每個元件一個面板 -->
-  <main id="main" tabindex="-1" class="page-grid container">
-    <div class="page-head" id="top">
-      <h1 data-i18n="kit.title"></h1>
-      <p class="page-lead" data-i18n="kit.lead"></p>
-    </div>
-
-    <!-- ── 左：目錄、共用變數 ── -->
-    <aside class="side-panel kit-side">
-      <nav class="kit-toc" aria-labelledby="toc-title">
-        <p class="label" id="toc-title" data-i18n="kit.toc"></p>
-        <ol id="kitToc"></ol>
-      </nav>
-      <div class="kit-tokens">
-        <p class="label" data-i18n="kit.tokensTitle"></p>
-        <p class="kit-tokens-text" data-i18n="kit.tokensText"></p>
-        <button class="btn btn-ghost btn-sm" type="button" id="copyTokens"><i class="ph-light ph-copy" aria-hidden="true"></i><span data-i18n="kit.copyTokens"></span></button>
-      </div>
-    </aside>
-
-    <!-- ── 右：各元件（js/kit.js 依 js/kit-data.js 產生；程式碼讀 kit/<元件>/） ── -->
-    <div class="page-main" id="kitBody"></div>
+  <!-- 兩種畫面（js/kit.js 依網址產生）：
+       kit.html → 總覽（介紹、共用變數、所有元件的卡片）
+       kit.html?c=<元件> → 單一元件（預覽、程式碼、規則、上一個／下一個） -->
+  <main class="kit container" id="main" tabindex="-1">
+    <div id="kitView"></div>
+    <!-- 給讀屏軟體的狀態訊息（複製的結果），畫面上看不到 -->
+    <p class="visually-hidden" role="status" id="status"></p>
   </main>
-  <p class="visually-hidden" role="status" id="status"></p>
+
+  <!-- 元件列表側欄：和作品頁同一套（js/side-nav.js、css/side-nav.css） -->
+  <aside class="works-nav" id="worksNav" aria-labelledby="worksNavTitle">
+    <h2 class="visually-hidden" id="worksNavTitle" data-i18n="kit.listTitle"></h2>
+    <div class="works-nav-search">
+      <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="worksSearch" autocomplete="off" data-i18n-attr="aria-label:kit.search;placeholder:kit.search">
+    </div>
+    <div class="works-nav-list" id="worksNavList"></div>
+    <div class="works-nav-empty" id="worksNavEmpty" hidden></div>
+  </aside>
+  <div class="works-nav-scrim" id="worksNavScrim" hidden></div>
 
   <footer class="site-footer">
     <div class="container">
@@ -73,7 +91,6 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <!-- 程式碼面板：和作品頁相同的 CodeMirror 5（唯讀） -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>

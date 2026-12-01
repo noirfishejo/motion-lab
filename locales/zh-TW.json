@@ -213,7 +213,6 @@
   "nav.kit": "元件",
   "kit.title": "動態元件包",
   "kit.lead": "從練習整理出來、可以直接複製的元件。每個都附上什麼時候用、不要怎麼用、動態數值和無障礙的規則；預覽可以直接操作。",
-  "kit.toc": "元件",
   "kit.tokensTitle": "共用變數",
   "kit.tokensText": "每個元件的 CSS 都用同一組顏色和動態變數，先貼一次到你的專案；另外需要 GSAP 3.13 和 Phosphor Icons。",
   "kit.copyTokens": "複製共用變數",
@@ -228,5 +227,13 @@
   "kit.rule.avoid": "不要",
   "kit.rule.motion": "動態",
   "kit.rule.a11y": "無障礙",
-  "kit.count": "{count} 個元件"
+  "kit.count": "{count} 個元件",
+  "kit.list": "元件列表",
+  "kit.listTitle": "所有元件",
+  "kit.search": "搜尋元件",
+  "kit.overview": "總覽",
+  "kit.start": "開始",
+  "kit.tokensNote": "這個元件的 CSS 用到共用變數，第一次用之前先貼一次到你的專案。",
+  "kit.pagerLabel": "上一個／下一個元件",
+  "kit.notFound": "找不到這個元件，先看看全部的元件。"
 }

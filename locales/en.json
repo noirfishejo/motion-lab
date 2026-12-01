@@ -213,7 +213,6 @@
   "nav.kit": "Kit",
   "kit.title": "Motion kit",
   "kit.lead": "Components distilled from the practices, ready to copy. Each comes with when to use it, what to avoid, its motion values and accessibility rules — and a preview you can play with.",
-  "kit.toc": "Components",
   "kit.tokensTitle": "Shared tokens",
   "kit.tokensText": "Every component’s CSS uses one set of colour and motion variables — paste them into your project once. You’ll also need GSAP 3.13 and Phosphor Icons.",
   "kit.copyTokens": "Copy tokens",
@@ -228,5 +227,13 @@
   "kit.rule.avoid": "Avoid",
   "kit.rule.motion": "Motion",
   "kit.rule.a11y": "Accessibility",
-  "kit.count": "{count} components"
+  "kit.count": "{count} components",
+  "kit.list": "Component list",
+  "kit.listTitle": "All components",
+  "kit.search": "Search components",
+  "kit.overview": "Overview",
+  "kit.start": "Getting started",
+  "kit.tokensNote": "This component’s CSS uses the shared tokens — paste them into your project once before using it.",
+  "kit.pagerLabel": "Previous / next component",
+  "kit.notFound": "That component doesn’t exist — here’s the full list."
 }

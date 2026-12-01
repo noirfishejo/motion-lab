@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════
 // 動態元件包（kit.html）的資料：每個元件的名稱、來源練習、使用規則（中英文）
 // 元件的程式碼放在 kit/<id>/ 的 markup.html、style.css、script.js（真的檔案，改了就生效）
+// topic：側欄分組（作品頁的用途分類）；沒寫就跟著第一個來源練習的分類
 // 規則分四類：何時用（use）、不要（avoid）、動態（motion）、無障礙（a11y）
 // 改動態數值時，DESIGN.md 第 8 節、guide-data.js 要一起看
 // ═══════════════════════════════════════════════
@@ -11,6 +12,7 @@ export const RULE_KINDS = ['use', 'avoid', 'motion', 'a11y'];
 export const KIT = [
   {
     id: 'button',
+    topic: 'forms', // 來源練習「按鈕動效八款」放在拖曳與游標；在元件包裡按鈕歸在表單
     name: L('按鈕', 'Button'),
     text: L('實心、外框兩種，滑過時文字上捲；非同步按鈕在同一格裡切換「送出中、完成」。', 'Solid and outline, with a text roll on hover; the async button swaps busy and done states in place.'),
     from: ['49-button-hovers', '13-submit-states'],
