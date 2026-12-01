@@ -60,7 +60,7 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
 }
 .icon-toggle:hover{color:var(--text);background:var(--surface-2)}
 .icon-toggle[aria-expanded="true"]{color:var(--text)}
-.lang-toggle{font:400 12px/1 var(--font-mono);letter-spacing:.04em}
+.lang-toggle{font:400 12px/1 var(--font-mono);letter-spacing:.04em} /* 字包在 span 裡：開場時頁首按鈕裡的東西先藏起來（nav-hidden 的 .icon-toggle > *），純文字藏不到 */
 /* ── 主選單（js/header.js 產生）：參考 santalarch.com 的尺規頁首 ──
    選單項目平均分佈在 logo 和右邊按鈕之間；每一項的左邊是一條刻度，往下接到頁首底線（相接、不留空隙） */
 .site-header .container{align-self:stretch} /* 撐滿頁首的高度：刻度才會一路碰到最底下的線 */
@@ -68,9 +68,10 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
 .site-header .container > .site-nav,.site-header .container > .header-end{align-self:stretch}
 .site-nav{--nav-pad:clamp(10px,1.4vw,16px);flex:1;min-width:0;margin-left:clamp(16px,6vw,96px)}
 /* logo 那一格和作品列表側欄一樣寬：第一條刻度剛好落在側欄的右邊線上（每一頁都一樣，換頁時選單不會跳動）
-   第一欄＝側欄寬扣掉左邊距（gutter） */
+   第一欄＝側欄寬扣掉左邊距（gutter），再扣 1px：側欄的右邊線畫在側欄裡面（border-box 的最後 1px），
+   刻度畫在格子起點往右 1px，不扣的話兩條線會差 1px、一條在內一條在外 */
 @media (min-width:600px){
-  .site-header .container{display:grid;grid-template-columns:calc(var(--side-w) - var(--gutter)) minmax(0,1fr) auto;gap:0}
+  .site-header .container{display:grid;grid-template-columns:calc(var(--side-w) - var(--gutter) - 1px) minmax(0,1fr) auto;gap:0}
   .site-header .container > :first-child{grid-column:1;justify-self:start} /* logo（或作品頁的「側欄開關＋logo」）保持原本大小，只是格子固定寬 */
   .site-header .container > .site-nav{grid-column:2;margin-left:0}
   .site-header .container > .header-end{grid-column:3}
@@ -98,10 +99,12 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
 .nav-hidden .site-nav li::after{transform:scaleY(0)}
 .nav-hidden .nav-roll span:first-child{transform:translateY(110%)}
 .nav-entering .nav-roll span:first-child{transition:transform .9s var(--ease-out) calc(var(--i, 0) * 70ms + .25s),opacity .3s}
-.nav-hidden .header-end .icon-toggle > *{opacity:0;transform:translateY(60%)}
+/* 也看 html.intro（index.html 開頭的小程式馬上加上）：header.js 是模組、要等語系檔載入才加 nav-hidden，
+   手機上這段空檔看得到按鈕先閃出來；兩個 class 在開場播完時同一刻拿掉（home.js） */
+.nav-hidden .header-end .icon-toggle > *,.intro .header-end .icon-toggle > *{opacity:0;transform:translateY(60%)}
 /* 只在開場後出現的那一次用 transition（nav-entering），平常不加：transform 有 transition 的話，磁吸每一格的位移都會被延遲，看起來就沒反應 */
 .nav-entering .header-end .icon-toggle > *{transition:opacity .6s var(--ease-out) .5s,transform .9s var(--ease-out) .5s}
-.nav-hidden .header-end .icon-toggle{border-left-color:transparent}
+.nav-hidden .header-end .icon-toggle,.intro .header-end .icon-toggle{border-left-color:transparent}
 /* 底線：整條是淡色，亮的那一段由 header.js 用 scaleX 伸到目前頁面的刻度 */
 .nav-rail{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);pointer-events:none}
 .nav-fill{position:absolute;inset:0;background:var(--text);transform-origin:0 50%;transform:scaleX(0)}
