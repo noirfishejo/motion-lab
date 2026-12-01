@@ -25,6 +25,7 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
 | 練習 | `work.html?id=11-toggle-switch` 等 | 預覽、程式碼、筆記（ease 連到實驗室）、側欄 |
 | 動態規範 | `guide.html` | 側欄目錄、示範、預覽減少動態、手機排版 |
 | Ease 實驗室 | `ease.html?ease=back.out(2.5)&d=0.8` | 網址帶入設定、比較、複製 |
+| 動態元件包 | `kit.html` | 目錄跟著捲動、每個預覽都能操作、複製（單一分頁／完整頁面／共用變數）、亮暗色切換時預覽跟著換 |
 | 舊網址 | `index.html#works`、`work.html?id=09-micro-interactions` | 要自動轉到新頁面 |
 
 ## 2. 寬度 × 語言 × 配色
@@ -72,6 +73,7 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
 
 ## 5. 無障礙與減少動態
 - Tab 走一遍：焦點框看得到、順序合理；漢堡選單 Esc 可關、焦點回到按鈕；輪播的卡片連結 Tab 到時會捲到那一張。
+- 減少動態模擬：瀏覽器面板不能切系統設定，改用 srcdoc 載入頁面，在 `<head>` 最前面插一段把 `matchMedia` 查詢裡的 `prefers-reduced-motion: reduce` 換成 `min-width: 0px`、`no-preference` 換成 `max-width: 0px`（用字串取代，regex 不要寫反斜線，javascript_tool 不會轉義）。srcdoc 裡 `history.replaceState` 會報錯（Ease 實驗室），那是測試方式造成的。
 - 開啟減少動態（系統設定或 `matchMedia` 模擬）：開場、覆蓋、視差都關掉，內容全部看得到；首頁最新練習維持卡片格。
 - 圖示按鈕有 aria-label；動態狀態用 `role="status"`。
 

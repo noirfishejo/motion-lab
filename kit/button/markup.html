@@ -1,0 +1,12 @@
+<div class="k-row">
+  <!-- 文字上捲：同一段文字放兩份（第二份用 data-text 畫在下面），滑過時整段往上捲一格 -->
+  <button class="k-btn k-btn-solid" type="button"><span class="k-roll" data-text="Get started">Get started</span></button>
+  <button class="k-btn k-btn-ghost" type="button"><span class="k-roll" data-text="Learn more">Learn more</span></button>
+  <!-- 非同步按鈕：送出中 → 完成 → 回到原狀；三種狀態的字疊在同一格裡輪流捲上來 -->
+  <button class="k-btn k-btn-solid k-async" type="button">
+    <span class="k-face k-face-idle">Save changes</span>
+    <span class="k-face k-face-busy" aria-hidden="true"><i class="ph-light ph-circle-notch k-spin"></i>Saving</span>
+    <span class="k-face k-face-done" aria-hidden="true"><i class="ph-light ph-check"></i>Saved</span>
+  </button>
+</div>
+<p class="k-status" role="status"></p>

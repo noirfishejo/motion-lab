@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>動態元件包｜Motion Lab</title>
+  <meta name="description" content="Motion Lab">
+  <!-- 配色：先套用記住的設定（沒有就跟著系統），在畫面出現前完成，避免閃一下 -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&family=Noto+Sans+TC:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/kit.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="nav.skip"></a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html" data-i18n-attr="aria-label:nav.home">
+        <span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Motion Lab</span>
+      </a>
+      <div class="header-end">
+        <button class="icon-toggle lang-toggle" type="button" id="langToggle" data-i18n-attr="aria-label:lang.switchLabel;data-tip:lang.switchTip"><span data-i18n="lang.switch"></span></button>
+        <button class="icon-toggle" type="button" id="themeToggle"><i class="ph-light ph-sun" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 版面和動態規範、Ease 實驗室相同（base.css 的 page-grid）：電腦版左邊目錄固定，右邊每個元件一個面板 -->
+  <main id="main" tabindex="-1" class="page-grid container">
+    <div class="page-head" id="top">
+      <h1 data-i18n="kit.title"></h1>
+      <p class="page-lead" data-i18n="kit.lead"></p>
+    </div>
+
+    <!-- ── 左：目錄、共用變數 ── -->
+    <aside class="side-panel kit-side">
+      <nav class="kit-toc" aria-labelledby="toc-title">
+        <p class="label" id="toc-title" data-i18n="kit.toc"></p>
+        <ol id="kitToc"></ol>
+      </nav>
+      <div class="kit-tokens">
+        <p class="label" data-i18n="kit.tokensTitle"></p>
+        <p class="kit-tokens-text" data-i18n="kit.tokensText"></p>
+        <button class="btn btn-ghost btn-sm" type="button" id="copyTokens"><i class="ph-light ph-copy" aria-hidden="true"></i><span data-i18n="kit.copyTokens"></span></button>
+      </div>
+    </aside>
+
+    <!-- ── 右：各元件（js/kit.js 依 js/kit-data.js 產生；程式碼讀 kit/<元件>/） ── -->
+    <div class="page-main" id="kitBody"></div>
+  </main>
+  <p class="visually-hidden" role="status" id="status"></p>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span data-i18n="footer.left"></span>
+      <a href="#top" data-to-top data-i18n="footer.right"></a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script type="module" src="js/kit.js"></script>
+</body>
+</html>

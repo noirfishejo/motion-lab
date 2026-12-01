@@ -1,0 +1,24 @@
+.k-stepper { position: relative; width: min(520px, 100%); display: grid; gap: 28px; }
+.k-steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; z-index: 1; }
+.k-step { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.k-dot { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line-strong); background: var(--bg); font: 400 13px/1 var(--font-mono); color: var(--muted); }
+.k-dot > * { grid-area: 1 / 1; }
+.k-dot i { font-size: 16px; opacity: 0; }
+.k-label { font-size: 13px; color: var(--muted); }
+/* 目前這一步：外框變強調色；完成：實心藍底、數字換成勾 */
+.k-step[aria-current="step"] .k-dot { border-color: var(--accent-fg); color: var(--text); }
+.k-step[aria-current="step"] .k-label { color: var(--text); }
+.k-step.is-done .k-dot { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.k-step.is-done .k-label { color: var(--text); }
+.k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* 線放在圓點中間的高度，左右從第一個、最後一個圓點的中心開始 */
+.k-track { position: absolute; top: 16px; left: 12.5%; right: 12.5%; height: 1px; background: var(--line-strong); }
+.k-fill { position: absolute; inset: 0; background: var(--accent-fg); transform: scaleX(0); transform-origin: 0 50%; }
+
+.k-nav { display: flex; justify-content: space-between; gap: 12px; }
+.k-nav button { height: 40px; padding: 0 18px; font-size: 14px; border: 1px solid var(--line-strong); transition: border-color var(--dur-fast), background-color var(--dur-fast); }
+.k-nav button:hover:not(:disabled) { border-color: var(--text); }
+.k-nav .k-next { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.k-nav .k-next:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.k-nav button:disabled { opacity: .4; cursor: default; }

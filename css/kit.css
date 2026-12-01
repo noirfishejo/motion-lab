@@ -1,0 +1,76 @@
+/* ═══════════════════════════════════════════════
+   動態元件包（kit.html）
+   版面和動態規範相同：左邊目錄固定，右邊每個元件一個面板
+   面板由上往下：名稱和說明 → 預覽（iframe）→ 程式碼 → 四類規則
+   ═══════════════════════════════════════════════ */
+
+/* ── 左側欄：目錄＋共用變數 ── */
+.kit-side{gap:20px}
+.kit-toc .label{margin-bottom:12px}
+.kit-toc ol{position:relative;list-style:none;border-left:1px solid var(--line)}
+.kit-toc a{display:flex;gap:10px;padding:7px 0 7px 14px;font-size:var(--fs-small);color:var(--muted);transition:color var(--dur-fast)}
+.kit-toc a:hover,.kit-toc a[aria-current]{color:var(--text)}
+.kit-toc .num{font:400 11px/1.8 var(--font-mono);color:var(--muted)}
+.toc-bar{position:absolute;left:-1px;top:0;width:2px;height:100px;background:var(--accent-fg);transform-origin:0 0;pointer-events:none}
+.kit-tokens{display:grid;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.kit-tokens-text{font-size:var(--fs-small);line-height:1.6;color:var(--muted)}
+.kit-tokens .btn{justify-self:start}
+@media (max-width:1023px){
+  .kit-toc ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-left:0}
+  .kit-toc a{padding-left:0}
+  .toc-bar{display:none}
+}
+
+/* ── 每個元件 ── */
+.kit-section{gap:20px;scroll-margin-top:calc(var(--header-h) + 16px)}
+.kit-head{display:grid;gap:8px}
+.kit-head h2{display:flex;align-items:baseline;gap:14px;font:500 var(--fs-h2)/1.15 var(--font-display);letter-spacing:-.02em}
+.kit-head h2 .num{font:400 var(--fs-label)/1 var(--font-mono);color:var(--accent-fg);letter-spacing:.08em}
+.kit-text{max-width:62ch;color:var(--muted);line-height:1.7}
+
+/* 相關練習（和動態規範頁相同的樣式） */
+.ex{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:var(--fs-small)}
+.ex-label{font:400 var(--fs-label)/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ex-link{display:inline-flex;align-items:center;min-height:28px;color:var(--text);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:4px;transition:text-decoration-color var(--dur-fast)}
+.ex-link::after{content:"→";margin-left:4px;color:var(--muted)}
+.ex-link:hover{text-decoration-color:var(--accent-fg)}
+
+/* 預覽：iframe 底色和元件的 body 一樣（--bg），外框分出區塊 */
+.kit-demo{position:relative;border:1px solid var(--line);background:var(--bg)}
+.kit-frame{display:block;width:100%;border:0}
+.kit-reset{position:absolute;top:8px;right:8px}
+
+/* 程式碼 */
+.kit-code{border:1px solid var(--line);background:var(--surface);min-width:0}
+.kit-code-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding-right:8px;border-bottom:1px solid var(--line)}
+.kit-code .code-tabs{position:relative;display:flex} /* relative：滑動底線以這裡為基準 */
+.kit-code .code-tabs button{height:48px;padding:0 16px;font:400 13px/1 var(--font-mono);color:var(--muted);transition:color var(--dur-fast)}
+.kit-code .code-tabs button:hover,.kit-code .code-tabs button[aria-selected="true"]{color:var(--text)}
+.kit-code .code-tabs button:focus-visible{outline-offset:-4px}
+.kit-actions{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
+.kit-pre{max-height:360px;overflow:auto;padding:16px;font:400 13px/1.65 var(--font-mono);color:var(--text);tab-size:2}
+.kit-pre:focus-visible{outline-offset:-2px}
+@media (max-width:599px){
+  .kit-code-bar{padding:0 8px 0 0}
+  .kit-code .code-tabs{flex:1 1 100%;border-bottom:1px solid var(--line)}
+  .kit-actions{padding:6px 0 6px 8px}
+  .kit-pre{max-height:60svh;font-size:12px}
+}
+.tok-c{color:var(--syn-comment)}
+.tok-s{color:var(--syn-str)}
+.tok-k{color:var(--syn-key)}
+.tok-n{color:var(--syn-num)}
+.tok-t{color:var(--syn-tag)}
+.tok-a{color:var(--syn-attr)}
+
+/* 規則：四欄（寬）→ 兩欄 → 一欄 */
+.kit-rules{display:grid;gap:var(--grid-gap)}
+@media (min-width:600px){.kit-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1440px){.kit-rules{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kit-rule{display:grid;align-content:start;gap:12px;padding:18px 20px;border:1px solid var(--line);background:var(--surface)}
+.kit-rule[data-kind="avoid"] .label{color:var(--syn-error)}
+.kit-rule ul{list-style:none;display:grid;gap:10px}
+.kit-rule li{position:relative;padding-left:16px;font-size:var(--fs-small);line-height:1.7;color:var(--muted)}
+.kit-rule li::before{content:"";position:absolute;left:0;top:.7em;width:5px;height:5px;background:var(--line-strong)}
+.kit-rule[data-kind="avoid"] li::before{background:var(--syn-error)}
+.kit-rule code{font:400 .92em/1 var(--font-mono);color:var(--accent-fg)}

@@ -1,0 +1,8 @@
+.k-toolbar { display: flex; border: 1px solid var(--line); }
+.k-toolbar button { width: 44px; height: 44px; display: grid; place-items: center; font-size: 20px; color: var(--muted); transition: color var(--dur-fast), background-color var(--dur-fast); }
+.k-toolbar button + button { border-left: 1px solid var(--line); }
+.k-toolbar button:hover, .k-toolbar button:focus-visible { color: var(--text); background: var(--surface-2); }
+.k-toolbar button:focus-visible { outline-offset: -2px; }
+
+/* 提示框：fixed 放在 body 最外層，不會被有 overflow 的容器切掉 */
+.k-tip { position: fixed; left: 0; top: 0; z-index: 10; padding: 6px 10px; background: var(--text); color: var(--bg); font-size: 13px; white-space: nowrap; pointer-events: none; }

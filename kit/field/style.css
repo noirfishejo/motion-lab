@@ -1,0 +1,24 @@
+.k-form { width: min(360px, 100%); display: grid; gap: 16px; }
+.k-field { position: relative; }
+.k-field input { width: 100%; height: 56px; padding: 22px 14px 6px; border: 1px solid var(--line-strong); background: var(--surface); transition: border-color var(--dur-fast); }
+.k-field input:hover { border-color: var(--muted); }
+.k-field input:focus { outline: none; border-color: var(--accent-fg); }
+.k-field input:focus-visible { outline: none; }
+
+/* 標籤平常在輸入框中間（當 placeholder 用）；聚焦或有內容時縮小、移到左上角
+   只動 transform（translate + scale），不動 top、font-size：不會觸發重新排版 */
+.k-field label {
+  position: absolute; left: 15px; top: 18px; color: var(--muted); font-size: 15px; pointer-events: none;
+  transform-origin: 0 0; transition: transform var(--dur-base) var(--ease-out), color var(--dur-fast);
+}
+.k-field input:focus + label,
+.k-field input:not(:placeholder-shown) + label { transform: translateY(-11px) scale(.76); }
+.k-field input:focus + label { color: var(--accent-fg); }
+
+/* 錯誤：只在離開欄位（blur）後才檢查，打字打到一半不要一直跳紅字 */
+.k-field.is-invalid input { border-color: var(--danger); }
+.k-field.is-invalid label { color: var(--danger); }
+.k-msg { min-height: 0; font-size: 13px; color: var(--danger); }
+.k-msg:not(:empty) { padding-top: 6px; }
+
+@media (prefers-reduced-motion: reduce) { .k-field label { transition: color var(--dur-fast); } }
