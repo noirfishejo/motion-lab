@@ -37,7 +37,15 @@
       try { fromSideNav = sessionStorage.getItem('skipReveal') === '1'; } catch (e) {}
       // 跳過或對方頁面沒開 View Transitions 時，瀏覽器會讓 ready／finished 失敗：接住，不要在主控台留下錯誤
       var quiet = function (vt) { var no = function () {}; vt.ready.catch(no); vt.finished.catch(no); if (vt.updateCallbackDone) vt.updateCallbackDone.catch(no); };
-      addEventListener('pageswap', function (e) { if (e.viewTransition) quiet(e.viewTransition); });
+      // 舊頁面要離開時就決定：不是從側欄點的（sessionStorage 沒有 skipReveal），直接跳過，連舊畫面的截圖都不做
+      // （只在新頁面跳過太晚：舊頁面已經截圖、凍結畫面，新頁面會晚一點才出現，進場也被蓋掉）
+      addEventListener('pageswap', function (e) {
+        if (!e.viewTransition) return;
+        quiet(e.viewTransition);
+        var viaSideNav = false;
+        try { viaSideNav = sessionStorage.getItem('skipReveal') === '1'; } catch (x) {}
+        if (!viaSideNav) e.viewTransition.skipTransition();
+      });
       addEventListener('pagereveal', function (e) { if (e.viewTransition) { quiet(e.viewTransition); if (!fromSideNav) e.viewTransition.skipTransition(); } });
     })();
     document.documentElement.classList.add('nav-init');

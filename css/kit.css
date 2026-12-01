@@ -63,8 +63,33 @@
 .kit-code{border:1px solid var(--line);background:var(--surface);min-width:0}
 .kit-code .editor-wrap .CodeMirror{height:min(420px,60svh)}
 
-/* 共用變數提醒：放在程式碼下面，複製之前看得到 */
-.kit-tokens-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:var(--fs-small);color:var(--muted)}
+/* 用法（參考 shadcn/ui）：引入檔案 → 放上 HTML → 初始化；每段程式碼右上角一顆複製 */
+.kit-usage{display:grid;gap:20px;padding:20px;border:1px solid var(--line);background:var(--surface)}
+.kit-usage-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.kit-usage .panel-actions{display:flex;flex-wrap:wrap;gap:8px}
+.kit-snippet{position:relative;min-width:0}
+.kit-snippet .code-block{max-height:360px;overflow:auto;padding-right:56px;background:var(--bg)}
+.kit-snippet-copy{position:absolute;top:8px;right:8px}
+
+/* 原始碼：預設收合，整列是開關 */
+.kit-source{border:1px solid var(--line);background:var(--surface);min-width:0}
+.kit-source-toggle{width:100%;min-height:56px;padding:12px 20px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-align:left;transition:background-color var(--dur-fast)}
+.kit-source-toggle:hover{background:var(--surface-2)}
+.kit-source-toggle:focus-visible{outline-offset:-2px}
+.kit-source-hint{flex:1;min-width:12em;font-size:var(--fs-small);color:var(--muted)}
+.kit-source-toggle i{font-size:18px;color:var(--muted);transition:transform var(--dur-base) var(--ease-out)}
+.kit-source-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
+.kit-source-body{overflow:hidden}
+.kit-source .kit-code{border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.kit-source-toggle i{transition:none}}
+/* 手機：程式碼要多一點寬度，編號改放在說明上面、內距縮小 */
+@media (max-width:599px){
+  .kit-usage{padding:16px 12px}
+  .kit-usage .kit-steps-list > li{padding-left:0}
+  .kit-usage .kit-steps-list > li::before{position:static}
+  .kit-snippet .code-block{padding:14px 44px 14px 12px}
+  .kit-snippet-copy{top:4px;right:4px}
+}
 
 /* 規則：一欄 → 兩欄 → 四欄（側欄打開時內容比較窄，四欄要更寬才排） */
 .kit-rules{display:grid;gap:var(--grid-gap)}
