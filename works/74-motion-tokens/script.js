@@ -45,26 +45,35 @@ const toast = document.getElementById('toast');
 const field = document.getElementById('field');
 const like = document.getElementById('like');
 const flash = document.querySelector('#saved .flash');
+const likeIcon = like.querySelector('i');
+// 按讚狀態：顏色和數字當下就換（不放進動畫回呼）
+function setLike(on) {
+  like.setAttribute('aria-pressed', on);
+  like.querySelector('span').textContent = on ? 129 : 128;
+}
+// 每格的播放鈕都是「示範一次這個元件的完整動作」，播完的結果每次都一樣：
+// 通知浮上來、欄位搖一下、愛心按下去（變色、129）、儲存列亮一下
 const PLAY = {
   enter: () => gsap.effects.enter(toast),
   shake: () => gsap.effects.shake(field),
-  pop: () => {
-    const on = like.getAttribute('aria-pressed') !== 'true';
-    like.setAttribute('aria-pressed', on); // 狀態當下就換
-    like.querySelector('span').textContent = on ? 129 : 128;
-    return gsap.effects.pop(like.querySelector('i'));
-  },
+  pop: () => { setLike(true); return gsap.effects.pop(likeIcon); },
   flash: () => gsap.effects.flash(flash)
 };
 document.querySelectorAll('[data-play]').forEach(btn => btn.addEventListener('click', () => PLAY[btn.dataset.play]()));
-like.addEventListener('click', () => PLAY.pop());
+// 實際按愛心本身才是切換（按讚 ⇄ 取消），按讚時才彈一下
+like.addEventListener('click', () => {
+  const on = like.getAttribute('aria-pressed') !== 'true';
+  setLike(on);
+  if (on) gsap.effects.pop(likeIcon);
+});
 
 // 全部播放：時間軸直接串效果（extendTimeline），每個晚 0.15 秒開始
 document.getElementById('playAll').addEventListener('click', () => {
+  setLike(true); // 和單獨播放一樣：愛心是「按下去」的結果（狀態當下就設好，動畫照時間軸播）
   gsap.timeline()
     .enter(toast)
     .shake(field, {}, '<0.15')
-    .pop(like.querySelector('i'), {}, '<0.15') // 只播動畫，不切換按讚狀態
+    .pop(likeIcon, {}, '<0.15')
     .flash(flash, {}, '<0.15');
 });
 
