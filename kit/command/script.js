@@ -112,7 +112,12 @@ function initCommand(root, options = {}) {
     if (!o) return;
     const value = o.dataset.value ?? (o.querySelector('.k-cmd-label') || o).textContent.trim();
     close();
-    if (o.matches('a[href]')) { location.href = o.href; return; } // 連結：照常跳過去（和點它一樣）
+    if (o.matches('a[href]')) {
+      // 連結：照常跳過去（和點它一樣）；同一頁的錨點（#…）只換 hash——用 o.href 的話，放在 iframe srcdoc 裡會解析成外層網址，整個外層頁面被載進來
+      const href = o.getAttribute('href');
+      if (href.startsWith('#')) location.hash = href; else location.href = o.href;
+      return;
+    }
     opts.onSelect?.(o, value);
     root.dispatchEvent(new CustomEvent('k-select', { bubbles: true, detail: { option: o, value } }));
   }
@@ -223,10 +228,30 @@ function initCommand(root, options = {}) {
   };
 }
 
-// 示範：選了哪一項顯示在下面那行（實際使用時改用 onSelect，或監聽 k-select 事件）
-document.querySelectorAll('[data-k-command]').forEach(el => el.addEventListener('k-select', e => {
-  const status = el.parentElement.querySelector('.k-cmd-status');
-  if (status) status.textContent = `${(e.detail.option.querySelector('.k-cmd-label') || e.detail.option).textContent.trim()} · done`;
-}));
+// 示範：選「頁面」換掉下面卡片顯示的頁名（錨點連結 → hashchange）；選「動作」真的做事：
+// 新增專案、邀請顯示結果，切換配色真的換亮暗色（實際使用時改用 onSelect，或監聽 k-select 事件）
+document.querySelectorAll('[data-k-command]').forEach(el => {
+  const demo = el.parentElement.querySelector('.k-cmd-demo');
+  if (!demo) return;
+  const page = demo.querySelector('.k-cmd-demo-page');
+  const status = demo.querySelector('.k-cmd-status');
+  const say = text => { status.textContent = text; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) gsap.fromTo(status, { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'expo.out' }); };
+  const showPage = () => {
+    const link = el.querySelector(`a[role="option"][href="${location.hash}"]`);
+    if (!link) return;
+    page.textContent = link.querySelector('.k-cmd-label').textContent;
+    say(`Opened ${page.textContent}`);
+  };
+  addEventListener('hashchange', showPage);
+  el.addEventListener('k-select', e => {
+    const v = e.detail.value;
+    if (v === 'theme') {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === 'light' ? 'dark' : 'light';
+      say(`Switched to ${html.dataset.theme} theme`);
+    } else if (v === 'new') say('New project created');
+    else if (v === 'invite') say('Invite link copied');
+  });
+});
 
 document.querySelectorAll('[data-k-command]').forEach(el => initCommand(el));

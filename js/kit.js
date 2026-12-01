@@ -178,6 +178,22 @@ function renderComponent(k) {
       <iframe class="kit-frame" title="${esc(t('kit.previewLabel', { name }))}" style="height:${heightOf(k)}px"></iframe>
       <button class="btn btn-ghost btn-sm btn-icon kit-reset" type="button" aria-label="${esc(t('kit.reset'))}" data-tip="${esc(t('kit.reset'))}"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
     </div>
+    <section class="kit-usage" aria-labelledby="usage-title">
+      <div class="kit-usage-head">
+        <h2 class="label" id="usage-title">${esc(t('kit.usage'))}</h2>
+        <div class="panel-actions">
+          ${copyTokensBtn()}
+          <button class="btn btn-primary btn-sm" type="button" id="copyAllBtn"><i class="ph-light ph-file-html" aria-hidden="true"></i><span>${esc(t('kit.copyAll'))}</span></button>
+        </div>
+      </div>
+      <ol class="kit-steps-list" id="kitUsage"></ol>
+    </section>
+    <div class="kit-source">
+      <button class="kit-source-toggle" type="button" aria-expanded="false" aria-controls="kitSource">
+        <span class="label">${esc(t('kit.source'))}</span><span class="kit-source-hint">${esc(t('kit.sourceHint'))}</span>
+        <i class="ph-light ph-caret-down" aria-hidden="true"></i>
+      </button>
+      <div class="kit-source-body" id="kitSource" hidden>
     <div class="kit-code">
       <div class="panel-bar code-bar">
         <div class="code-tabs" role="tablist" aria-label="${esc(t('kit.codeLabel', { name }))}">
@@ -185,12 +201,12 @@ function renderComponent(k) {
         </div>
         <div class="panel-actions">
           <button class="btn btn-ghost btn-sm" type="button" id="copyBtn"><i class="ph-light ph-copy" aria-hidden="true"></i><span></span></button>
-          <button class="btn btn-primary btn-sm" type="button" id="copyAllBtn"><i class="ph-light ph-file-html" aria-hidden="true"></i><span>${esc(t('kit.copyAll'))}</span></button>
         </div>
       </div>
       <div class="editor-wrap" id="kitCode" role="tabpanel" aria-labelledby="tab-js"></div>
     </div>
-    <p class="kit-tokens-note"><span>${esc(t('kit.tokensNote'))}</span>${copyTokensBtn()}</p>
+      </div>
+    </div>
     <div class="kit-rules">${RULE_KINDS.map(kind => `
       <section class="kit-rule" data-kind="${kind}" aria-labelledby="rule-${kind}">
         <h2 class="label" id="rule-${kind}">${esc(t(`kit.rule.${kind}`))}</h2>
@@ -235,6 +251,61 @@ function renderComponent(k) {
 
   copyBtn.addEventListener('click', () => copy(async () => (await codeP)[lang], LANG_NAMES[lang]));
   document.getElementById('copyAllBtn').addEventListener('click', () => copy(async () => buildPage(k, await codeP, await tokensP, { forCopy: true }), t('kit.copiedAll')));
+
+  // ── 用法（參考 shadcn/ui：只放引入時需要的東西）：1 引入檔案 2 放上 HTML 3 自動初始化／自己呼叫 ──
+  codeP.then(code => {
+    const usage = document.getElementById('kitUsage');
+    const fn = code.js.match(/^function (\w+)\(/m)?.[1] || 'init';
+    const auto = [...code.js.matchAll(/querySelectorAll\('(\[data-k-[\w-]+\])'\)\.forEach\(el => (\w+)\(el\)\)/g)].find(m => m[2] === fn);
+    const selector = auto?.[1] || `[data-k-${k.id}]`;
+    const api = fn.replace(/^(init|create)/, '').replace(/^./, c => c.toLowerCase()) || k.id;
+    const files = [
+      `<!-- ${t('kit.usageTokens')} -->`,
+      '<link rel="stylesheet" href="tokens.css">',
+      '<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">',
+      ...(k.fill ? ['<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">'] : []),
+      `<script src="${GSAP_CDN}/gsap.min.js"><\/script>`,
+      ...(k.plugins || []).map(p => `<script src="${GSAP_CDN}/${p}.min.js"><\/script>`),
+      '',
+      `<!-- ${t('kit.usageThis', { name: k.id })} -->`,
+      `<link rel="stylesheet" href="${k.id}/style.css">`,
+      `<script src="${k.id}/script.js" defer><\/script>`
+    ].join('\n');
+    const init = auto
+      ? `// ${t('kit.usageAuto', { attr: selector.slice(1, -1) })}\nconst ${api} = ${fn}(document.querySelector('#my-${k.id}'), { /* … */ });\n${api}.destroy(); // ${t('kit.usageDestroy')}`
+      : `const ${api} = ${fn}(document.querySelector('…'), { /* … */ });`;
+    const steps = [
+      { text: t('kit.usage1'), code: files, copy: 'files' },
+      { text: t('kit.usage2'), code: code.html, copy: 'html' },
+      { text: t('kit.usage3'), code: init, copy: 'init' }
+    ];
+    usage.innerHTML = steps.map((st, i) => `
+      <li><p>${rich(st.text)}</p>
+        <div class="kit-snippet">
+          <pre class="code-block"><code>${esc(st.code)}</code></pre>
+          <button class="btn btn-ghost btn-sm btn-icon kit-snippet-copy" type="button" data-snippet="${i}" aria-label="${esc(t('kit.copySnippet'))}" data-tip="${esc(t('kit.copySnippet'))}"><i class="ph-light ph-copy" aria-hidden="true"></i></button>
+        </div></li>`).join('');
+    usage.addEventListener('click', e => {
+      const b = e.target.closest('[data-snippet]');
+      if (b) copy(() => steps[b.dataset.snippet].code, t('kit.snippet'));
+    });
+  });
+
+  // ── 原始碼：預設收合（大部分人只要上面的用法）；打開時高度補間，CodeMirror 打開後才量得到尺寸 ──
+  const srcBtn = view.querySelector('.kit-source-toggle');
+  const srcBody = document.getElementById('kitSource');
+  srcBtn.addEventListener('click', () => {
+    const open = srcBtn.getAttribute('aria-expanded') !== 'true';
+    srcBtn.setAttribute('aria-expanded', open);
+    gsap.killTweensOf(srcBody);
+    if (open) {
+      srcBody.hidden = false;
+      editor?.refresh(); moveLine();
+      if (!reduce() && window.gsap) gsap.fromTo(srcBody, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.6, ease: 'expo.out', clearProps: 'height,opacity' });
+    } else if (!reduce() && window.gsap) {
+      gsap.to(srcBody, { height: 0, opacity: 0, duration: 0.4, ease: 'expo.out', onComplete: () => { srcBody.hidden = true; gsap.set(srcBody, { clearProps: 'height,opacity' }); } });
+    } else srcBody.hidden = true;
+  });
 
   // 預覽：一頁只有一個元件，直接載入；重設＝重新載入
   const load = async () => { frame.srcdoc = buildPage(k, await codeP, await tokensP); };

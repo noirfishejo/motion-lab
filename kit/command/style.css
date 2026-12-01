@@ -12,7 +12,10 @@
   padding: 3px 6px; border: 1px solid var(--line-strong);
   font: 400 11px/1 var(--font-mono); color: var(--muted);
 }
-.k-cmd-status { margin-top: 12px; min-height: 1.5em; font-size: 13px; color: var(--muted); text-align: center; }
+.k-cmd-demo { width: min(320px, 100%); margin-top: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--line); }
+.k-cmd-demo-label { font: 400 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.k-cmd-demo-page { margin-top: 8px; font-size: 18px; font-weight: 500; }
+.k-cmd-status { margin-top: 6px; min-height: 1.5em; font-size: 13px; color: var(--muted); }
 
 /* <dialog> 撐滿畫面：變暗的背景和面板分開，才能各自補間；面板靠上（像 Spotlight），輸入時結果往下長不會把輸入框推走 */
 .k-cmd {

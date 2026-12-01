@@ -258,5 +258,17 @@
   "cmd.lang": "切換成中文",
   "cmd.move": "Move",
   "cmd.enter": "Open",
-  "cmd.close": "Close"
+  "cmd.close": "Close",
+  "kit.usage": "Usage",
+  "kit.usage1": "Include the files: tokens.css, icons and GSAP once per project; save this component’s style.css and script.js from “Source” below.",
+  "kit.usage2": "Add the HTML and swap in your own text and options; data-* attributes tune the settings.",
+  "kit.usage3": "Anything marked data-k-… initialises itself on load, and a page can hold several. Call it yourself only when you need control (added later, mounted from React) — it returns methods and destroy().",
+  "kit.usageTokens": "Once per project: tokens, icons, GSAP",
+  "kit.usageThis": "This component: {name}",
+  "kit.usageAuto": "Elements with {attr} initialise themselves; to take control, drop {attr} and call it yourself (or it runs twice):",
+  "kit.usageDestroy": "clean up before removing it",
+  "kit.source": "Source",
+  "kit.sourceHint": "Full HTML, CSS and JS — open it to save the files or edit",
+  "kit.copySnippet": "Copy this snippet",
+  "kit.snippet": "Snippet"
 }

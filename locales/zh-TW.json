@@ -258,5 +258,17 @@
   "cmd.lang": "Switch to English",
   "cmd.move": "移動",
   "cmd.enter": "開啟",
-  "cmd.close": "關閉"
+  "cmd.close": "關閉",
+  "kit.usage": "用法",
+  "kit.usage1": "引入檔案：共用變數 tokens.css、圖示和 GSAP 整個專案只要一次；元件自己的 style.css、script.js 從下面的「原始碼」存成檔案。",
+  "kit.usage2": "放上 HTML：文字、選項換成你自己的；data-* 屬性可以調整設定。",
+  "kit.usage3": "有 data-k-… 標記的元件載入後會自動初始化，一頁可以放好幾個。要自己控制（例如動態加進頁面、React 掛載時）再手動呼叫，回傳可以操作的方法和 destroy()。",
+  "kit.usageTokens": "整個專案一次：共用變數、圖示、GSAP",
+  "kit.usageThis": "這個元件：{name}",
+  "kit.usageAuto": "有 {attr} 的元素會自動初始化；要自己控制時拿掉 {attr}，改成自己呼叫（不然會初始化兩次）：",
+  "kit.usageDestroy": "從頁面移除前清掉事件",
+  "kit.source": "原始碼",
+  "kit.sourceHint": "完整的 HTML、CSS、JS，存成檔案或修改時再打開",
+  "kit.copySnippet": "複製這段",
+  "kit.snippet": "程式碼片段"
 }
