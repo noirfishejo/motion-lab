@@ -67,6 +67,14 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
 .site-header .container > *{align-self:center}
 .site-header .container > .site-nav,.site-header .container > .header-end{align-self:stretch}
 .site-nav{--nav-pad:clamp(10px,1.4vw,16px);flex:1;min-width:0;margin-left:clamp(16px,6vw,96px)}
+/* logo 那一格和作品列表側欄一樣寬：第一條刻度剛好落在側欄的右邊線上（每一頁都一樣，換頁時選單不會跳動）
+   第一欄＝側欄寬扣掉左邊距（gutter） */
+@media (min-width:600px){
+  .site-header .container{display:grid;grid-template-columns:calc(var(--side-w) - var(--gutter)) minmax(0,1fr) auto;gap:0}
+  .site-header .container > :first-child{grid-column:1;justify-self:start} /* logo（或作品頁的「側欄開關＋logo」）保持原本大小，只是格子固定寬 */
+  .site-header .container > .site-nav{grid-column:2;margin-left:0}
+  .site-header .container > .header-end{grid-column:3}
+}
 .site-nav ol{list-style:none;height:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)} /* 有幾項就分成幾格 */
 .site-nav li{position:relative;display:flex}
 /* 連結撐滿整格（從這一格的刻度到下一格的刻度）：點擊範圍大，反白也是整格 */
