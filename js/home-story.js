@@ -81,7 +81,7 @@ export function renderStory() {
     </ul>
   </section>
 
-  <section class="story-section container" aria-labelledby="story-tools">
+  <section class="story-section story-tools container" aria-labelledby="story-tools">
     ${head(TOOLS.title, 'story-tools')}
     <ul class="tool-grid">
       ${TOOLS.items.map(it => `

@@ -82,6 +82,24 @@ ${code.js}
 // 規則、說明文字裡的秒數、ease、aria、變數名稱、data 屬性、函式名稱標成程式碼樣式
 const rich = s => esc(s).replace(/(\d+(?:\.\d+)?\s?(?:秒|s)\b|expo 快出|expo out|back\.out\(\d\)|power2\.in|aria-[\w-]+(?:="[\w-]+")?|--[a-z][\w-]*|role="[\w/ ]+"|@media \(hover: hover\)|data-[\w-]+(?:…)?|data-\*|init[A-Z]\w*(?:\([^)]*\))?|destroy\(\)|tabs\.select\(2\)|tokens\.css)/g, '<code>$1</code>');
 
+// 程式碼片段上色：和原始碼同一套配色（css/code.css 的 .cm-s-default），用 CodeMirror 的 runMode 只上色、不開編輯器
+// 沒載入到 CodeMirror 時維持純文字
+function highlight(root = document) {
+  if (!window.CodeMirror?.runMode) return;
+  root.querySelectorAll('pre.code-block > code[data-mode]').forEach(code => {
+    const text = code.textContent;
+    code.textContent = '';
+    CodeMirror.runMode(text, code.dataset.mode, (tok, style) => {
+      if (!style) { code.append(tok); return; }
+      const span = document.createElement('span');
+      span.className = style.split(' ').map(c => `cm-${c}`).join(' ');
+      span.textContent = tok;
+      code.append(span);
+    });
+    code.parentElement.classList.add('cm-s-default');
+  });
+}
+
 // ── 共用：複製（結果用 Toast，通知本身是 role="status"，讀屏會唸出來） ─────────
 async function copy(getText, what) {
   try {
@@ -111,7 +129,7 @@ initSideNav({
 });
 
 const view = document.getElementById('kitView');
-if (current) renderComponent(current); else renderOverview();
+if (current) renderComponent(current); else { renderOverview(); highlight(view); }
 initTooltips(); // 畫面產生之後才掃 data-tip
 document.addEventListener('click', e => { if (e.target.closest('[data-copy-tokens]')) copy(() => tokensP, t('kit.copiedTokens')); });
 reveal();
@@ -137,13 +155,14 @@ function renderOverview() {
       <h2 class="label" id="how-title">${esc(t('kit.howTitle'))}</h2>
       <ol class="kit-steps-list">
         <li><p>${rich(t('kit.how1'))}</p>
-          <pre class="code-block"><code>${esc('<link rel="stylesheet" href="tokens.css">\n<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>\n<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">')}</code></pre></li>
-        <li><p>${rich(t('kit.how2'))}</p></li>
+          <pre class="code-block"><code data-mode="htmlmixed">${esc(`<!-- ${t('kit.howC1')} -->\n<link rel="stylesheet" href="tokens.css">\n<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">\n<script src="${GSAP_CDN}/gsap.min.js"></script>`)}</code></pre></li>
+        <li><p>${rich(t('kit.how2'))}</p>
+          <pre class="code-block"><code data-mode="htmlmixed">${esc(`<!-- ${t('kit.howC2')} -->\n<link rel="stylesheet" href="tabs/style.css">\n<script src="tabs/script.js" defer></script>\n\n<div class="k-tabs" data-k-tabs>…</div>`)}</code></pre></li>
         <li><p>${rich(t('kit.how3'))}</p>
-          <pre class="code-block"><code>${esc("const tabs = initTabs(document.querySelector('.pricing-tabs'), { inset: 12 });\ntabs.select(2);   // 從程式切到第三個分頁\ntabs.destroy();   // 移除前清掉事件")}</code></pre></li>
+          <pre class="code-block"><code data-mode="javascript">${esc(`const tabs = initTabs(document.querySelector('#pricing-tabs'), { inset: 12 });\ntabs.select(2);   // ${t('kit.howC3')}\ntabs.destroy();   // ${t('kit.howC4')}`)}</code></pre></li>
         <li><p>${rich(t('kit.how4'))}</p>
           <p class="label">${esc(t('kit.howReact'))}</p>
-          <pre class="code-block"><code>${esc("// main.jsx：入口引入一次\nimport './tokens.css';\n\n// Tabs.jsx：把 kit 的 tabs/script.js 存成 tabs.js，匯出 initTabs\nimport { useEffect, useRef } from 'react';\nimport { initTabs } from './tabs';\n\nexport function Tabs({ children }) {\n  const ref = useRef(null);\n  useEffect(() => {\n    const tabs = initTabs(ref.current);\n    return () => tabs.destroy();   // 卸載時清掉\n  }, []);\n  return <div className=\"k-tabs\" ref={ref}>{children}</div>;\n}")}</code></pre></li>
+          <pre class="code-block"><code data-mode="javascript">${esc("// main.jsx：入口引入一次\nimport './tokens.css';\n\n// Tabs.jsx：把 kit 的 tabs/script.js 存成 tabs.js，匯出 initTabs\nimport { useEffect, useRef } from 'react';\nimport { initTabs } from './tabs';\n\nexport function Tabs({ children }) {\n  const ref = useRef(null);\n  useEffect(() => {\n    const tabs = initTabs(ref.current);\n    return () => tabs.destroy();   // 卸載時清掉\n  }, []);\n  return <div className=\"k-tabs\" ref={ref}>{children}</div>;\n}")}</code></pre></li>
       </ol>
     </section>
     <p class="label kit-count">${esc(t('kit.count', { count: KIT.length }))}</p>
@@ -275,16 +294,17 @@ function renderComponent(k) {
       ? `// ${t('kit.usageAuto', { attr: selector.slice(1, -1) })}\nconst ${api} = ${fn}(document.querySelector('#my-${k.id}'), { /* … */ });\n${api}.destroy(); // ${t('kit.usageDestroy')}`
       : `const ${api} = ${fn}(document.querySelector('…'), { /* … */ });`;
     const steps = [
-      { text: t('kit.usage1'), code: files, copy: 'files' },
-      { text: t('kit.usage2'), code: code.html, copy: 'html' },
-      { text: t('kit.usage3'), code: init, copy: 'init' }
+      { text: t('kit.usage1'), code: files, copy: 'files', mode: 'htmlmixed' },
+      { text: t('kit.usage2'), code: code.html, copy: 'html', mode: 'htmlmixed' },
+      { text: t('kit.usage3'), code: init, copy: 'init', mode: 'javascript' }
     ];
     usage.innerHTML = steps.map((st, i) => `
       <li><p>${rich(st.text)}</p>
         <div class="kit-snippet">
-          <pre class="code-block"><code>${esc(st.code)}</code></pre>
+          <pre class="code-block"><code data-mode="${st.mode}">${esc(st.code)}</code></pre>
           <button class="btn btn-ghost btn-sm btn-icon kit-snippet-copy" type="button" data-snippet="${i}" aria-label="${esc(t('kit.copySnippet'))}" data-tip="${esc(t('kit.copySnippet'))}"><i class="ph-light ph-copy" aria-hidden="true"></i></button>
         </div></li>`).join('');
+    highlight(usage);
     usage.addEventListener('click', e => {
       const b = e.target.closest('[data-snippet]');
       if (b) copy(() => steps[b.dataset.snippet].code, t('kit.snippet'));

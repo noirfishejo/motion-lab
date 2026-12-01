@@ -68,14 +68,15 @@
 /* ═══ 介紹段落（js/home-story.js）：開場之後，參考 gsap.com 首頁的節奏 ═══ */
 /* 不透明底色＋疊在開場上面：往下捲時像布幕一樣蓋過固定住的開場 */
 #story{position:relative;z-index:1;background:var(--bg)}
-.story-section{position:relative;padding:var(--section-gap) var(--gutter);display:grid;gap:40px;background:var(--bg);border-top:1px solid var(--line)} /* 不透明＋上緣一條線：下一段蓋上來時看得出是一層一層疊上去 */
+#story{--story-top:calc(var(--header-h) + 32px);--story-gap:clamp(20px,4vh,48px)} /* 每段標題到頁首、標題到內容的距離：和「最近做的練習」同一組數值 */
+.story-section{position:relative;padding:var(--story-top) var(--gutter) var(--section-gap);display:grid;gap:var(--story-gap);background:var(--bg);border-top:1px solid var(--line)} /* 不透明＋上緣一條線：下一段蓋上來時看得出是一層一層疊上去 */
 .story-section:first-child{border-top:0}
 /* 被下一段蓋住時慢慢變暗（js/home-story.js 補間透明度） */
 .story-dim{position:absolute;inset:0;z-index:5;background:var(--bg);opacity:0;pointer-events:none}
 /* 數字的遮罩：數字從下緣升上來 */
 .mask-line{display:block;overflow:hidden;padding-bottom:.08em}
 .mask-line > span{display:block}
-.story-section:first-child{padding-top:calc(var(--header-h) + 32px)} /* 這段會固定在畫面頂端：上方要留出頁首的高度，第一行字才不會被頁首蓋住（和最新練習那段同樣寫法） */
+/* 每一段捲到頂、固定住時：標題和頁首的距離、標題和內容的距離都和「最近做的練習」那段一樣（頁首高度＋32px、clamp(20px, 4vh, 48px)） */
 .story-head{display:grid;gap:12px}
 .story-head h2{font:500 var(--fs-h2)/1.15 var(--font-display);letter-spacing:-.02em}
 .story-head-row{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
@@ -131,6 +132,9 @@
 .story-card:hover .card-arrow{transform:translateX(4px)}
 .story-card.is-all{border-color:var(--line-strong)}
 .tool-card{padding:32px;min-height:220px}
+/* 最後一段（做練習時一起整理出來的）：捲到頂之後標題黏在頁首下方，卡片從標題底下捲過去
+   上面多墊一段頁首高度＋32px 的底色，蓋住捲上去的卡片；位置和其他段固定住時的標題一樣 */
+.story-tools .story-head{position:sticky;top:0;z-index:2;margin-top:calc(-1 * var(--story-top));padding:var(--story-top) 0 var(--story-gap);margin-bottom:calc(-1 * var(--story-gap));background:var(--bg)}
 .tool-card .anim-icon{width:64px;height:64px;font-size:60px}
 @media (prefers-reduced-motion:reduce){.story-card,.story-card::before,.card-arrow{transition:none}}
 
@@ -148,7 +152,7 @@
 .latest-tech{font:400 11px/1 var(--font-mono);color:var(--accent-fg);white-space:nowrap}
 
 /* ── 4. 最新練習：固定住、橫向推進的輪播（js/home-story.js 的 initLatestCarousel；減少動態時維持上面的卡片格）── */
-.story-latest.is-carousel{grid-template-columns:minmax(0,1fr);height:100svh;padding-top:calc(var(--header-h) + 32px);padding-bottom:32px;grid-template-rows:auto auto 1fr;gap:clamp(20px,4vh,48px);overflow:hidden;background:var(--bg)}
+.story-latest.is-carousel{grid-template-columns:minmax(0,1fr);height:100svh;padding-top:var(--story-top);padding-bottom:32px;grid-template-rows:auto auto 1fr;gap:var(--story-gap);overflow:hidden;background:var(--bg)}
 .carousel{display:contents}
 /* 上面一排很大的練習名稱：目前這個對齊畫面中線、最亮，其他淡掉 */
 .carousel-titles{margin:0 calc(var(--gutter) * -1);padding-left:50%;overflow:visible}
@@ -169,7 +173,8 @@
 /* 手機、窄平板、直拿的平板：上下排；固定住的區塊只有一個螢幕高，所以每一塊的高度都要跟著螢幕高度縮，不能被擠壓或重疊
    （直拿的平板用左右排，縮圖會太小、下面空一大塊） */
 @media (max-width:833px),(max-width:1100px) and (orientation:portrait){
-  .story-latest.is-carousel{gap:14px;padding-top:calc(var(--header-h) + 20px);padding-bottom:20px}
+  #story{--story-top:calc(var(--header-h) + 20px);--story-gap:14px} /* 所有段落一起縮，和最新練習一致 */
+  .story-latest.is-carousel{padding-bottom:20px}
   .story-latest .story-head-row{flex-wrap:nowrap;align-items:center}
   .story-latest .story-head h2{font-size:clamp(22px,6.4vw,30px)}
   .story-latest .story-head-row .btn{flex:none;height:36px;padding:0 12px;font-size:13px}

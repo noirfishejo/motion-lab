@@ -238,9 +238,9 @@
   "kit.notFound": "找不到這個元件，先看看全部的元件。",
   "guide.search": "搜尋規範",
   "kit.howTitle": "怎麼用",
-  "kit.how1": "共用變數：按「複製共用變數」存成 tokens.css，在每一頁（或整個專案的入口）引入一次。改這個檔就能換整套顏色和動態節奏。",
-  "kit.how2": "載入 GSAP 和 Phosphor 圖示（CDN），再貼上元件的 HTML、CSS、JS。有 data-k-… 標記的元件會自動初始化，一頁可以放好幾個。",
-  "kit.how3": "要自己控制時，呼叫 initXxx(元素, 設定)：會回傳可以操作的方法（例如 tabs.select(2)），移除元件前呼叫 destroy()。設定也可以直接寫在 data-* 屬性上。",
+  "kit.how1": "整個專案一次：按「複製共用變數」存成 tokens.css，和 Phosphor 圖示、GSAP 一起在入口引入。改 tokens.css 就能換整套顏色和動態節奏。",
+  "kit.how2": "每個元件頁的「用法」：引入那個元件的 style.css、script.js（從「原始碼」存成檔案），再貼上它的 HTML。有 data-k-… 標記的會自動初始化，一頁可以放好幾個；設定寫在 data-* 屬性上。",
+  "kit.how3": "要自己控制時（之後才加進頁面、從程式切換），拿掉 data-k-… 改成呼叫 initXxx(元素, 設定)：回傳可以操作的方法（例如 tabs.select(2)），移除元件前呼叫 destroy()。",
   "kit.how4": "之後用在 React／Vue：參考 shadcn/ui 的做法，把元件的程式碼複製進專案（不是安裝成套件）。tokens.css 在入口引入一次，元件掛上畫面後呼叫 initXxx，卸載時 destroy()。",
   "kit.howReact": "React 範例",
   "toast.dismiss": "關閉通知",
@@ -270,5 +270,9 @@
   "kit.source": "原始碼",
   "kit.sourceHint": "完整的 HTML、CSS、JS，存成檔案或修改時再打開",
   "kit.copySnippet": "複製這段",
-  "kit.snippet": "程式碼片段"
+  "kit.snippet": "程式碼片段",
+  "kit.howC1": "整個專案一次：共用變數、圖示、GSAP",
+  "kit.howC2": "每個元件：自己的樣式和程式（defer：HTML 讀完才初始化）",
+  "kit.howC3": "從程式切到第三個分頁",
+  "kit.howC4": "移除前清掉事件"
 }
