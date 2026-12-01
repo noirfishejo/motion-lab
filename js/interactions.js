@@ -3,7 +3,7 @@
 // · 游標跟隨方塊（練習 09 的 quickTo）
 // · 磁吸按鈕（練習 09）
 // · 滑動底線（練習 15）：首頁篩選列、作品頁的 HTML／CSS／JS 分頁
-// · Toast 通知（練習 14）：複製、存檔的結果
+// · Toast 通知、提示框：直接用動態元件包的 kit/toast、kit/tooltip（練習 14、31）
 // 全部在「減少動態」時關閉或改成直接顯示
 // ═══════════════════════════════════════════════
 import { t } from './i18n.js';
@@ -79,76 +79,22 @@ export function initCursor() {
   document.addEventListener('cursorchange', () => (prefersSystemCursor() ? disable() : enable()));
 }
 
-// ── 提示框（取代瀏覽器的 title）──────────────────
-// 元素加上 data-tip="說明文字" 就會有：滑鼠停 0.3 秒、或用鍵盤移到上面時，下方淡入一個本站樣式的小框
-// 讀屏軟體透過 aria-describedby 唸出說明；觸控裝置不顯示（沒有「停在上面」這件事）
-let tipEl, tipTarget, tipTimer;
-let tipHiddenAt = -Infinity;
-const TIP_DELAY = 450; // 第一次要停多久才出現（毫秒）：滑過去不會一直閃
-const TIP_WARM = 400;  // 提示框剛消失的這段時間內，移到別的按鈕會立刻出現（練習 31 的「暖機」）
+// ── 提示框（data-tip）、Toast 通知（頁首的指令面板也是，見 header.js）：直接用動態元件包的版本 ─────────
+// kit/tooltip、kit/toast、kit/command 是唯一的來源（程式＋樣式），網站和元件包共用，規範只維護一份；
+// 這裡只負責把那兩個檔案載進來，網站上的層級、位置在 css/base.css 調整
+const kitLoads = {};
+export function loadKit(name) {
+  return kitLoads[name] ??= new Promise((resolve, reject) => {
+    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `kit/${name}/style.css` });
+    const script = Object.assign(document.createElement('script'), { src: `kit/${name}/script.js`, onload: resolve, onerror: reject });
+    document.head.append(link, script);
+  });
+}
 
+// 整頁共用一組提示框：事件掛在 <html> 上，之後才產生的按鈕也有提示；網站上預設放在按鈕下方（頁首按鈕上面沒有空間）
 export function initTooltips() {
-  tipEl = document.createElement('div');
-  tipEl.className = 'tooltip';
-  tipEl.id = 'tooltip';
-  tipEl.setAttribute('role', 'tooltip');
-  document.body.append(tipEl);
-
-  document.addEventListener('pointerover', e => {
-    if (e.pointerType !== 'mouse') return;
-    const target = e.target.closest('[data-tip]');
-    if (target === tipTarget) return;
-    const warm = tipTarget || performance.now() - tipHiddenAt < TIP_WARM; // 正在看提示，或剛看完
-    if (target && warm) { showTip(target); return; } // 直接換到新的按鈕（提示框滑過去）
-    hideTip();
-    if (target) tipTimer = setTimeout(() => showTip(target), TIP_DELAY);
-  });
-  document.addEventListener('focusin', e => {
-    const target = e.target.closest?.('[data-tip]');
-    if (target && target.matches(':focus-visible')) showTip(target); else hideTip();
-  });
-  document.addEventListener('focusout', hideTip);
-  document.addEventListener('pointerdown', hideTip);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
-  window.addEventListener('scroll', hideTip, { passive: true });
-}
-
-function showTip(target) {
-  clearTimeout(tipTimer);
-  if (!target.isConnected || target.hidden || !target.dataset.tip) return;
-  const from = tipTarget && tipEl.classList.contains('is-shown') ? { left: tipEl.style.left, top: tipEl.style.top } : null;
-  tipTarget?.removeAttribute('aria-describedby');
-  tipTarget = target;
-  tipEl.textContent = target.dataset.tip;
-  target.setAttribute('aria-describedby', 'tooltip');
-  // 位置：目標下方置中；太靠近畫面底部就改放上方；左右不超出畫面
-  const r = target.getBoundingClientRect();
-  tipEl.classList.add('is-measuring');
-  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
-  tipEl.classList.remove('is-measuring');
-  const gap = 8, edge = 12;
-  const below = r.bottom + gap + h < innerHeight - edge;
-  const left = Math.min(Math.max(r.left + r.width / 2 - w / 2, edge), innerWidth - w - edge);
-  const top = below ? r.bottom + gap : r.top - gap - h;
-  tipEl.dataset.side = below ? 'bottom' : 'top';
-  if (from && window.gsap && !reduce()) {
-    // 已經有提示框：從原本的位置滑到新按鈕（不淡出再淡入，比較不閃）
-    gsap.fromTo(tipEl, { left: from.left, top: from.top }, { left, top, duration: 0.25, ease: 'expo.out', overwrite: true });
-  } else {
-    window.gsap?.killTweensOf(tipEl);
-    tipEl.style.left = `${left}px`;
-    tipEl.style.top = `${top}px`;
-  }
-  tipEl.classList.add('is-shown');
-}
-
-function hideTip() {
-  clearTimeout(tipTimer);
-  if (!tipTarget) return;
-  tipTarget.removeAttribute('aria-describedby');
-  tipTarget = null;
-  tipHiddenAt = performance.now();
-  tipEl.classList.remove('is-shown');
+  if (!window.gsap) return;
+  loadKit('tooltip').then(() => window.initTooltips(document.documentElement, { side: 'bottom', edge: 12 })).catch(() => {});
 }
 
 // ── 磁吸按鈕 ─────────────────────────────────────
@@ -204,63 +150,22 @@ export function slidingIndicator(container, isActive, inset = 0) {
   return update;
 }
 
-// ── Toast 通知 ───────────────────────────────────
-// 從右下角滑入、停一下自動消失；新的把舊的往上推（練習 14 的簡化版）
-// 讀屏軟體由各頁自己的 role="status" 唸出，這裡的通知只給眼睛看（aria-hidden）
-const LIFETIME = 2.6;
-let stack;
+// Toast：右下角一疊；stack 是 role="status"，讀屏會唸出通知（不搶焦點），各頁不用另外再唸一次
+let toaster, stack;
+const toastReady = window.gsap ? loadKit('toast').then(() => {
+  stack = Object.assign(document.createElement('ol'), { className: 'k-toasts' }); // 先放好：live region 要先在頁面上，第一則才唸得出來
+  stack.setAttribute('role', 'status');
+  stack.setAttribute('aria-live', 'polite');
+  document.body.append(stack);
+}).catch(() => {}) : Promise.resolve();
 
 // media：{ image, detail, alt } → 通知上方多一張圖（例如分享連結的分享圖），下面一行小字（網址）；圖要看一下，所以停久一點
 export function toast(message, type = 'success', media) {
-  if (!stack) {
-    stack = document.createElement('ol');
-    stack.className = 'toasts';
-    stack.setAttribute('aria-hidden', 'true');
-    document.body.append(stack);
-  }
-  const icon = { success: 'ph-check-circle', error: 'ph-warning-circle' }[type];
-  const wrap = document.createElement('li');
-  wrap.className = 'toast-wrap';
-  wrap.innerHTML = `<div class="toast" data-type="${type}"><i class="ph-light ${icon}"></i><span></span></div>`;
-  wrap.querySelector('span').textContent = message;
-  const life = media ? LIFETIME + 2 : LIFETIME;
-  if (media) {
-    const card = wrap.firstElementChild;
-    card.classList.add('toast-media');
-    // 圖先佔好位置（1200×630 的比例、純色底），載入後才淡入；讀不到就整塊拿掉，只留文字
-    const fig = document.createElement('figure');
-    fig.className = 'toast-figure';
-    const img = new Image();
-    img.alt = media.alt || '';
-    img.decoding = 'async';
-    img.onload = () => { if (window.gsap && !reduce()) gsap.fromTo(img, { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' }); };
-    img.onerror = () => fig.remove();
-    img.src = media.image;
-    fig.append(img);
-    card.prepend(fig);
-    if (media.detail) {
-      const small = document.createElement('small');
-      small.className = 'toast-detail';
-      small.textContent = media.detail;
-      card.append(small);
-    }
-  }
-  stack.append(wrap);
-
-  const remove = () => {
-    if (!window.gsap || reduce()) { wrap.remove(); return; }
-    gsap.timeline({ onComplete: () => wrap.remove() })
-      .to(wrap.firstElementChild, { x: 40, opacity: 0, duration: 0.25, ease: 'power2.in' })
-      .to(wrap, { height: 0, duration: 0.3, ease: 'expo.inOut' });
-  };
-  if (window.gsap && !reduce()) {
-    gsap.timeline()
-      .from(wrap, { height: 0, duration: 0.4, ease: 'expo.out' })
-      .from(wrap.firstElementChild, { y: 20, opacity: 0, duration: 0.45, ease: 'expo.out' }, 0);
-    gsap.delayedCall(life, remove);
-  } else {
-    setTimeout(remove, life * 1000);
-  }
+  toastReady.then(() => {
+    if (!stack) return;
+    toaster ??= window.createToaster(stack, { closeLabel: t('toast.dismiss') }); // 第一次用到才建：這時語系已經載好
+    toaster.show(message, type, media || {});
+  });
 }
 
 // ── 複製文字（作品頁、Ease 實驗室共用） ─────────────

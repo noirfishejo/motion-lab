@@ -171,7 +171,7 @@ function setupFullscreen() {
     if (!on) return;
     for (let el = panel; el && el !== document.body; el = el.parentElement) {
       [...el.parentElement.children].forEach(sib => {
-        if (sib !== el && sib !== placeholder && !sib.inert && sib.tagName !== 'SCRIPT' && !sib.matches('[aria-live], [role=status], .toast-wrap')) { sib.inert = true; inerted.push(sib); }
+        if (sib !== el && sib !== placeholder && !sib.inert && sib.tagName !== 'SCRIPT' && !sib.matches('[aria-live], [role=status], .k-toasts')) { sib.inert = true; inerted.push(sib); }
       });
     }
   };
@@ -443,11 +443,9 @@ function setupSave() {
         original[lang] = value.trimEnd(); // 存好的內容成為新的「原始版本」
       }
       toast(t('work.savedStatus', { files: list(changed.map(l => FILES[l])) }));
-      announce(t('work.savedStatus', { files: list(changed.map(l => FILES[l])) }));
       resetPreview();
     } catch {
-      toast(t('work.saveFailed'), 'error');
-      announce(t('work.saveFailedStatus'));
+      toast(t('work.saveFailed'), 'error'); // 通知本身是 role="status"，讀屏會唸出來
     }
     updateModified();
     btn.focus();
@@ -517,9 +515,9 @@ function setupCopy() {
         const text = getText();
         if (!text.trim()) throw new Error('empty'); // 程式碼沒讀到時不要假裝複製成功
         await copyText(text);
-        toast(msg); announce(msg);
+        toast(msg); // 通知本身是 role="status"，讀屏會唸出來
       }
-      catch { toast(t('work.copyFailed'), 'error'); announce(t('work.copyFailed')); }
+      catch { toast(t('work.copyFailed'), 'error'); }
     });
   };
   // 複製時拿掉自動示範（只有 JS 有）
@@ -538,8 +536,8 @@ function setupShare() {
     const url = `${base}share/${work.id}/${lang === 'en' ? 'en/' : ''}`;
     // 通知裡直接放這個練習的分享圖：貼到社群時會看到的就是這張
     const image = `works/${work.id}/${lang === 'en' ? 'og-en' : 'og'}.jpg`;
-    try { await copyText(url); toast(t('work.shareCopied'), 'success', { image, detail: url.replace(/^https?:\/\//, '') }); announce(t('work.shareCopied')); }
-    catch { toast(t('work.copyFailed'), 'error'); announce(t('work.copyFailed')); }
+    try { await copyText(url); toast(t('work.shareCopied'), 'success', { image, detail: url.replace(/^https?:\/\//, '') }); }
+    catch { toast(t('work.copyFailed'), 'error'); }
   });
 }
 

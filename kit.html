@@ -30,6 +30,16 @@
         setTimeout(function () { document.documentElement.classList.remove('reveal-pending'); }, 2500);
       }
     })();
+    // View Transitions（css/side-nav.css）只給「從側欄換頁」用：那時不播進場，內容區淡出淡入就像同一頁換內容
+    // 其他換頁（頁首、上一個／下一個…）會播 GSAP 進場：兩種動畫疊在一起會先淡入一個空畫面、再播進場，看起來頓一下，所以跳過
+    (function () {
+      var fromSideNav = false;
+      try { fromSideNav = sessionStorage.getItem('skipReveal') === '1'; } catch (e) {}
+      // 跳過或對方頁面沒開 View Transitions 時，瀏覽器會讓 ready／finished 失敗：接住，不要在主控台留下錯誤
+      var quiet = function (vt) { var no = function () {}; vt.ready.catch(no); vt.finished.catch(no); if (vt.updateCallbackDone) vt.updateCallbackDone.catch(no); };
+      addEventListener('pageswap', function (e) { if (e.viewTransition) quiet(e.viewTransition); });
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) { quiet(e.viewTransition); if (!fromSideNav) e.viewTransition.skipTransition(); } });
+    })();
     document.documentElement.classList.add('nav-init');
     try { if (matchMedia('(min-width: 1280px)').matches && localStorage.getItem('worksNav') !== 'closed') document.documentElement.classList.add('nav-preload'); } catch (e) {}
   </script>
@@ -67,8 +77,6 @@
        kit.html?c=<元件> → 單一元件（預覽、程式碼、規則、上一個／下一個） -->
   <main class="kit container" id="main" tabindex="-1">
     <div id="kitView"></div>
-    <!-- 給讀屏軟體的狀態訊息（複製的結果），畫面上看不到 -->
-    <p class="visually-hidden" role="status" id="status"></p>
   </main>
 
   <!-- 元件列表側欄：和作品頁同一套（js/side-nav.js、css/side-nav.css） -->

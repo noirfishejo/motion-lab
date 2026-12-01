@@ -82,17 +82,15 @@ ${code.js}
 // 規則、說明文字裡的秒數、ease、aria、變數名稱、data 屬性、函式名稱標成程式碼樣式
 const rich = s => esc(s).replace(/(\d+(?:\.\d+)?\s?(?:秒|s)\b|expo 快出|expo out|back\.out\(\d\)|power2\.in|aria-[\w-]+(?:="[\w-]+")?|--[a-z][\w-]*|role="[\w/ ]+"|@media \(hover: hover\)|data-[\w-]+(?:…)?|data-\*|init[A-Z]\w*(?:\([^)]*\))?|destroy\(\)|tabs\.select\(2\)|tokens\.css)/g, '<code>$1</code>');
 
-// ── 共用：複製、讀屏訊息 ─────────────────────────
-const status = document.getElementById('status');
-const announce = msg => { status.textContent = ''; requestAnimationFrame(() => { status.textContent = msg; }); };
+// ── 共用：複製（結果用 Toast，通知本身是 role="status"，讀屏會唸出來） ─────────
 async function copy(getText, what) {
   try {
     const text = await getText();
     if (!text.trim()) throw new Error('empty');
     await copyText(text);
     const msg = t('work.copiedStatus', { what });
-    toast(msg); announce(msg);
-  } catch { toast(t('work.copyFailed'), 'error'); announce(t('work.copyFailed')); }
+    toast(msg);
+  } catch { toast(t('work.copyFailed'), 'error'); }
 }
 const copyTokensBtn = () => `<button class="btn btn-ghost btn-sm" type="button" data-copy-tokens><i class="ph-light ph-copy" aria-hidden="true"></i><span>${esc(t('kit.copyTokens'))}</span></button>`;
 

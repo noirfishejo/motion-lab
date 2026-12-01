@@ -73,9 +73,10 @@ body {
 }
 .bubble-text {
   display: block;
-  padding: 6px 10px;
-  background: var(--text);
-  color: var(--bg);
+  padding: 5px 9px;
+  background: var(--surface-2);          /* 灰底：跟著亮暗色換，深色白字、亮色黑字 */
+  color: var(--text);
+  border: 1px solid var(--line-strong);
   font: 400 13px/1 "JetBrains Mono", monospace;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

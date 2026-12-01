@@ -1,0 +1,68 @@
+/* 打開指令面板的按鈕：看起來像搜尋欄，右邊提示快捷鍵 */
+.k-cmd-trigger {
+  width: min(320px, 100%); height: 44px; padding: 0 10px 0 14px;
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--line-strong); background: var(--bg); color: var(--muted); font-size: 14px; text-align: left;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+.k-cmd-trigger:hover { border-color: var(--text); color: var(--text); }
+.k-cmd-trigger i { font-size: 18px; }
+.k-cmd-trigger span { flex: 1; }
+.k-cmd-kbd, .k-cmd-foot kbd {
+  padding: 3px 6px; border: 1px solid var(--line-strong);
+  font: 400 11px/1 var(--font-mono); color: var(--muted);
+}
+.k-cmd-status { margin-top: 12px; min-height: 1.5em; font-size: 13px; color: var(--muted); text-align: center; }
+
+/* <dialog> 撐滿畫面：變暗的背景和面板分開，才能各自補間；面板靠上（像 Spotlight），輸入時結果往下長不會把輸入框推走 */
+.k-cmd {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: transparent; color: var(--text);
+}
+.k-cmd[open] { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; }   /* minmax(0, 1fr)：很長的名稱不會把面板撐寬 */
+.k-cmd::backdrop { background: transparent; }
+.k-cmd-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 72%, transparent); }
+
+.k-cmd-panel {
+  position: relative; margin-top: min(14vh, 120px);
+  width: min(560px, calc(100% - 32px)); max-height: min(480px, calc(100dvh - 32px - min(14vh, 120px)));   /* 高度用 dvh：格線的列高是自動的，百分比算不出來 */
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line-strong);
+}
+.k-cmd-field { flex: none; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); }
+.k-cmd-field > i { font-size: 18px; color: var(--muted); }
+/* 16px：iPhone 聚焦時不會自動放大頁面 */
+.k-cmd-input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font: 400 16px/1 var(--font-body); color: var(--text); }
+.k-cmd-input::placeholder { color: var(--muted); }
+
+/* 結果列表：自己捲動（overscroll-behavior：捲到底不會帶動後面的頁面） */
+.k-cmd-list { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
+.k-cmd-list [role="group"][hidden] { display: none; }
+.k-cmd-heading { padding: 12px 10px 6px; font: 400 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* 整個列表只有一塊高亮底色（程式產生），移到哪一項就滑到哪裡 */
+.k-cmd-hl { position: absolute; left: 4px; right: 4px; top: 0; height: 40px; background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent-fg); opacity: 0; pointer-events: none; }
+.k-cmd-list [role="option"] {
+  position: relative; z-index: 1;   /* 疊在高亮底色上面 */
+  min-height: 40px; padding: 0 10px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; color: var(--muted); text-decoration: none; cursor: pointer;
+  transition: color var(--dur-fast);
+}
+.k-cmd-list [role="option"][hidden] { display: none; }
+.k-cmd-list [role="option"] i { flex: none; font-size: 18px; }
+.k-cmd-list [aria-selected="true"] { color: var(--text); }
+.k-cmd-hint { margin-left: auto; padding-left: 12px; font: 400 12px/1 var(--font-mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.k-cmd-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.k-cmd-empty { padding: 32px 16px; text-align: center; font-size: 14px; color: var(--muted); }
+.k-cmd-empty span { color: var(--text); }
+.k-cmd-foot { flex: none; display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.k-cmd-foot span { display: inline-flex; align-items: center; gap: 4px; }
+.k-cmd-foot kbd { padding: 2px 5px; font-size: 10px; }
+
+/* 窄螢幕：面板貼齊上緣、撐滿寬度；鍵盤說明拿掉（手機沒有方向鍵） */
+@media (max-width: 599.98px) {
+  .k-cmd-panel { margin-top: 8px; width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  .k-cmd-foot { display: none; }
+}

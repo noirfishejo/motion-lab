@@ -15,8 +15,8 @@
 /* 光澤：每一條裡一道淡淡的亮帶，JS 用 xPercent 從左掃到右（只動 transform）；用主文字色的 7% 調出來，亮暗色都適用 */
 .k-shine { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 7%, transparent), transparent); transform: translateX(-100%); }
 
-/* 真實內容：假圖片用純色底＋圖示 */
-.k-media { height: 96px; margin-bottom: 14px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-size: 36px; }
+/* 真實內容：假圖片用 --surface-2 純色底＋圖示（不用強調色：強調色只留給選中、可點、正在動的東西） */
+.k-media { height: 96px; margin-bottom: 14px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-size: 36px; }
 .k-title { padding: 0 14px; font-size: 15px; font-weight: 500; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-text { margin-top: 6px; padding: 0 14px; min-height: 40px; font-size: 13px; line-height: 20px; color: var(--muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

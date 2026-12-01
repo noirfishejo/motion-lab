@@ -17,7 +17,7 @@
    置中用 GSAP 的 xPercent（transform 交給 GSAP，CSS 不寫 transform，兩邊才不會搶） */
 .k-slider-bubble {
   position: absolute; left: 50%; bottom: calc(100% + 10px);
-  padding: 6px 10px; background: var(--text); color: var(--bg);
+  padding: 5px 9px; background: var(--surface-2); color: var(--text); border: 1px solid var(--line-strong);   /* 灰底：跟著亮暗色換，深色白字、亮色黑字 */
   font: 400 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap;
   transform-origin: 50% 100%; pointer-events: none;
 }

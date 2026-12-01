@@ -92,19 +92,21 @@ export const KIT = [
     rules: {
       use: [
         L('只有圖示的按鈕，補上它的名稱。', 'Name icon-only buttons.'),
-        L('一句話以內的補充；要更多說明用彈出面板。', 'One short phrase; anything longer belongs in a popover.')
+        L('一句話以內的補充；要更多說明用彈出面板。', 'One short phrase; anything longer belongs in a popover.'),
+        L('Motion Lab 網站本身的提示框就是這一份（頁首按鈕上面沒空間，網站預設 side: \'bottom\'）。', 'Motion Lab’s own tooltips use this exact file (the site defaults to side: \'bottom\' since header buttons have no room above).')
       ],
       avoid: [
         L('不要放可以點的東西（連結、按鈕）：滑鼠移過去提示就消失了。', 'No links or buttons inside — it disappears as the pointer moves to it.'),
         L('不要用瀏覽器的 title：等太久、樣式不一致、觸控和鍵盤都看不到。', 'Not the native title attribute: slow, unstyled, invisible to touch and keyboard.')
       ],
       motion: [
-        L('第一次延遲 0.45 秒，出現 0.3 秒 expo 快出（淡入＋往上 4px）；消失 0.15 秒。', 'First show waits 0.45s, then 0.3s expo out (fade in, rising 4px); hide in 0.15s.'),
+        L('第一次延遲 0.45 秒，出現 0.3 秒 expo 快出（淡入＋從按鈕那一側浮 4px）；消失 0.15 秒。', 'First show waits 0.45s, then 0.3s expo out (fade in, drifting 4px away from the button); hide in 0.15s.'),
+        L('預設在上方，放不下就翻到下方；左右夾在畫面裡，靠邊的按鈕也不會被切掉。', 'Sits above by default and flips below when there’s no room; clamped horizontally so edge buttons never clip it.'),
         L('關掉 0.4 秒內移到別的按鈕：立刻顯示，位置 0.35 秒滑過去。', 'Within 0.4s of closing, the next one shows at once and glides over in 0.35s.')
       ],
       a11y: [
         L('role="tooltip"，顯示時在按鈕上加 aria-describedby；圖示按鈕本身仍要有 aria-label。', 'role="tooltip" and aria-describedby while shown; the icon button still needs its own aria-label.'),
-        L('鍵盤聚焦時立刻顯示，Esc 關閉。', 'Show immediately on keyboard focus; Esc closes it.')
+        L('鍵盤聚焦時立刻顯示，Esc 關閉；觸控不顯示（手指點下去就是要按，提示只會擋住）。', 'Show immediately on keyboard focus; Esc closes it. Skip it on touch — a tap means “press”, a tooltip would only get in the way.')
       ]
     }
   },
@@ -117,7 +119,8 @@ export const KIT = [
       use: [
         L('動作完成的回報（已儲存、已複製），不需要使用者處理。', 'Confirming something finished (saved, copied) that needs no response.'),
         L('最多同時 3 則，再多就先收掉最舊的。', 'At most three at once; the oldest leaves first.'),
-        L('圖示用狀態色：成功 --success、失敗 --danger、一般訊息 --accent-fg。', 'Colour the icon by status: --success, --danger, or --accent-fg for neutral info.')
+        L('圖示用狀態色：成功 --success、失敗 --danger、一般訊息 --accent-fg。', 'Colour the icon by status: --success, --danger, or --accent-fg for neutral info.'),
+        L('要讓人確認結果時可以附一張預覽圖和一行小字（例如分享連結的分享圖＋網址），停留多 2 秒。Motion Lab 網站的通知就是這一份。', 'Add a preview image and a detail line when the result is worth checking (a share image plus URL); it stays 2s longer. Motion Lab’s own toasts use this exact file.')
       ],
       avoid: [
         L('不要放需要決定的事（刪除確認）：自動消失會讓人來不及看，改用對話框。', 'No decisions (like confirming a delete) — it times out; use a dialog.'),
@@ -275,6 +278,33 @@ export const KIT = [
       a11y: [
         L('按鈕有 aria-haspopup="menu"、aria-expanded、aria-controls；選單 role="menu"，選中的用 aria-checked。', 'The button has aria-haspopup="menu", aria-expanded and aria-controls; the list is role="menu" with aria-checked on the choice.'),
         L('↑／↓ 移動、Home／End、打字跳到同字首、Esc 關閉並回到按鈕、Tab 關閉後照常往下。', '↑/↓ to move, Home/End, type-ahead, Esc closes back to the button, Tab closes and moves on.')
+      ]
+    }
+  },
+  {
+    id: 'command', height: 480,
+    topic: 'overlays',
+    name: L('指令面板', 'Command palette'),
+    text: L('⌘K 打開，輸入即篩選，一塊高亮底色跟著 ↑／↓ 滑動；Enter 開啟、Esc 關閉。網站頁首的全站搜尋就是它。', 'Opens with ⌘K, filters as you type, and one highlight glides with ↑/↓; Enter opens, Esc closes. It powers this site’s header search.'),
+    from: ['24-dropdown', '59-search-expand'],
+    rules: {
+      use: [
+        L('東西很多、知道名字就想直接跳過去的地方：全站搜尋、切換頁面、常用動作。', 'When there’s a lot and people know what they want: site search, jumping between pages, frequent actions.'),
+        L('一定要有看得見的入口（搜尋按鈕，上面寫出 ⌘K），快捷鍵只是給熟手的捷徑。', 'Always give it a visible entry (a search button showing ⌘K); the shortcut is for regulars.'),
+        L('選項依類型分組（頁面、動作…），每組一個小標；搜不到時說「找不到什麼」。', 'Group options by kind (pages, actions…) with a small heading; when nothing matches, echo what was searched.')
+      ],
+      avoid: [
+        L('不要當成唯一的導覽：不知道有什麼可以搜的人會找不到東西。', 'Don’t make it the only navigation — people who don’t know what exists can’t search for it.'),
+        L('不要每次打開都讓選項依序出現：天天用的東西要快，只有第一次播。', 'Don’t stagger the options on every open; it’s a daily tool, so play it only the first time.')
+      ],
+      motion: [
+        L('打開：背景 0.2 秒淡入，面板 0.35 秒 expo 快出（從上方 8px、0.97 倍浮下來）；關閉 0.15 秒 power2.in。', 'Open: scrim fades in 0.2s, panel 0.35s expo out (dropping 8px, 0.97 → 1); close in 0.15s power2.in.'),
+        L('高亮底色整個列表只有一塊，quickTo 0.3 秒 expo 快出滑到目前這一項；輸入時直接跳到第一個結果，不滑。', 'One highlight for the whole list, gliding with quickTo in 0.3s expo out; typing jumps it to the first result without sliding.')
+      ],
+      a11y: [
+        L('輸入框是 role="combobox"、列表 role="listbox"，目前這一項用 aria-activedescendant：焦點留在輸入框，打字不會被打斷。', 'The input is role="combobox" with a role="listbox"; the current option uses aria-activedescendant so focus stays in the input.'),
+        L('用原生 <dialog> 的 showModal()：後面的內容自動 inert；Esc 關閉，焦點回到打開它的地方。', 'Native <dialog> showModal() makes the page behind inert; Esc closes and returns focus to where it came from.'),
+        L('注音、日文輸入選字時按的 Enter（isComposing）不算選取。', 'An Enter pressed while composing text with an IME (isComposing) doesn’t select.')
       ]
     }
   },
