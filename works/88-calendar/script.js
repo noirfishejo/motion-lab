@@ -1,11 +1,11 @@
 // ── 試著改這幾個數字 ──
 const SLIDE = 0.45;          // 換月時整個月份滑動、高度補間的秒數（expo.out）
-const BAND_STAGGER = 0.02;   // 範圍底色延伸時，每一格錯開幾秒
+const BAND = 0.4;            // 範圍底色延伸過去的秒數（expo.out）；兩端用同一個數值補間，跨週也是一條線連續畫過去
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // 日期選擇器（選範圍）：換月份時整個月份往移動方向滑、月份名稱上下捲；
-// 點第一天＝入住、第二天＝退房，中間的底色從入住那一側依序延伸；還沒選退房時，滑過（或用方向鍵移過）的地方先預覽
+// 點第一天＝入住、第二天＝退房，中間的底色從入住那一側一路畫過去（每週一條、跨週接著畫）；還沒選退房時，滑過（或用方向鍵移過）的地方先預覽
 // 鍵盤：role="grid"，←→ 一天、↑↓ 一週、Home／End 週頭週尾、PageUp／PageDown 換月、Enter 選取（roving tabindex）
 function initCalendar(root, options = {}) {
   const d = root.dataset;
@@ -30,7 +30,8 @@ function initCalendar(root, options = {}) {
   let start = v1 ? parse(v1) : null, end = v2 ? parse(v2) : null;
   let view = new Date((start || today).getFullYear(), (start || today).getMonth(), 1, 12);
   let focusDate = start || today;
-  let grid = null, cells = [], hover = null, prevRange = new Set();
+  let grid = null, cells = [], hover = null;
+  const band = { a: 0, b: 0 };   // 範圍底色的兩端（單位＝格，0＝這個月第一列的最左邊）
 
   // 星期列（依 weekStart 排）
   weekdays.innerHTML = Array.from({ length: 7 }, (_, i) => {
@@ -55,19 +56,20 @@ function initCalendar(root, options = {}) {
         const n = w * 7 + i - lead + 1;
         if (n < 1 || n > days) { html += '<span class="cal-cell" role="gridcell"></span>'; continue; }
         const dt = new Date(month.getFullYear(), month.getMonth(), n, 12);
-        html += `<span class="cal-cell" role="gridcell"><span class="cal-band" aria-hidden="true"></span><button type="button" class="cal-day" data-date="${key(dt)}" tabindex="-1" aria-label="${fmtDay.format(dt)}">${n}</button></span>`;
+        html += `<span class="cal-cell" role="gridcell"><button type="button" class="cal-day" data-date="${key(dt)}" tabindex="-1" aria-label="${fmtDay.format(dt)}">${n}</button></span>`;
       }
       html += '</div>';
     }
-    g.innerHTML = html;
+    // 範圍底色：每一週一條（最多 6 條），疊在日期按鈕底下
+    g.innerHTML = `<div class="cal-bands" aria-hidden="true">${'<span></span>'.repeat(weeks)}</div>${html}`;
+    g._lead = lead; g._days = days; g._weeks = weeks;
     return g;
   }
 
   // 依目前的 start／end／hover 標出每一格的狀態（class、aria 當下就設好）；新加進範圍的格子讓底色依序延伸
-  function paint({ animateBand = true } = {}) {
+  function paint({ animate = true } = {}) {
     const lo = start, hi = end || (opts.range && start && hover ? hover : null);
     const a = lo && hi && hi < lo ? hi : lo, b = lo && hi && hi < lo ? lo : hi;
-    const now = new Set();
     cells.forEach(btn => {
       const dt = parse(btn.dataset.date), k = btn.dataset.date;
       const isStart = start && k === key(start), isEnd = end && k === key(end);
@@ -79,18 +81,37 @@ function initCalendar(root, options = {}) {
       const cell = btn.parentElement;
       cell.classList.toggle('is-in', !!inRange);
       cell.classList.toggle('is-preview', !!inRange && !end);
-      // 範圍的兩端也有半格底色：開始那天接右半、結束那天接左半，整條才連起來
-      cell.classList.toggle('is-edge-start', !!(opts.range && a && b && k === key(a)));
-      cell.classList.toggle('is-edge-end', !!(opts.range && a && b && k === key(b)));
-      if (inRange) now.add(k);
     });
-    // 新加進來的格子：底色從開始那一側依序延伸（只動 transform: scaleX）
-    if (animateBand && !reduce) {
-      const added = cells.filter(btn => now.has(btn.dataset.date) && !prevRange.has(btn.dataset.date)).map(btn => btn.previousElementSibling);
-      const fromLeft = !(hover && start && hover < start && !end);
-      if (added.length) gsap.fromTo(fromLeft ? added : added.reverse(), { scaleX: 0, transformOrigin: fromLeft ? '0% 50%' : '100% 50%' }, { scaleX: 1, duration: 0.3, ease: 'expo.out', stagger: BAND_STAGGER, overwrite: true });
-    }
-    prevRange = now;
+    moveBand(a, b, animate);
+  }
+
+  // 日期 → 這個月格子裡的位置（單位＝格）；不在這個月的夾到頭尾
+  function unit(dt, edge) {
+    if (dt < new Date(view.getFullYear(), view.getMonth(), 1, 12)) return 0;
+    if (dt > new Date(view.getFullYear(), view.getMonth(), grid._days, 12)) return grid._weeks * 7;
+    return grid._lead + dt.getDate() - 1 + edge;
+  }
+  // 底色的兩端補間到新的位置（從方塊中間到方塊中間）；沒有範圍時縮成一個點、直接放在開始那天
+  function moveBand(a, b, animate) {
+    const has = opts.range && a && b;
+    const to = has ? { a: unit(a, 0.5), b: unit(b, 0.5) } : (() => { const u = start ? unit(start, 0.5) : 0; return { a: u, b: u }; })();
+    grid.querySelector('.cal-bands').classList.toggle('is-preview', !end);
+    gsap.killTweensOf(band);
+    if (!animate || reduce || to.a === to.b) { Object.assign(band, to); drawBand(); }
+    else gsap.to(band, { ...to, duration: BAND, ease: 'expo.out', onUpdate: drawBand });
+  }
+  // 把 band.a～band.b 畫成每一週一段：同一個數值跨週也連續，所以看起來是一條線一路畫過去
+  function drawBand() {
+    const rows = grid.querySelectorAll('.cal-row');
+    const spans = grid.querySelectorAll('.cal-bands span');
+    const w = grid.clientWidth / 7;
+    rows.forEach((row, r) => {
+      const lo = Math.max(band.a, r * 7), hi = Math.min(band.b, r * 7 + 7), sp = spans[r];
+      if (hi - lo <= 0.001) { sp.style.width = '0px'; return; }
+      sp.style.transform = `translate(${(lo - r * 7) * w}px, ${row.offsetTop + 4}px)`;   // 上下各留 4px，和方塊同高
+      sp.style.width = `${(hi - lo) * w}px`;
+      sp.style.height = `${row.offsetHeight - 8}px`;
+    });
   }
 
   function setFocus(dt, { move = true } = {}) {
@@ -107,8 +128,7 @@ function initCalendar(root, options = {}) {
     grid = build(view);
     viewport.append(grid);
     cells = [...grid.querySelectorAll('.cal-day')];
-    prevRange = new Set();
-    paint({ animateBand: false });
+    paint({ animate: false });
     setFocus(sameMonth(focusDate, view) ? focusDate : view, { move: focus });
     const newLabel = fmtMonth.format(view);
     if (!old || reduce || !dir) {
@@ -207,7 +227,6 @@ function initCalendar(root, options = {}) {
     }
   };
 }
-
 
 const fmt = new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' });
 const toDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };

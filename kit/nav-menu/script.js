@@ -1,6 +1,6 @@
 // 導覽選單（Navigation menu）：頂部選單的幾個項目共用「一個」下拉面板
 // · 從一個項目滑到另一個：面板不關掉重開，而是滑到新項目底下，寬、高補間成新內容的大小（0.4 秒 expo 快出）
-// · 內容依移動方向交換：往右的項目，舊內容往左淡出、新內容從右邊進來（反過來也一樣），眼睛知道「往哪邊走了」
+// · 內容依移動方向交換：舊內容直接消失（淡出會留下殘影），新內容從移動方向滑進來，眼睛知道「往哪邊走了」
 // · 滑過：第一次停 0.12 秒才開（只是經過不會閃），已經開著時換項目立刻換；離開整個選單 0.2 秒才收
 // · 鍵盤：Enter／空白鍵／↓ 打開並把焦點移到面板裡第一個連結；←／→ 在項目之間移動；Esc 關閉並回到項目
 //
@@ -56,7 +56,10 @@ function initNavMenu(root, options = {}) {
     const dir = i > prev ? 1 : -1;
     const old = contents[prev];
     gsap.to(viewport, { ...to, opacity: 1, y: 0, duration: 0.4, ease: 'expo.out', overwrite: 'auto' });
-    gsap.to(old, { x: -40 * dir, opacity: 0, duration: 0.2, ease: 'power2.in', overwrite: true, onComplete: () => { if (contents[current] !== old) old.hidden = true; } });
+    // 舊內容直接消失（不淡出）：淡出時會和滑進來的新內容疊在一起，看起來像殘影
+    gsap.killTweensOf(old);
+    gsap.set(old, { clearProps: 'x,opacity' });
+    old.hidden = true;
     gsap.fromTo(next, { x: 40 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'expo.out', overwrite: true });
   }
 

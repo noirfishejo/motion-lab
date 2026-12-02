@@ -8,14 +8,14 @@
     "en": "Calendar"
   },
   "summary": {
-    "zh-TW": "訂房的入住、退房日期：換月份時整個月份往移動方向滑、高度補間，月份名稱上下捲。點第一天是入住、第二天是退房，中間的底色從入住那一側一格一格延伸；還沒選退房時，滑過或用方向鍵移過的地方先預覽。鍵盤可以用方向鍵、PageUp／PageDown 換月、Enter 選取。示範會換到下個月、選入住、預覽，再選退房。",
-    "en": "Pick check-in and check-out: changing months slides the whole month in the direction of travel while the height tweens and the title rolls. The first click is check-in, the second check-out, and the band between fills in cell by cell from the check-in side; before you pick the end, hovering or arrowing previews it. Arrow keys, PageUp/PageDown and Enter all work. The demo moves to next month, picks check-in, previews, then picks check-out."
+    "zh-TW": "訂房的入住、退房日期：換月份時整個月份往移動方向滑、高度補間，月份名稱上下捲。點第一天是入住、第二天是退房，中間的底色從入住那一側一路畫過去（跨週也連續）；還沒選退房時，滑過或用方向鍵移過的地方先預覽。鍵盤可以用方向鍵、PageUp／PageDown 換月、Enter 選取。示範會換到下個月、選入住、預覽，再選退房。",
+    "en": "Pick check-in and check-out: changing months slides the whole month in the direction of travel while the height tweens and the title rolls. The first click is check-in, the second check-out, and the band between draws itself from the check-in side, continuing across weeks; before you pick the end, hovering or arrowing previews it. Arrow keys, PageUp/PageDown and Enter all work. The demo moves to next month, picks check-in, previews, then picks check-out."
   },
   "topic": "forms",
   "tech": "Timeline",
   "tags": [
     "xPercent",
-    "stagger",
+    "continuous band",
     "Intl.DateTimeFormat",
     "role=\"grid\"",
     "roving tabindex"
@@ -38,10 +38,10 @@
       }
     },
     {
-      "code": "gsap.fromTo(added, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, stagger: BAND_STAGGER })",
+      "code": "gsap.to(band, { a, b, duration: BAND, onUpdate: drawBand })",
       "text": {
-        "zh-TW": "範圍的底色是每格一段、連起來一條；只有「新加進來」的那幾格會延伸（記住上一次的範圍做差集），從開始那一側依序 scaleX 長出來。往開始之前預覽時方向反過來。開始、結束兩天的底色只接半格，整條才剛好連到方塊中間。",
-        "en": "The band is one segment per cell joined into a strip; only newly included cells animate (diffed against the previous range), growing scaleX from the start side in sequence, reversed when previewing before the start. The two end cells get half a segment so the strip meets the squares’ centres."
+        "zh-TW": "範圍底色不是每一格各自延伸（那樣會一格一格跳、格子之間還有接縫），而是每一週一條，兩端的位置用同一個數值補間：單位是「格」，0 是第一週最左邊，跨週也連續。每一格 drawBand() 把 a～b 切成每一週一段，所以看起來是一支筆沿著日曆一路畫過去，畫到週末就接著下一行。顏色用不透明的混色（color-mix 和底色混），兩段在邊界上差 1px 重疊也不會變深。",
+        "en": "The band isn’t grown cell by cell (that steps and leaves seams); it’s one strip per week, with both ends tweened as a single number measured in cells from the first week’s left edge, continuous across weeks. Each frame drawBand() slices a–b into per-week segments, so it reads as one pen stroke running along the calendar and wrapping to the next row. The colour is an opaque mix with the surface, so a 1px overlap at a boundary never shows darker."
       }
     },
     {

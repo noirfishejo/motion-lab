@@ -1,0 +1,19 @@
+<!-- data-k-time-picker：載入後自動初始化；滾輪（時、分、上午／下午）由程式產生
+     data-step="5"：分鐘一格幾分；data-hour12：12 小時制；data-value="09:30"：起始時間（24 小時制寫法）
+     滾輪可以用觸控板、滑鼠滾輪、手指滑，或聚焦後用 ↑↓；Done／Enter 確認、Esc 取消 -->
+<div class="k-tp" data-k-time-picker data-step="5" data-hour12 data-value="09:30">
+  <span class="k-tp-label" id="tp-label">Start time</span>
+  <button class="k-tp-field" type="button" aria-describedby="tp-label">
+    <i class="ph-light ph-clock" aria-hidden="true"></i>
+    <span class="k-tp-window"><span class="k-tp-value"></span></span>
+    <i class="ph-light ph-caret-down" aria-hidden="true"></i>
+  </button>
+  <input type="hidden" name="start">
+  <div class="k-tp-pop" role="dialog" aria-label="Choose a time" hidden>
+    <div class="k-tp-wheels"></div>
+    <div class="k-tp-actions">
+      <button class="k-tp-btn" type="button" data-k-now>Now</button>
+      <button class="k-tp-btn k-tp-btn-solid" type="button" data-k-done>Done</button>
+    </div>
+  </div>
+</div>

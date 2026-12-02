@@ -1,0 +1,63 @@
+{
+  "title": {
+    "zh-TW": "每日簽到領獎勵、金幣飛進餘額",
+    "en": "Daily check-in with coins flying to the balance"
+  },
+  "short": {
+    "zh-TW": "簽到領獎勵",
+    "en": "Daily check-in"
+  },
+  "summary": {
+    "zh-TW": "七天簽到卡：按「Check in」後今天那一格蓋章打勾、連續簽到的進度條補上一格，六枚金幣從那一格沿著各自的弧線飛到右上角的餘額，每落地一枚餘額框就彈一下，數字往上數到 +20。第七天是大獎。按 Reset 可以重來。示範會自動簽到一次。",
+    "en": "A seven-day check-in card: “Check in” stamps today’s tile, extends the streak bar by one, and sends six coins along their own arcs to the balance in the corner — the balance box bumps as each lands while the number counts up by 20. Day seven is a bonus chest. Reset to replay. The demo checks in once."
+  },
+  "topic": "feedback",
+  "tech": "MotionPath",
+  "tags": [
+    "motionPath",
+    "curviness",
+    "back.out",
+    "count up",
+    "getBoundingClientRect"
+  ],
+  "date": "2026-12-02",
+  "thumb": "body",
+  "thumbAt": 1.55,
+  "useCases": [
+    "app",
+    "ecommerce",
+    "brand"
+  ],
+  "cost": "light",
+  "costNote": "path",
+  "notes": [
+    {
+      "code": "motionPath: { path: [from, mid, to], curviness: ARC }",
+      "text": {
+        "zh-TW": "金幣用 MotionPath 沿著三個點的曲線飛：起點是那一格的圖示、終點是餘額的圖示（都用 getBoundingClientRect 量畫面上的位置），中間點每一枚都隨機往上拱、左右散開，一群飛起來像真的撒出去，而不是疊成一枚。",
+        "en": "Each coin follows a three-point MotionPath curve from the tile’s icon to the balance icon (both measured with getBoundingClientRect); the middle point is randomised upward and sideways per coin, so the group scatters like a real spill instead of stacking into one."
+      }
+    },
+    {
+      "code": "duration: FLIGHT, ease: 'power2.in'",
+      "text": {
+        "zh-TW": "飛行用 power2.in（越飛越快），像被餘額「吸」進去；每枚錯開 0.07 秒，落地時餘額框從 1.08 倍彈回一下，讓人知道「收到了」。數字從第一枚落地開始往上數，用等寬數字，寬度不會跳。",
+        "en": "Flight uses power2.in so coins accelerate as if pulled into the balance; they’re staggered 0.07s and each landing bumps the balance box back from 1.08 — “received.” The count starts when the first coin lands, in tabular numerals so the width never jumps."
+      }
+    },
+    {
+      "code": "fromTo(stamp, { scale: 1.6, opacity: 0 }, { scale: 1, ease: 'back.out(2.5)' })",
+      "text": {
+        "zh-TW": "蓋章：勾從 1.6 倍蓋下來，back.out 一點點過頭再回來，像真的印章壓下去；格子同時從 0.94 倍彈回。這是少數適合用 back.out 的地方——它在表達「蓋下去」的物理感，不是一般的進場。",
+        "en": "The stamp drops from 1.6× with back.out overshooting slightly, like a real rubber stamp, while the tile springs back from 0.94. One of the few right places for back.out — it conveys pressing down, not a generic entrance."
+      }
+    },
+    {
+      "code": "claimed = true; btn.setAttribute('aria-disabled', 'true')",
+      "text": {
+        "zh-TW": "狀態在按下的當下就設好：格子變成已領、按鈕改成「明天再來」、連續天數加一，動畫只負責「怎麼變過去」。餘額區是 aria-live，讀屏會唸出新的數字；減少動態時不飛金幣，直接更新數字和進度條。",
+        "en": "State is set the instant you press: the tile is claimed, the button reads “see you tomorrow,” the streak increments — animation only handles the transition. The balance is aria-live so screen readers hear the new total; with reduced motion, no coins fly and the number and bar update directly."
+      }
+    }
+  ]
+}

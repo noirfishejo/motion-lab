@@ -7,7 +7,7 @@ const HOVER_CLOSE = 0.2;  // 離開整個選單多久才收
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // 導覽選單：幾個項目共用「一個」下拉面板。換項目時面板不關掉重開，而是滑到新項目底下、寬高補間成新內容的大小，
-// 內容依移動方向交換（往右：舊的往左出、新的從右進），眼睛知道「往哪邊走了」
+// 舊內容直接消失（淡出會和新內容疊成殘影），新內容從移動方向滑進來，眼睛知道「往哪邊走了」
 function initNavMenu(root, options = {}) {
   const opts = { openDelay: HOVER_OPEN, closeDelay: HOVER_CLOSE, ...options };
     const triggers = [...root.querySelectorAll('[data-trigger]')];
@@ -57,7 +57,10 @@ function initNavMenu(root, options = {}) {
     const dir = i > prev ? 1 : -1;
     const old = contents[prev];
     gsap.to(viewport, { ...to, opacity: 1, y: 0, duration: MOVE, ease: 'expo.out', overwrite: 'auto' });
-    gsap.to(old, { x: -SWAP * dir, opacity: 0, duration: 0.2, ease: 'power2.in', overwrite: true, onComplete: () => { if (contents[current] !== old) old.hidden = true; } });
+    // 舊內容直接消失（不淡出）：淡出時會和滑進來的新內容疊在一起，看起來像殘影
+    gsap.killTweensOf(old);
+    gsap.set(old, { clearProps: 'x,opacity' });
+    old.hidden = true;
     gsap.fromTo(next, { x: SWAP * dir, opacity: 0 }, { x: 0, opacity: 1, duration: MOVE, ease: 'expo.out', overwrite: true });
   }
 

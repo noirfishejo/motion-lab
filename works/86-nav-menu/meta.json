@@ -8,8 +8,8 @@
     "en": "Nav menu"
   },
   "summary": {
-    "zh-TW": "網站頂部的 Products、Solutions、Resources 共用一個下拉面板：在項目之間滑動時，面板不關掉重開，而是滑到新項目底下、寬高補間成新內容的大小，內容依方向左右交換。第一次滑過停 0.12 秒才開，離開整個選單 0.2 秒才收；鍵盤 ↓ 打開並進到第一個連結，←／→ 換項目，Esc 關閉。示範會依序打開三個項目再回到第一個。",
-    "en": "Products, Solutions and Resources share a single dropdown panel: moving between them doesn’t close and reopen it — the panel slides under the new item and tweens its width and height to fit, while the content swaps in the direction of travel. First hover waits 0.12s, leaving the whole menu closes after 0.2s; ↓ opens and focuses the first link, ←/→ switch items, Esc closes. The demo walks through all three and back."
+    "zh-TW": "網站頂部的 Products、Solutions、Resources 共用一個下拉面板：在項目之間滑動時，面板不關掉重開，而是滑到新項目底下、寬高補間成新內容的大小，舊內容直接消失、新內容從移動方向滑進來。第一次滑過停 0.12 秒才開，離開整個選單 0.2 秒才收；鍵盤 ↓ 打開並進到第一個連結，←／→ 換項目，Esc 關閉。示範會依序打開三個項目再回到第一個。",
+    "en": "Products, Solutions and Resources share a single dropdown panel: moving between them doesn’t close and reopen it — the panel slides under the new item and tweens its width and height to fit, while the old content disappears at once and the new one slides in from the direction of travel. First hover waits 0.12s, leaving the whole menu closes after 0.2s; ↓ opens and focuses the first link, ←/→ switch items, Esc closes. The demo walks through all three and back."
   },
   "topic": "overlays",
   "tech": "Tween",
@@ -39,10 +39,10 @@
       }
     },
     {
-      "code": "const dir = i > prev ? 1 : -1; x: -SWAP * dir → x: SWAP * dir",
+      "code": "old.hidden = true; gsap.fromTo(next, { x: SWAP * dir, opacity: 0 }, { x: 0, opacity: 1 })",
       "text": {
-        "zh-TW": "內容交換跟著方向：往右的項目，舊內容往左淡出、新內容從右邊進來；回頭就反過來。舊的用 0.2 秒 power2.in 先讓開，新的用 0.4 秒 expo.out 進場，兩個疊在一起不會打架。",
-        "en": "The swap follows direction: moving right, the old content fades out left while the new enters from the right; going back reverses it. The old leaves in 0.2s power2.in, the new arrives in 0.4s expo.out, so the overlap never fights."
+        "zh-TW": "換內容時舊的直接藏起來、不淡出：舊內容淡出的那 0.2 秒會和滑進來的新內容疊在一起，看起來像殘影。新內容從移動方向滑進來（往右的項目從右邊進來，回頭就從左邊），面板本身同時滑過去、改變大小，方向感已經夠了。",
+        "en": "The old content hides instantly instead of fading: a 0.2s fade overlaps the incoming content and reads as a ghost. The new content slides in from the direction of travel (from the right when moving right, from the left when going back) while the panel itself slides and resizes, which already gives enough sense of direction."
       }
     },
     {

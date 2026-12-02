@@ -1,0 +1,62 @@
+{
+  "title": {
+    "zh-TW": "時間選擇器滾輪吸附、離中線漸淡",
+    "en": "Wheel time picker with snap and depth"
+  },
+  "short": {
+    "zh-TW": "時間選擇器",
+    "en": "Time picker"
+  },
+  "summary": {
+    "zh-TW": "活動的開始時間：按欄位打開三個滾輪（時、分、上午／下午），用觸控板、滑鼠滾輪或手指滑都會吸附到一格，每一格依離中線的距離變淡、縮小。聚焦滾輪後 ↑↓ 一格、PageUp／PageDown 五格；Done 確認後欄位上的時間往上捲換字，Esc 取消還原。示範會打開、依序捲到 2:45 PM，再確認。",
+    "en": "An event’s start time: the field opens three wheels (hour, minute, AM/PM) that snap to a row whether you use a trackpad, mouse wheel or finger, each row fading and shrinking with distance from the centre. Focused, ↑↓ step one and PageUp/PageDown five; Done rolls the new time into the field and Esc restores it. The demo opens it, scrolls to 2:45 PM and confirms."
+  },
+  "topic": "forms",
+  "tech": "Tween",
+  "tags": [
+    "scroll-snap",
+    "scrollTop tween",
+    "role=\"spinbutton\"",
+    "aria-valuetext",
+    "text roll"
+  ],
+  "date": "2026-12-02",
+  "thumb": "body",
+  "thumbAt": 2.6,
+  "useCases": [
+    "app",
+    "saas"
+  ],
+  "cost": "light",
+  "costNote": "scroll",
+  "notes": [
+    {
+      "code": "scroll-snap-type: y mandatory · scroll-snap-align: center",
+      "text": {
+        "zh-TW": "滾輪的慣性不自己寫：用原生捲動加 scroll-snap，觸控板、滑鼠滾輪、手指滑的手感都是瀏覽器內建的，放手時吸到一格。上下各留兩格空白（padding 72px），第一格和最後一格才捲得到中線。",
+        "en": "No hand-rolled inertia: native scrolling plus scroll-snap gives trackpads, mouse wheels and fingers their built-in feel and lands on a row when released. Two rows of padding top and bottom (72px) let the first and last rows reach the centre line."
+      }
+    },
+    {
+      "code": "el.style.opacity = 1 - dist * FADE; scale(1 - dist * SHRINK)",
+      "text": {
+        "zh-TW": "每次捲動都依「離中線幾格」算每一格的透明度和大小：中間最清楚，越遠越淡、越小，看起來像一個圓柱在轉，但不用 3D。只改 opacity 和 transform，一欄十幾格每格更新也很輕。",
+        "en": "On every scroll, each row’s opacity and scale come from how many rows it sits from the centre: sharpest in the middle, fainter and smaller further out — a drum without real 3D. Only opacity and transform change, so updating a dozen rows per frame stays cheap."
+      }
+    },
+    {
+      "code": "c.el.style.scrollSnapType = 'none'; gsap.to(c.el, { scrollTop })",
+      "text": {
+        "zh-TW": "鍵盤和「Now」用 GSAP 補間 scrollTop 滑過去，補間時先關掉 scroll-snap：不然瀏覽器每一格都想把它吸到最近的格子，會和補間搶、抖一下。補間結束再把 snap 打開。",
+        "en": "Keys and “Now” tween scrollTop with GSAP, turning scroll-snap off during the tween — otherwise the browser tries to snap every frame and fights it with a jitter. Snap is restored when the tween ends."
+      }
+    },
+    {
+      "code": "role=\"spinbutton\" · aria-valuetext",
+      "text": {
+        "zh-TW": "每個滾輪是 role=\"spinbutton\"，aria-valuetext 寫看得到的文字（「2」「45」「PM」），讀屏不會只唸索引。欄位按鈕的名稱裡也唸出目前時間；Enter 確認、Esc 取消並回到欄位。",
+        "en": "Each wheel is role=\"spinbutton\" with aria-valuetext set to the visible text (“2”, “45”, “PM”) so screen readers don’t read an index. The field button’s name includes the current time; Enter confirms, Esc cancels back to the field."
+      }
+    }
+  ]
+}
