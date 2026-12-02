@@ -2,7 +2,7 @@
 // 全站互動：把練習裡的動效用在網站本身
 // · 游標跟隨方塊（練習 09 的 quickTo）
 // · 磁吸按鈕（練習 09）
-// · 滑動底線（練習 15）：首頁篩選列、作品頁的 HTML／CSS／JS 分頁
+// · 滑動底色＋文字局部反白（練習 15、局部反白）：作品頁篩選列、程式碼分頁、元件包篩選、管理頁
 // · Toast 通知、提示框：直接用動態元件包的 kit/toast、kit/tooltip（練習 14、31）
 // 全部在「減少動態」時關閉或改成直接顯示
 // ═══════════════════════════════════════════════
@@ -123,27 +123,58 @@ export function magnetic(selector) {
   });
 }
 
-// ── 滑動底線 ─────────────────────────────────────
-// 整排只有一條底線，量出選中項目的位置和寬度，用 x 和 scaleX 滑過去（練習 15 的做法）
-// inset：底線左右各內縮多少，對齊文字而不是整顆按鈕
-export function slidingIndicator(container, isActive, inset = 0) {
-  const line = document.createElement('span');
-  line.className = 'slide-line';
-  line.setAttribute('aria-hidden', 'true');
-  container.append(line);
-  const BASE = 100; // CSS 裡底線本身的寬度
+// ── 滑動底色＋文字局部反白 ─────────────────────
+// 整排只有一塊藍色底色，量出選中項目的左右邊，滑過去（練習 15 的「一條移過去」＋練習「局部反白」）
+// 文字跟著底色的邊界變白：每顆按鈕裡放一份一樣的內容（.ink-text，藍底白字、aria-hidden），
+// 用 clip-path 只露出底色蓋到的範圍；所以滑過中間的按鈕時，它會半邊變白
+// 底色的左右邊是容器上的 CSS 變數 --l、--r（px），GSAP 補間這兩個數字，底色和每顆按鈕的 clip-path 都由 CSS 的 calc 算
+// （不直接補間 clip-path 字串：瀏覽器會把 inset 的起點簡寫，GSAP 對不上會跳）
+export function slidingIndicator(container, isActive) {
+  container.classList.add('has-ink');
+  const block = document.createElement('span');
+  block.className = 'slide-ink';
+  block.setAttribute('aria-hidden', 'true');
+  container.prepend(block);
+  const buttons = () => [...container.querySelectorAll(':scope > button')];
+
+  // 上層的內容和按鈕本身一樣：數字、語言變了就重做一份（MutationObserver），自己改上層時先停止觀察，免得無限循環
+  const copy = btn => {
+    let layer = btn.querySelector(':scope > .ink-text');
+    if (!layer) {
+      layer = document.createElement('span');
+      layer.className = 'ink-text';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.append(document.createElement('span'));
+    }
+    const nodes = [...btn.childNodes].filter(n => n !== layer).map(n => n.cloneNode(true));
+    nodes.forEach(n => n.querySelectorAll?.('[id]').forEach(el => el.removeAttribute('id')));
+    layer.firstChild.replaceChildren(...nodes);
+    if (!layer.isConnected) btn.append(layer);
+  };
+  const observer = new MutationObserver(() => sync());
+  const watch = () => observer.observe(container, { childList: true, subtree: true, characterData: true });
+  function sync() {
+    observer.disconnect();
+    buttons().forEach(copy);
+    watch();
+  }
 
   const update = (animate = true) => {
-    const item = [...container.querySelectorAll('button')].find(isActive);
-    if (!item) return;
-    const to = { x: item.offsetLeft + inset, scaleX: (item.offsetWidth - inset * 2) / BASE };
+    const list = buttons();
+    // 每顆按鈕自己的左邊（px），clip-path 用 --l、--r 減掉它，換算成按鈕自己的座標
+    list.forEach(b => b.style.setProperty('--x', b.offsetLeft));
+    const item = list.find(isActive);
+    const to = item
+      ? { '--l': item.offsetLeft, '--r': item.offsetLeft + item.offsetWidth }
+      : { '--l': 0, '--r': 0 };
     if (!animate || !window.gsap || reduce()) {
-      if (window.gsap) gsap.set(line, to);
-      else line.style.transform = `translateX(${to.x}px) scaleX(${to.scaleX})`;
+      if (window.gsap) gsap.set(container, { ...to, overwrite: true });
+      else Object.entries(to).forEach(([k, v]) => container.style.setProperty(k, v));
     } else {
-      gsap.to(line, { ...to, duration: 0.5, ease: 'expo.out', overwrite: true });
+      gsap.to(container, { ...to, duration: 0.5, ease: 'expo.out', overwrite: true });
     }
   };
+  sync();
   update(false);
   document.fonts?.ready.then(() => update(false));
   new ResizeObserver(() => update(false)).observe(container);

@@ -90,7 +90,7 @@ function renderFilters() {
       ${t(topic === 'all' ? 'home.filter.all' : `topic.${topic}`)}<sup><span class="visually-hidden">, </span>${count(topic)}</sup>
     </button>`).join('');
   // 選中的分類下方：一條會滑動的底線（練習 15）
-  moveFilterLine = slidingIndicator(nav, b => b.getAttribute('aria-pressed') === 'true', 14);
+  moveFilterLine = slidingIndicator(nav, b => b.getAttribute('aria-pressed') === 'true');
   // 搜尋：停止輸入 0.2 秒後才篩選，打字時卡片不會一直閃
   let timer;
   const search = document.getElementById('workSearch');

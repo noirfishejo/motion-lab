@@ -484,10 +484,10 @@ function setupTabs() {
     document.getElementById('editorWrap').setAttribute('aria-labelledby', tab.id);
     current = tab.dataset.lang;
     editor.swapDoc(docs[current]);
-    editor.setOption('screenReaderLabel', t('work.editorLabel', { lang: tab.textContent.trim() }));
+    editor.setOption('screenReaderLabel', t('work.editorLabel', { lang: tab.dataset.lang.toUpperCase() }));
     labelCopy();
   };
-  const moveLine = slidingIndicator(document.querySelector('.code-tabs'), b => b.getAttribute('aria-selected') === 'true', 16);
+  const moveLine = slidingIndicator(document.querySelector('.code-tabs'), b => b.getAttribute('aria-selected') === 'true');
   document.getElementById('codeToggle').addEventListener('click', () => requestAnimationFrame(() => moveLine(false))); // 展開後才量得到位置
   tabs.forEach(b => b.addEventListener('click', () => { select(b); moveLine(); }));
   document.querySelector('.code-tabs').addEventListener('keydown', e => {

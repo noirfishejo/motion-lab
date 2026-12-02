@@ -261,7 +261,7 @@ function renderComponent(k) {
   };
   let copyCtl = null; // 「複製 JS」的元件（載入前先直接改 span）
   const label = () => { const text = t('work.copy', { lang: LANG_NAMES[lang] }); if (copyCtl) copyCtl.setLabel(text); else copyBtn.querySelector('span').textContent = text; };
-  const moveLine = slidingIndicator(view.querySelector('.code-tabs'), b => b.getAttribute('aria-selected') === 'true', 16);
+  const moveLine = slidingIndicator(view.querySelector('.code-tabs'), b => b.getAttribute('aria-selected') === 'true');
   const select = tab => {
     tabs.forEach(b => { const on = b === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     wrap.setAttribute('aria-labelledby', tab.id);
@@ -363,7 +363,7 @@ function setupFilter() {
   const chips = [...view.querySelectorAll('.kit-chip')];
   const countEl = view.querySelector('.kit-count');
   const empty = view.querySelector('.kit-empty');
-  const moveLine = slidingIndicator(view.querySelector('.kit-chips'), b => b.getAttribute('aria-pressed') === 'true', 0);
+  const moveLine = slidingIndicator(view.querySelector('.kit-chips'), b => b.getAttribute('aria-pressed') === 'true');
   const apply = (ix, animate) => {
     chips.forEach(b => { const on = b.dataset.ix === ix; b.setAttribute('aria-pressed', on); b.tabIndex = on ? 0 : -1; });
     moveLine();
