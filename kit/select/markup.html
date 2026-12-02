@@ -1,0 +1,14 @@
+<!-- data-k-select：載入後自動初始化；包住一個原生 <select>，程式產生自訂的按鈕和選單（原生 select 留著、藏起來，表單照常送出）
+     展開時目前選中的那一項正好疊在按鈕上，選單從那一列往上下展開；放不下會整個往上或往下推 -->
+<div class="k-select-demo">
+  <label class="k-select-label" for="digest">Email digest</label>
+  <div class="k-select" data-k-select>
+    <select id="digest" name="digest">
+      <option value="off">Never</option>
+      <option value="daily">Daily</option>
+      <option value="weekly" selected>Weekly</option>
+      <option value="monthly">Monthly</option>
+    </select>
+  </div>
+  <p class="k-select-status" aria-live="polite"></p>
+</div>

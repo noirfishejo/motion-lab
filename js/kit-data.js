@@ -282,6 +282,31 @@ export const KIT = [
     }
   },
   {
+    id: 'select', height: 420,
+    topic: 'forms',
+    name: L('下拉選擇', 'Select'),
+    text: L('包住原生 select：展開時目前選中的那一項正好疊在按鈕上，選單從那一列往上下展開。', 'Wraps a native select: the chosen option opens right over the button and the list unfolds from that row.'),
+    from: ['84-select', '24-dropdown'],
+    rules: {
+      use: [
+        L('選項不多（大約 3～8 個）、只能選一個的欄位；表單送出仍然用原生 select 的值。', 'Single-choice fields with a handful of options (about 3–8); the form still submits the native select’s value.'),
+        L('選項更多、要搜尋就用可搜尋的下拉選單；只有 2～4 個常切換的用分段控制。', 'For long lists use the combobox; for 2–4 frequently switched options use a segmented control.')
+      ],
+      avoid: [
+        L('不要拿掉原生 select：藏起來就好，表單、框架、自動填入才照常運作。', 'Don’t remove the native select — hide it, so forms, frameworks and autofill keep working.'),
+        L('不要每次都從按鈕底下往下開：選中的在中間時，眼睛要往下找；疊在按鈕上最省事。', 'Don’t always drop below the button: with the choice in the middle, the eye has to hunt — opening it over the button saves that.')
+      ],
+      motion: [
+        L('打開：clip-path 從選中的那一列往上下展開，0.35 秒 expo 快出；關閉 0.15 秒淡出 power2.in。', 'Open: clip-path unfolds up and down from the chosen row in 0.35s expo out; close fades in 0.15s power2.in.'),
+        L('高亮底色 quickTo 0.25 秒滑動；選定時按鈕上的字往上浮 6px 進來。', 'The highlight glides with quickTo in 0.25s; on choose the button text rises 6px into place.')
+      ],
+      a11y: [
+        L('按鈕 role="combobox"、aria-haspopup="listbox"、aria-expanded，焦點留在按鈕上，目前這一項用 aria-activedescendant。', 'The button is role="combobox" with aria-haspopup="listbox" and aria-expanded; focus stays on it and aria-activedescendant marks the current option.'),
+        L('↑↓、Home／End、打字跳到同字首、Enter／空白鍵選取、Esc 關閉、Tab 選定後照常往下；原生 select 設 aria-hidden、tabindex -1。', '↑↓, Home/End, type-ahead, Enter/Space to choose, Esc to close, Tab chooses and moves on; the native select gets aria-hidden and tabindex -1.')
+      ]
+    }
+  },
+  {
     id: 'combobox', height: 640,
     topic: 'forms',
     name: L('可搜尋的下拉選單', 'Combobox'),

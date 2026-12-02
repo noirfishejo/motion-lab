@@ -1,0 +1,33 @@
+.k-select-demo { width: min(280px, 100%); display: grid; gap: 8px; }
+.k-select-label { font-size: 13px; color: var(--muted); }
+.k-select-status { min-height: 1.5em; font-size: 13px; color: var(--muted); }
+
+.k-select { position: relative; }   /* 選單以按鈕為基準 */
+/* 原生 select 只是藏起來（表單照常送出），不是拿掉 */
+.k-select select { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
+.k-select-btn {
+  width: 100%; height: 44px; padding: 0 10px 0 14px;
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line-strong); background: var(--bg); font-size: 14px; text-align: left;
+  transition: border-color var(--dur-fast);
+}
+.k-select-btn:hover { border-color: var(--text); }
+.k-select-btn[aria-expanded="true"] { border-color: var(--accent-fg); }
+.k-select-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-select-btn > i { font-size: 16px; color: var(--muted); }
+
+/* 選單：絕對定位，top 由程式算（讓選中的那一項疊在按鈕上）；clip-path 從那一列往上下展開 */
+.k-select-list {
+  position: absolute; left: -1px; right: -1px; z-index: 5;
+  list-style: none; padding: 4px; max-height: 280px; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--line-strong);
+}
+.k-select-hl { position: absolute; left: 4px; right: 4px; top: 0; height: 36px; background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent-fg); pointer-events: none; }
+.k-select-list [role="option"] {
+  position: relative; z-index: 1;
+  height: 36px; padding: 0 10px;   /* 選項高度＝按鈕高度 − 上下內距：選中的那一項才疊得剛好 */
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; color: var(--muted); cursor: pointer;
+}
+.k-select-list [role="option"].is-active { color: var(--text); }
+.k-select-list [aria-selected="true"]::after { content: ""; margin-left: auto; width: 6px; height: 6px; background: var(--accent-fg); }   /* 選中的那一項：右邊一個小方塊 */
