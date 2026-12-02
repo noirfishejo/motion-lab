@@ -1,0 +1,24 @@
+.k-nm { position: relative; width: min(560px, 100%); align-self: start; margin-top: 8px; }   /* relative：面板以整個選單為基準 */
+.k-nm-list { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; border-bottom: 1px solid var(--line); }
+.k-nm-trigger, .k-nm-link {
+  height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; color: var(--muted); text-decoration: none; transition: color var(--dur-fast);
+}
+.k-nm-trigger:hover, .k-nm-link:hover, .k-nm-trigger[aria-expanded="true"] { color: var(--text); }
+.k-nm-trigger i { font-size: 14px; transition: transform var(--dur-base) var(--ease-out); }
+.k-nm-trigger[aria-expanded="true"] i { transform: rotate(180deg); }
+.k-nm-trigger:focus-visible, .k-nm-link:focus-visible { outline-offset: -2px; }
+
+/* 共用的面板：位置（x）、寬、高都由程式補間；overflow 切掉正在交換的內容 */
+.k-nm-viewport { position: absolute; left: 0; top: calc(100% + 8px); z-index: 10; overflow: hidden; background: var(--surface); border: 1px solid var(--line-strong); }
+/* 每份內容疊在左上角，各自有固定寬度（程式量它的大小當面板的目標寬高） */
+.k-nm-content { position: absolute; left: 0; top: 0; display: grid; gap: 2px; padding: 8px; width: 300px; }
+.k-nm-wide { grid-template-columns: 1fr 1fr; width: min(440px, calc(100vw - 48px)); }
+.k-nm-narrow { width: 200px; }
+.k-nm-content a { text-decoration: none; display: flex; align-items: flex-start; gap: 10px; padding: 10px; font-size: 13px; color: var(--muted); transition: background-color var(--dur-fast); }
+.k-nm-content a:hover { background: var(--surface-2); }
+.k-nm-content a:focus-visible { outline-offset: -2px; }
+.k-nm-content i { flex: none; font-size: 20px; color: var(--muted); }
+.k-nm-content span { display: grid; gap: 2px; }
+.k-nm-content strong { font-size: 14px; font-weight: 500; color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .k-nm-trigger i { transition: none; } }

@@ -1,0 +1,63 @@
+{
+  "title": {
+    "zh-TW": "警示對話框確認刪除、點背景彈一下",
+    "en": "Alert dialog confirming a delete"
+  },
+  "short": {
+    "zh-TW": "警示對話框",
+    "en": "Alert dialog"
+  },
+  "summary": {
+    "zh-TW": "按「Delete project」打開警示對話框：焦點預設在「取消」，要打 DELETE 才能按刪除；點背景不會關，面板輕輕彈一下、焦點回到取消，表示一定要選一個。Esc 是取消，Tab 鎖在對話框裡。按刪除後轉圈、關閉，再給一個「復原」。示範會打開、點背景、打字，再按刪除。",
+    "en": "“Delete project” opens an alert dialog: focus starts on Cancel and Delete stays off until you type DELETE. Clicking the backdrop doesn’t close it — the panel nudges and focus returns to Cancel, because a choice is required. Esc cancels and Tab stays inside. Delete shows a spinner, closes, then offers Undo. The demo opens it, clicks the backdrop, types, and deletes."
+  },
+  "topic": "overlays",
+  "tech": "Timeline",
+  "tags": [
+    "role=\"alertdialog\"",
+    "aria-disabled",
+    "focus trap",
+    "inert",
+    "keyframes"
+  ],
+  "date": "2026-12-02",
+  "thumb": "body",
+  "thumbAt": 2.4,
+  "useCases": [
+    "saas",
+    "app",
+    "trust"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "scrim.addEventListener('click', nudge)",
+      "text": {
+        "zh-TW": "警示對話框和一般彈窗最大的差別：點背景不會關。不關又沒反應會讓人以為壞了，所以面板用 expo.out 從 1.03 倍縮回來「彈一下」，焦點也回到取消，意思是「這裡要先決定」。",
+        "en": "The key difference from a regular modal: clicking the backdrop doesn’t close it. Doing nothing would feel broken, so the panel nudges back from 1.03 with expo.out and focus returns to Cancel — “decide here first.”"
+      }
+    },
+    {
+      "code": "cancelBtn.focus()",
+      "text": {
+        "zh-TW": "會刪東西的對話框，焦點預設放在「取消」：使用者連按 Enter 也不會誤刪。Esc 對應的是取消，不是確認。",
+        "en": "For a destructive dialog, focus starts on Cancel so mashing Enter can’t delete anything. Esc maps to cancel, never to confirm."
+      }
+    },
+    {
+      "code": "confirmBtn.setAttribute('aria-disabled', !ok)",
+      "text": {
+        "zh-TW": "打對字才能刪除，但不用 disabled：停用的按鈕拿不到焦點，鍵盤和讀屏使用者會不知道它在那裡。用 aria-disabled 加變淡，按下去時晃一下輸入框，告訴人「先打這個字」。",
+        "en": "Delete unlocks only after typing the word, but not via disabled: disabled buttons can’t take focus, so keyboard and screen reader users wouldn’t know it exists. aria-disabled plus dimming keeps it reachable, and pressing it shakes the input to say “type this first.”"
+      }
+    },
+    {
+      "code": "keyframes: { x: [-6, 6, -4, 4, 0] }, ease: 'none'",
+      "text": {
+        "zh-TW": "晃動用 keyframes 一次寫完幅度越來越小的五段，ease: 'none' 每段等速，像搖頭不像彈簧。整段 0.35 秒，夠看到又不拖。",
+        "en": "The shake is five shrinking keyframes in one tween; ease: 'none' keeps each leg even, reading as a head-shake rather than a spring. 0.35s total — noticeable without dragging."
+      }
+    }
+  ]
+}

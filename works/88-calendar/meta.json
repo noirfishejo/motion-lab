@@ -1,0 +1,62 @@
+{
+  "title": {
+    "zh-TW": "日期選擇器換月滑動、範圍底色延伸",
+    "en": "Range calendar with sliding months"
+  },
+  "short": {
+    "zh-TW": "日期選擇器",
+    "en": "Calendar"
+  },
+  "summary": {
+    "zh-TW": "訂房的入住、退房日期：換月份時整個月份往移動方向滑、高度補間，月份名稱上下捲。點第一天是入住、第二天是退房，中間的底色從入住那一側一格一格延伸；還沒選退房時，滑過或用方向鍵移過的地方先預覽。鍵盤可以用方向鍵、PageUp／PageDown 換月、Enter 選取。示範會換到下個月、選入住、預覽，再選退房。",
+    "en": "Pick check-in and check-out: changing months slides the whole month in the direction of travel while the height tweens and the title rolls. The first click is check-in, the second check-out, and the band between fills in cell by cell from the check-in side; before you pick the end, hovering or arrowing previews it. Arrow keys, PageUp/PageDown and Enter all work. The demo moves to next month, picks check-in, previews, then picks check-out."
+  },
+  "topic": "forms",
+  "tech": "Timeline",
+  "tags": [
+    "xPercent",
+    "stagger",
+    "Intl.DateTimeFormat",
+    "role=\"grid\"",
+    "roving tabindex"
+  ],
+  "date": "2026-12-02",
+  "thumbAt": 3.4,
+  "useCases": [
+    "ecommerce",
+    "saas",
+    "app"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "gsap.to(old, { xPercent: -100 * dir }) · gsap.fromTo(grid, { xPercent: 100 * dir }, { xPercent: 0 })",
+      "text": {
+        "zh-TW": "換月時新舊兩個月疊在同一個窗口裡：舊的 position: absolute 往反方向滑出去，新的從移動方向滑進來，眼睛知道是往前還是往後。月份有 5 週也有 6 週，窗口的高度從舊高度補間到新高度，下面的東西不會跳。",
+        "en": "During a month change both grids share one window: the old one goes absolute and slides away, the new one slides in from the direction of travel, so you can tell forward from back. Months span 5 or 6 weeks, so the window tweens from old to new height and nothing below jumps."
+      }
+    },
+    {
+      "code": "gsap.fromTo(added, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, stagger: BAND_STAGGER })",
+      "text": {
+        "zh-TW": "範圍的底色是每格一段、連起來一條；只有「新加進來」的那幾格會延伸（記住上一次的範圍做差集），從開始那一側依序 scaleX 長出來。往開始之前預覽時方向反過來。開始、結束兩天的底色只接半格，整條才剛好連到方塊中間。",
+        "en": "The band is one segment per cell joined into a strip; only newly included cells animate (diffed against the previous range), growing scaleX from the start side in sequence, reversed when previewing before the start. The two end cells get half a segment so the strip meets the squares’ centres."
+      }
+    },
+    {
+      "code": "const parse = s => new Date(y, m - 1, d, 12)",
+      "text": {
+        "zh-TW": "日期一律用當地時間的中午建立：午夜的話，遇到夏令時間切換那天，加一天可能變成同一天或跳兩天。月份和星期的文字用 Intl.DateTimeFormat，換 locale 就是別的語言。",
+        "en": "Every date is created at local noon: at midnight, adding a day across a daylight-saving switch can land on the same day or skip one. Month and weekday names come from Intl.DateTimeFormat, so changing the locale translates them."
+      }
+    },
+    {
+      "code": "role=\"grid\" · tabindex 0 只給焦點那天",
+      "text": {
+        "zh-TW": "整個月份是 role=\"grid\"、每週一個 row，只有焦點那天 tabindex 0（roving tabindex），Tab 一次就進出日曆。方向鍵移到別的月份時，月份跟著滑過去、焦點落在同一天；還沒選退房時，鍵盤移動也會預覽範圍。",
+        "en": "The month is role=\"grid\" with a row per week, and only the focused day has tabindex 0 (roving tabindex), so one Tab enters or leaves the calendar. Arrowing into another month slides it over with focus on the same day, and before the end is picked, keyboard moves preview the range too."
+      }
+    }
+  ]
+}

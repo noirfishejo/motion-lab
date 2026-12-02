@@ -1,0 +1,23 @@
+<!-- data-k-resizable：載入後自動初始化；兩個 [data-k-pane] 中間一條 [data-k-handle]
+     data-min／data-max：左欄最窄、最寬（%）；data-initial：預設比例；data-collapsible：拖到很窄或按 Enter 可以收合
+     分隔線：拖曳、←／→、Home／End、Enter 收合／展開、雙擊回到預設比例 -->
+<div class="k-rs" data-k-resizable data-min="20" data-max="70" data-initial="35" data-collapsible>
+  <aside class="k-rs-pane k-rs-side" id="rs-files" data-k-pane aria-label="Files">
+    <p class="k-rs-label">Files</p>
+    <ul>
+      <li><i class="ph-light ph-folder" aria-hidden="true"></i>components</li>
+      <li><i class="ph-light ph-file-css" aria-hidden="true"></i>tokens.css</li>
+      <li class="is-current"><i class="ph-light ph-file-js" aria-hidden="true"></i>motion.js</li>
+      <li><i class="ph-light ph-file-html" aria-hidden="true"></i>index.html</li>
+    </ul>
+  </aside>
+  <div class="k-rs-handle" data-k-handle aria-label="Resize file list"><span class="k-rs-grip" aria-hidden="true"></span></div>
+  <section class="k-rs-pane k-rs-main" data-k-pane aria-label="Editor">
+    <p class="k-rs-label">motion.js</p>
+    <pre><code>gsap.to('.card', {
+  y: 0,
+  duration: 0.6,
+  ease: 'expo.out'
+});</code></pre>
+  </section>
+</div>

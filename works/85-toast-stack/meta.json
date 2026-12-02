@@ -1,0 +1,63 @@
+{
+  "title": {
+    "zh-TW": "通知疊成一疊、滑過展開",
+    "en": "Stacked toasts expanding on hover"
+  },
+  "short": {
+    "zh-TW": "堆疊通知",
+    "en": "Toast stack"
+  },
+  "summary": {
+    "zh-TW": "連續出現的通知疊成一疊：新的在最前面，後面的每層往上露出 10px、縮小 5%。滑過或 Tab 進去整疊展開成一列，計時暫停；離開再收回去。每則可以按 ✕ 或往右拖走，其他的同時補位。示範會連續上傳三個檔案，再展開、收回。",
+    "en": "Toasts that arrive in a burst stack up: the newest in front, each older one peeking 10px above and 5% smaller. Hover or tab in and the stack fans out into a column with timers paused, then folds back when you leave. Press ✕ or swipe right to dismiss and the rest close the gap. The demo uploads three files, then expands and collapses the stack."
+  },
+  "topic": "feedback",
+  "tech": "Tween",
+  "tags": [
+    "transformOrigin",
+    "delayedCall pause",
+    "swipe to dismiss",
+    "role=\"status\"",
+    "inert"
+  ],
+  "date": "2026-12-02",
+  "thumb": "body",
+  "thumbAt": 1.6,
+  "useCases": [
+    "saas",
+    "app",
+    "content"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "{ y: -k * PEEK, scale: 1 - k * 0.05 }",
+      "text": {
+        "zh-TW": "收合時第 k 層往上 10px、縮小 5%；transform-origin 設在上緣中間，縮小時往上收，後面那幾則只露出上緣一條。展開時改成 y 等於前面幾則高度的總和。兩種狀態都只是 layout() 算出不同的目標值，再用同一個補間過去。",
+        "en": "Collapsed, layer k moves up 10px and shrinks 5%; with transform-origin at the top centre, shrinking pulls it upward so only a sliver peeks out. Expanded, y becomes the sum of the heights in front. Both states are just different targets from layout(), reached by the same tween."
+      }
+    },
+    {
+      "code": "list.style.height = expanded ? offset : front + peek",
+      "text": {
+        "zh-TW": "每則都是 absolute 貼底，容器本身沒有高度；滑鼠移動範圍要靠程式設定的高度：收合時是最前面那則加露出的部分，展開時是整列。沒有這行，滑鼠一離開最前面那則，整疊就收回去了。",
+        "en": "Every toast is absolutely pinned to the bottom, so the list has no height of its own; the hover area comes from the height set here — the front toast plus the peeks when collapsed, the whole column when expanded. Without it, the stack folds the moment you leave the front toast."
+      }
+    },
+    {
+      "code": "toasts.forEach(t => (on ? t.timer.pause() : t.timer.resume()))",
+      "text": {
+        "zh-TW": "每則的倒數用 gsap.delayedCall，可以 pause／resume：展開表示正在看，全部暫停；離開才繼續。收合時後面那幾則設成 inert，Tab 不會跑到看不清楚的通知上；Tab 進去時整疊展開。",
+        "en": "Each countdown is a gsap.delayedCall, so it can pause and resume: expanded means you’re reading, so they all pause until you leave. Collapsed back layers are inert so Tab never lands on a toast you can’t see; tabbing in expands the stack."
+      }
+    },
+    {
+      "code": "if (dx > 80 || v > 0.6) dismiss(t.id)",
+      "text": {
+        "zh-TW": "往右拖走：拖超過 80px 或甩得夠快（每毫秒 0.6px）就關，不然 expo.out 彈回去。拖的時候透明度跟著降，看得出「放手就會不見」。用 pointer 事件自己寫，不需要 Draggable。",
+        "en": "Swipe to dismiss: past 80px or a quick flick (0.6px/ms) closes it, otherwise it springs back with expo.out. Opacity drops as you drag so letting go clearly means gone. Plain pointer events — no Draggable needed."
+      }
+    }
+  ]
+}

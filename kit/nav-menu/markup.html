@@ -1,0 +1,27 @@
+<!-- data-k-nav-menu：載入後自動初始化；每個 [data-k-nav-trigger] 用 aria-controls 指到一個 .k-nm-content
+     所有內容放在同一個 .k-nm-viewport 裡：換項目時面板滑過去、寬高補間，內容依方向左右交換 -->
+<nav class="k-nm" aria-label="Main" data-k-nav-menu>
+  <ul class="k-nm-list">
+    <li><button class="k-nm-trigger" type="button" data-k-nav-trigger aria-controls="nm-products">Products<i class="ph-light ph-caret-down" aria-hidden="true"></i></button></li>
+    <li><button class="k-nm-trigger" type="button" data-k-nav-trigger aria-controls="nm-solutions">Solutions<i class="ph-light ph-caret-down" aria-hidden="true"></i></button></li>
+    <li><button class="k-nm-trigger" type="button" data-k-nav-trigger aria-controls="nm-resources">Resources<i class="ph-light ph-caret-down" aria-hidden="true"></i></button></li>
+    <li><a class="k-nm-link" href="#pricing">Pricing</a></li>
+  </ul>
+  <div class="k-nm-viewport" hidden>
+    <div class="k-nm-content k-nm-wide" id="nm-products">
+      <a href="#motion"><i class="ph-light ph-waveform" aria-hidden="true"></i><span><strong>Motion</strong>Timelines, easing and springs</span></a>
+      <a href="#scroll"><i class="ph-light ph-mouse-scroll" aria-hidden="true"></i><span><strong>Scroll</strong>Pinned scenes and parallax</span></a>
+      <a href="#text"><i class="ph-light ph-text-aa" aria-hidden="true"></i><span><strong>Text</strong>Split, scramble, reveal</span></a>
+      <a href="#svg"><i class="ph-light ph-bezier-curve" aria-hidden="true"></i><span><strong>SVG</strong>Draw, morph and follow paths</span></a>
+    </div>
+    <div class="k-nm-content" id="nm-solutions">
+      <a href="#saas"><i class="ph-light ph-squares-four" aria-hidden="true"></i><span><strong>Product UI</strong>Dashboards and tools</span></a>
+      <a href="#brand"><i class="ph-light ph-sparkle" aria-hidden="true"></i><span><strong>Brand sites</strong>Launches and stories</span></a>
+    </div>
+    <div class="k-nm-content k-nm-narrow" id="nm-resources">
+      <a href="#docs"><i class="ph-light ph-book-open" aria-hidden="true"></i><span><strong>Docs</strong></span></a>
+      <a href="#guide"><i class="ph-light ph-compass" aria-hidden="true"></i><span><strong>Motion guide</strong></span></a>
+      <a href="#changelog"><i class="ph-light ph-list-bullets" aria-hidden="true"></i><span><strong>Changelog</strong></span></a>
+    </div>
+  </div>
+</nav>

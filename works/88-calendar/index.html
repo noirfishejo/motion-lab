@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Range calendar</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app book">
+    <div class="intro">
+      <p class="tag">Book a stay</p>
+      <h1>Choose your dates</h1>
+      <dl class="summary">
+        <div><dt>Check-in</dt><dd id="checkIn">—</dd></div>
+        <div><dt>Check-out</dt><dd id="checkOut">—</dd></div>
+        <div><dt>Nights</dt><dd id="nights">—</dd></div>
+      </dl>
+    </div>
+    <!-- 日期選擇器：換月時整個月份左右滑；選範圍時中間的底色從開始那一側依序延伸 -->
+    <div class="cal" data-calendar>
+      <div class="cal-head">
+        <button class="cal-nav" type="button" data-prev aria-label="Previous month"><i class="ph-light ph-caret-left" aria-hidden="true"></i></button>
+        <p class="cal-title" aria-live="polite"><span class="cal-month"></span></p>
+        <button class="cal-nav" type="button" data-next aria-label="Next month"><i class="ph-light ph-caret-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="cal-weekdays"></div>
+      <div class="cal-viewport"></div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

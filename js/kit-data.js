@@ -111,6 +111,31 @@ export const KIT = [
     }
   },
   {
+    id: 'toast-stack', height: 360,
+    topic: 'feedback',
+    name: L('堆疊通知', 'Stacked toasts'),
+    text: L('通知疊成一疊、後面的往上露出一點；滑過整疊展開、計時暫停，往右拖或按 ✕ 關掉。', 'Toasts stack with the older ones peeking above; hover expands the stack and pauses timers, and you can swipe right or press ✕ to dismiss.'),
+    from: ['85-toast-stack', '14-toast'],
+    rules: {
+      use: [
+        L('短時間內可能連續出現好幾則（上傳多個檔案、批次操作）：疊起來不會佔滿畫面。', 'When several can arrive in a burst (multi-file uploads, batch actions): stacking keeps them from taking over the screen.'),
+        L('只有偶爾一則的就用一般的 Toast 通知。', 'If they only come one at a time, use the regular toast.')
+      ],
+      avoid: [
+        L('不要一直往上長出一整排：最多看得到 3 層，超過 5 則最舊的先離開。', 'Don’t grow an ever-taller column: show at most three layers and drop the oldest past five.'),
+        L('不要只能用滑鼠展開：鍵盤 Tab 進去也要展開，後面那幾則收合時用 inert 跳過。', 'Don’t make expanding mouse-only: tabbing in expands it too, and collapsed back layers are inert.')
+      ],
+      motion: [
+        L('收合：每往後一層往上 10px、縮小 5%，transform-origin 在上緣；展開：排成一列、間距 10px；都用 0.4 秒 expo 快出補間到新位置。', 'Collapsed: each layer back moves up 10px and shrinks 5% from the top edge; expanded: a column with 10px gaps; both tween to their spot in 0.4s expo out.'),
+        L('新的從下方滑上來淡入；關掉的往右滑出 60px 淡掉（0.25 秒 power2.in），其他的同時補位。', 'New ones slide up and fade in; dismissed ones slide 60px right and fade (0.25s power2.in) while the rest close the gap.')
+      ],
+      a11y: [
+        L('列表是 role="status"（aria-live="polite"）：讀屏會唸出新的通知，不搶焦點。', 'The list is role="status" (polite), so new toasts are announced without stealing focus.'),
+        L('展開時（滑過或聚焦）暫停所有計時：還在讀的不會被收走；每則都有關閉鈕。', 'Expanding (hover or focus) pauses every timer so nothing disappears mid-read; each toast has a close button.')
+      ]
+    }
+  },
+  {
     id: 'toast',
     name: L('Toast 通知', 'Toast'),
     text: L('從右下角滑入、新的把舊的往上推，停一下自動消失；滑過時暫停。', 'Slides in bottom-right, pushes older ones up, dismisses itself — and pauses while hovered.'),
@@ -282,6 +307,56 @@ export const KIT = [
     }
   },
   {
+    id: 'calendar', height: 460,
+    topic: 'forms',
+    name: L('日期選擇器', 'Calendar'),
+    text: L('換月份時整個月份左右滑、高度補間；選範圍時中間的底色從開始那一側依序延伸，還沒選結束前滑過就先預覽。', 'Months slide sideways with the height tweening; when picking a range, the band fills in from the start side, previewing on hover before you pick the end.'),
+    from: ['88-calendar', '29-segmented-control'],
+    rules: {
+      use: [
+        L('要看得到星期幾、前後幾天的日期選擇：訂房、排程、報表區間。', 'Date picks where weekdays and neighbouring days matter: bookings, scheduling, report ranges.'),
+        L('只知道生日這類「一個固定日期」，直接讓人打字（或用原生 input type="date"）比較快。', 'For a known fixed date like a birthday, typing (or a native date input) is faster.')
+      ],
+      avoid: [
+        L('換月份不要直接換掉格子：看不出往前還是往後；整個月份往移動方向滑。', 'Don’t swap the grid instantly when changing months — you can’t tell forward from back; slide the month in the direction of travel.'),
+        L('範圍的底色不要用大面積實心強調色：開始、結束用實心，中間用淡色。', 'Don’t fill the range with solid accent: solid ends, a light tint between.')
+      ],
+      motion: [
+        L('換月：舊的往反方向、新的從移動方向滑進來（0.45 秒 expo 快出），外框高度一起補間；月份名稱上下捲。', 'Month change: the old month slides out, the new slides in from the direction of travel (0.45s expo out) while the frame height tweens and the title rolls.'),
+        L('範圍：新加進來的格子底色 scaleX 0 → 1，從開始那一側每格錯開 0.02 秒；選中那天的方塊從 0.8 倍彈出來（0.35 秒）。', 'Range: newly included cells grow scaleX 0 → 1 from the start side, staggered 0.02s; the picked day pops from 0.8 (0.35s).')
+      ],
+      a11y: [
+        L('role="grid"＋每週一個 row；只有焦點那天 tabindex 0（roving tabindex），每天的按鈕有完整的日期名稱。', 'role="grid" with a row per week; only the focused day has tabindex 0 (roving tabindex), and each day button carries the full date as its name.'),
+        L('←／→ 一天、↑／↓ 一週、Home／End 週頭週尾、PageUp／PageDown 換月、Enter 選取；月份名稱 aria-live 唸出換到哪個月。', '←/→ a day, ↑/↓ a week, Home/End the week ends, PageUp/PageDown the month, Enter to pick; the month title is aria-live.')
+      ]
+    }
+  },
+  {
+    id: 'select', height: 420,
+    topic: 'forms',
+    name: L('下拉選擇', 'Select'),
+    text: L('包住原生 select：展開時目前選中的那一項正好疊在按鈕上，選單從那一列往上下展開。', 'Wraps a native select: the chosen option opens right over the button and the list unfolds from that row.'),
+    from: ['84-select', '24-dropdown'],
+    rules: {
+      use: [
+        L('選項不多（大約 3～8 個）、只能選一個的欄位；表單送出仍然用原生 select 的值。', 'Single-choice fields with a handful of options (about 3–8); the form still submits the native select’s value.'),
+        L('選項更多、要搜尋就用可搜尋的下拉選單；只有 2～4 個常切換的用分段控制。', 'For long lists use the combobox; for 2–4 frequently switched options use a segmented control.')
+      ],
+      avoid: [
+        L('不要拿掉原生 select：藏起來就好，表單、框架、自動填入才照常運作。', 'Don’t remove the native select — hide it, so forms, frameworks and autofill keep working.'),
+        L('不要每次都從按鈕底下往下開：選中的在中間時，眼睛要往下找；疊在按鈕上最省事。', 'Don’t always drop below the button: with the choice in the middle, the eye has to hunt — opening it over the button saves that.')
+      ],
+      motion: [
+        L('打開：clip-path 從選中的那一列往上下展開，0.35 秒 expo 快出；關閉 0.15 秒淡出 power2.in。', 'Open: clip-path unfolds up and down from the chosen row in 0.35s expo out; close fades in 0.15s power2.in.'),
+        L('高亮底色 quickTo 0.25 秒滑動；選定時按鈕上的字往上浮 6px 進來。', 'The highlight glides with quickTo in 0.25s; on choose the button text rises 6px into place.')
+      ],
+      a11y: [
+        L('按鈕 role="combobox"、aria-haspopup="listbox"、aria-expanded，焦點留在按鈕上，目前這一項用 aria-activedescendant。', 'The button is role="combobox" with aria-haspopup="listbox" and aria-expanded; focus stays on it and aria-activedescendant marks the current option.'),
+        L('↑↓、Home／End、打字跳到同字首、Enter／空白鍵選取、Esc 關閉、Tab 選定後照常往下；原生 select 設 aria-hidden、tabindex -1。', '↑↓, Home/End, type-ahead, Enter/Space to choose, Esc to close, Tab chooses and moves on; the native select gets aria-hidden and tabindex -1.')
+      ]
+    }
+  },
+  {
     id: 'combobox', height: 640,
     topic: 'forms',
     name: L('可搜尋的下拉選單', 'Combobox'),
@@ -305,6 +380,58 @@ export const KIT = [
       a11y: [
         L('輸入框 role="combobox"＋aria-expanded、aria-controls，列表 role="listbox"，目前這一項用 aria-activedescendant：焦點一直在輸入框。', 'The input is role="combobox" with aria-expanded and aria-controls, the list role="listbox", and aria-activedescendant marks the current option so focus stays in the input.'),
         L('↓ 打開、↑／↓ 移動、Enter 選取、Esc 先還原再關閉、Tab 關閉後照常往下；注音選字的 Enter（isComposing）不算選取。', '↓ opens, ↑/↓ move, Enter chooses, Esc restores then closes, Tab closes and moves on; an IME Enter (isComposing) doesn’t choose.')
+      ]
+    }
+  },
+  {
+    id: 'nav-menu', height: 360,
+    topic: 'overlays',
+    name: L('導覽選單', 'Navigation menu'),
+    text: L('頂部選單的項目共用一個下拉面板：換項目時面板滑過去、寬高補間成新內容的大小，內容依方向左右交換。', 'Top-nav items share one dropdown panel: switching items slides it over and tweens its size to the new content, swapping content in the direction you moved.'),
+    from: ['86-nav-menu', '40-menu-expand'],
+    rules: {
+      use: [
+        L('網站主選單的項目底下有一組連結（產品、方案、資源）：滑過看一眼就能決定去哪。', 'Site navigation where each top item holds a group of links (products, solutions, resources) to scan at a glance.'),
+        L('每份內容的大小可以不同：面板會補間到新的寬高，不必把每份硬塞成一樣大。', 'Contents can differ in size — the panel tweens to fit, so you don’t have to force them to match.')
+      ],
+      avoid: [
+        L('不要每換一個項目就關掉重開：面板閃一下、眼睛要重新找；共用一個面板滑過去。', 'Don’t close and reopen on every switch — it flickers and the eye has to re-find it; slide one shared panel instead.'),
+        L('不要只能滑過才打開：觸控和鍵盤要能用點擊、Enter 打開。', 'Don’t make it hover-only: touch and keyboard need click and Enter.')
+      ],
+      motion: [
+        L('第一次打開往下 6px 淡入（0.3 秒 expo 快出）；換項目時面板的 x、寬、高 0.4 秒 expo 快出補間。', 'First open fades in from 6px above (0.3s expo out); switching tweens the panel’s x, width and height in 0.4s expo out.'),
+        L('內容交換：舊的往反方向 40px 淡出（0.2 秒 power2.in），新的從移動方向 40px 進來（0.4 秒 expo 快出）。', 'Content swap: the old slides 40px the other way and fades (0.2s power2.in) while the new enters 40px from the direction of travel (0.4s expo out).'),
+        L('滑過第一次停 0.12 秒才開，開著時換項目立刻換；離開整個選單 0.2 秒才收。', 'Hover waits 0.12s on first open, switches instantly while open, and closes 0.2s after leaving the whole menu.')
+      ],
+      a11y: [
+        L('項目是 button＋aria-expanded＋aria-controls；Enter／空白鍵／↓ 打開並把焦點移到第一個連結，←／→ 換項目，Esc 關閉並回到項目。', 'Items are buttons with aria-expanded and aria-controls; Enter/Space/↓ open and focus the first link, ←/→ switch items, Esc closes back to the item.'),
+        L('Tab 離開整個選單時自動關閉；面板裡就是一般的連結，照 Tab 順序走。', 'Tabbing out of the menu closes it; the panel holds ordinary links in normal tab order.')
+      ]
+    }
+  },
+  {
+    id: 'alert-dialog', height: 460,
+    topic: 'overlays',
+    name: L('警示對話框', 'Alert dialog'),
+    text: L('破壞性動作的確認：一定要選一個，點背景不會關、面板彈一下；焦點預設在取消，可以要求打字確認。', 'Confirms destructive actions: a choice is required, so the backdrop only nudges the panel; focus starts on Cancel and you can require typed confirmation.'),
+    from: ['83-alert-dialog', '16-modal-sheet'],
+    rules: {
+      use: [
+        L('刪除、覆蓋、送出付款這類做了就回不去的動作。', 'Deleting, overwriting, paying — actions you can’t take back.'),
+        L('影響很大的（整個專案、很多人）再加「打字確認」；一般的刪除兩顆按鈕就好。', 'Add typed confirmation only for big blasts (whole projects, many people); ordinary deletes need just two buttons.'),
+        L('做完給「復原」比多問一次更好：能復原的動作不需要警示對話框。', 'Undo beats asking twice: anything undoable doesn’t need an alert dialog.')
+      ],
+      avoid: [
+        L('不要點背景就關：等於讓人不選就走掉，結果不明。', 'Don’t close on backdrop click — leaving without choosing leaves the outcome unclear.'),
+        L('確認鈕不要寫「確定」：寫出動作本身（刪除、覆蓋），用狀態色的外框和字。', 'Don’t label it “OK”: name the action (Delete, Overwrite) in the status colour.')
+      ],
+      motion: [
+        L('打開 0.4 秒 expo 快出：面板從下方 16px、0.96 倍浮上來，背景 0.2 秒淡入；關閉 0.2 秒 power2.in。', 'Opens in 0.4s expo out from 16px below at 0.96, backdrop fading in 0.2s; closes in 0.2s power2.in.'),
+        L('點背景：面板從 1.03 倍彈回（0.5 秒 expo 快出）；沒打對字：輸入框晃一下（keyframes 五段、0.35 秒、ease none）。', 'Backdrop click: the panel springs back from 1.03 (0.5s expo out); wrong text: the input shakes (five keyframes, 0.35s, ease none).')
+      ],
+      a11y: [
+        L('role="alertdialog"，aria-labelledby／describedby 連到標題和說明；焦點預設在取消，Esc＝取消，Tab 鎖在對話框裡。', 'role="alertdialog" labelled and described by its title and text; focus starts on Cancel, Esc cancels, Tab stays inside.'),
+        L('還不能按的確認鈕用 aria-disabled（不用 disabled），鍵盤和讀屏才找得到它；等待時加 aria-busy。', 'Use aria-disabled (not disabled) on the locked confirm button so keyboard and screen reader users can reach it; add aria-busy while waiting.')
       ]
     }
   },
@@ -578,6 +705,31 @@ export const KIT = [
       a11y: [
         L('role="progressbar"＋aria-valuemin／max／now，aria-valuenow 在 set() 當下就更新，不等動畫。', 'Use role="progressbar" with aria-valuemin/max/now; update aria-valuenow on set(), not when the tween ends.'),
         L('元件上寫 aria-label（Upload progress）；結果另外用 aria-live 的狀態文字唸出來。', 'Label it with aria-label (Upload progress) and announce the result in a separate aria-live status line.')
+      ]
+    }
+  },
+  {
+    id: 'resizable', height: 320,
+    topic: 'pointer',
+    name: L('分割面板', 'Resizable panels'),
+    text: L('拖中間的分隔線調整兩欄寬度：拖曳時緊跟游標，拖到很窄放手就收合；鍵盤、雙擊回到預設比例都有補間。', 'Drag the divider to resize two panes: it sticks to the pointer, collapses if released very narrow, and keyboard steps or a double-click reset tween into place.'),
+    from: ['87-resizable', '54-before-after'],
+    rules: {
+      use: [
+        L('側欄＋主內容、清單＋細節這類「兩邊都要看」的版面，讓使用者自己決定比例。', 'Two-pane layouts people read side by side — sidebar and main, list and detail — where they pick the split.'),
+        L('設最小、最大寬度；側欄可以收合時，拖到很窄或按 Enter 收起來。', 'Set a minimum and maximum; if the side can collapse, dragging very narrow or pressing Enter folds it.')
+      ],
+      avoid: [
+        L('拖曳時不要加補間：分隔線會落後游標，感覺黏不住；補間只用在放手後、鍵盤和雙擊。', 'Don’t tween while dragging — the divider lags the pointer; tween only after release, on keys and on double-click.'),
+        L('分隔線不要只有 1px 能抓：可以抓的範圍至少 12px，滑過時把手長出來提示「可以拖」。', 'Don’t make the grab area 1px: give it at least 12px and grow a grip on hover to say “draggable”.')
+      ],
+      motion: [
+        L('放手彈回範圍、鍵盤一步 5%、Enter 收合展開、雙擊回預設：都是 0.35 秒 expo 快出補間同一個百分比。', 'Release snap-back, 5% key steps, Enter collapse/expand and double-click reset all tween the same percentage in 0.35s expo out.'),
+        L('拖到比最小寬度還窄時給阻力（開根號），讓人感覺到「再拖就會收起來」。', 'Below the minimum, resistance (a square-root curve) signals “keep going and it folds”.')
+      ],
+      a11y: [
+        L('分隔線 role="separator"、aria-orientation="vertical"、aria-valuenow／min／max、tabindex 0，有可讀的名稱。', 'The divider is role="separator" with aria-orientation="vertical", aria-valuenow/min/max, tabindex 0 and an accessible name.'),
+        L('←／→ 調整、Home／End 到最窄最寬、Enter 收合或展開；聚焦時把手變成強調色。', '←/→ adjust, Home/End jump to the limits, Enter collapses or expands; the grip turns accent on focus.')
       ]
     }
   },

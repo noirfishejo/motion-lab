@@ -1,0 +1,61 @@
+{
+  "title": {
+    "zh-TW": "分割面板拖曳分隔線調整寬度",
+    "en": "Resizable panels with a draggable divider"
+  },
+  "short": {
+    "zh-TW": "分割面板",
+    "en": "Resizable"
+  },
+  "summary": {
+    "zh-TW": "編輯器的檔案列表和編輯區中間有一條分隔線：拖曳時緊跟游標，拖到比最小寬度還窄會有阻力，放手時太窄就收合；聚焦分隔線可以用 ←／→ 調整、Enter 收合或展開，雙擊回到預設比例，這些都用補間滑過去。示範會拉寬、拉窄、收合、展開，再回到預設。",
+    "en": "A divider sits between an editor’s file list and code pane: it sticks to the pointer while dragging, resists below the minimum width, and folds the list if released too narrow. Focused, ←/→ resize, Enter folds or unfolds, and a double-click resets — all tweened into place. The demo widens, narrows, folds, unfolds and resets."
+  },
+  "topic": "pointer",
+  "tech": "Tween",
+  "tags": [
+    "setPointerCapture",
+    "flex-basis",
+    "role=\"separator\"",
+    "rubber band",
+    "keyboard resize"
+  ],
+  "date": "2026-12-02",
+  "thumbAt": 1.0,
+  "useCases": [
+    "saas",
+    "app"
+  ],
+  "cost": "medium",
+  "costNote": "layout",
+  "notes": [
+    {
+      "code": "st.p = toP(e.clientX); render()",
+      "text": {
+        "zh-TW": "拖曳時不補間：分隔線直接寫到游標的位置，手感才「黏」在手上；補間只用在放手彈回、鍵盤、收合和雙擊。兩邊改的都是同一個 st.p，所以拖到一半被補間接手、或補間到一半又被抓住，都接得起來。",
+        "en": "No tween while dragging — the divider is written straight to the pointer so it feels glued to your hand; tweens only handle release, keys, folding and double-click. Both paths change the same st.p, so a drag can take over a tween mid-flight and vice versa."
+      }
+    },
+    {
+      "code": "if (p < MIN) p = MIN - Math.sqrt(MIN - p) * 2",
+      "text": {
+        "zh-TW": "拖得比最小寬度還窄時給阻力：超出的距離開根號，越拖越難拖，讓人感覺到「再過去就要收起來了」。放手時比最小寬度的一半還窄就收合到 0，否則彈回最小寬度。",
+        "en": "Below the minimum there’s resistance: the overshoot is square-rooted, so it gets harder the further you go — a hint that it’s about to fold. Release under half the minimum folds to 0; otherwise it springs back to the minimum."
+      }
+    },
+    {
+      "code": "paneA.style.flexBasis = `${st.p}%`",
+      "text": {
+        "zh-TW": "這裡改的是寬度，會重新排版（不像 transform 只在合成層移動），所以成本是「中」。兩欄裡的內容不多時沒問題；內容很重時可以改成拖曳中只移動分隔線（transform），放手才改寬度。",
+        "en": "This changes width, which reflows layout (unlike transform), hence the medium cost. Fine for light panes; for heavy content, move only the divider with transform while dragging and apply the width on release."
+      }
+    },
+    {
+      "code": "role=\"separator\" · aria-valuenow · Enter",
+      "text": {
+        "zh-TW": "分隔線是 role=\"separator\"、tabindex 0，aria-valuenow 是左欄的百分比；←／→ 一次 5%、Home／End 到最窄最寬、Enter 收合或展開。抓的範圍左右各多 6px，聚焦或拖曳時把手長出來、變強調色。",
+        "en": "The divider is role=\"separator\" with tabindex 0 and aria-valuenow as the left pane’s percentage; ←/→ step 5%, Home/End jump to the limits, Enter folds or unfolds. The grab area extends 6px each side, and the grip grows and turns accent on focus or drag."
+      }
+    }
+  ]
+}

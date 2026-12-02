@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Custom select</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <div>
+        <p class="tag">Settings</p>
+        <h1>Notifications</h1>
+      </div>
+    </header>
+    <!-- 兩個原生 select，程式包成自訂樣式：展開時選中的那一項疊在按鈕上 -->
+    <div class="rows">
+      <div class="row">
+        <div><label class="row-label" for="digest">Email digest</label><p class="row-hint">A summary of activity in your projects.</p></div>
+        <div class="select" data-select>
+          <select id="digest" name="digest">
+            <option value="off">Never</option>
+            <option value="daily">Daily</option>
+            <option value="weekly" selected>Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label class="row-label" for="sound">Sound</label><p class="row-hint">Played when someone mentions you.</p></div>
+        <div class="select" data-select>
+          <select id="sound" name="sound">
+            <option>None</option>
+            <option selected>Chime</option>
+            <option>Click</option>
+            <option>Drop</option>
+            <option>Pop</option>
+            <option>Ripple</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <p class="status" id="status" aria-live="polite">↑ ↓ or type a letter, Enter to choose.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

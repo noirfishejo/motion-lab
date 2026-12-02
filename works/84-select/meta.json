@@ -1,0 +1,62 @@
+{
+  "title": {
+    "zh-TW": "下拉選擇展開時選中項疊在按鈕上",
+    "en": "Select opening with the choice over the button"
+  },
+  "short": {
+    "zh-TW": "下拉選擇",
+    "en": "Select"
+  },
+  "summary": {
+    "zh-TW": "設定頁的兩個下拉選擇：展開時目前選中的那一項正好疊在按鈕上，選單用 clip-path 從那一列往上下展開；放不下就整個往上或往下推。高亮底色跟著 ↑↓ 和滑鼠滑動，打字跳到同字首，Enter 選定後按鈕上的字浮進來。原生 select 留著，表單照常送出。示範會打開、往下移、選定，再打開第二個。",
+    "en": "Two selects on a settings page: when opened, the current choice sits exactly over the button and the list unfolds up and down from that row with clip-path, shifting as a whole if it would overflow. A highlight glides with ↑↓ and the pointer, typing jumps by first letter, and Enter floats the new value into the button. The native select stays, so forms submit normally. The demo opens, moves, chooses, then opens the second one."
+  },
+  "topic": "forms",
+  "tech": "Tween",
+  "tags": [
+    "clip-path",
+    "quickTo",
+    "role=\"combobox\"",
+    "aria-activedescendant",
+    "native select"
+  ],
+  "date": "2026-12-02",
+  "thumb": ".app",
+  "thumbAt": 1.0,
+  "useCases": [
+    "saas",
+    "app"
+  ],
+  "cost": "light",
+  "costNote": "clip",
+  "notes": [
+    {
+      "code": "top = btn.offsetHeight / 2 - (li.offsetTop - list.scrollTop + li.offsetHeight / 2)",
+      "text": {
+        "zh-TW": "選單的 top 讓選中那一項的中線對齊按鈕的中線：打開時眼睛不用移動，目前的值就在原地。選項高度要等於按鈕高度扣掉上下內距，才會疊得剛好；放不下時用 clamp 整個推回畫面裡。",
+        "en": "The list’s top aligns the chosen option’s centre with the button’s, so the current value stays exactly where your eye already is. Option height must equal the button height minus padding for a perfect overlay; if it would overflow, clamp pushes the whole list back on screen."
+      }
+    },
+    {
+      "code": "clipPath: `inset(${rowTop}px 0 ${rowBottom}px 0)` → 'inset(0px 0 0px 0)'",
+      "text": {
+        "zh-TW": "展開動畫用 clip-path：一開始上下邊界都貼在選中的那一列，再同時往上、往下打開，看起來像那一列「長出」整個選單。只動 clip-path，不改高度，版面不重排。",
+        "en": "The unfold is a clip-path that starts with both edges hugging the chosen row and opens up and down together, as if the row grows into the list. Only clip-path animates, never height, so nothing reflows."
+      }
+    },
+    {
+      "code": "native.selectedIndex = i; native.dispatchEvent(new Event('change'))",
+      "text": {
+        "zh-TW": "原生 select 不拿掉，只是藏起來（aria-hidden、tabindex -1）：值寫回原生 select 再發 change，表單送出、框架綁定、讀取 .value 都照常。自訂的按鈕是 role=\"combobox\"，讀屏聽到的是同一個欄位。",
+        "en": "The native select stays, just hidden (aria-hidden, tabindex -1): the value is written back and change is dispatched, so form submission, framework bindings and .value all keep working. The custom button is role=\"combobox\", so screen readers hear the same field."
+      }
+    },
+    {
+      "code": "typed = now - typedAt < 500 ? typed + key : key",
+      "text": {
+        "zh-TW": "打字跳到同字首：0.5 秒內連打算同一串（打「mo」跳到 Monthly），超過就重新開始；和原生 select 的習慣一樣，熟手不用拿滑鼠。",
+        "en": "Type-ahead: keys within 0.5s build one string (“mo” jumps to Monthly) and a pause starts over, matching native select habits so regulars never need the mouse."
+      }
+    }
+  ]
+}

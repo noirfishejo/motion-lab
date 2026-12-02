@@ -1,0 +1,9 @@
+<!-- data-k-toast-stack：載入後自動建立，程式放在 element.kToastStack（show、dismiss、clear）
+     通知疊成一疊；滑過或 Tab 進去整疊展開、計時暫停；往右拖或按 ✕ 關掉。一頁通常只要一個 -->
+<div class="k-ts-actions">
+  <button class="k-ts-trigger" type="button" data-k-toast-type="success"><i class="ph-light ph-check-circle" aria-hidden="true"></i>Save</button>
+  <button class="k-ts-trigger" type="button" data-k-toast-type="info"><i class="ph-light ph-chat-circle" aria-hidden="true"></i>Comment</button>
+  <button class="k-ts-trigger" type="button" data-k-toast-type="error"><i class="ph-light ph-warning-circle" aria-hidden="true"></i>Fail</button>
+</div>
+<!-- role="status"：讀屏會唸出新的通知，不搶焦點 -->
+<ol class="k-ts-list" role="status" aria-live="polite" data-k-toast-stack></ol>
