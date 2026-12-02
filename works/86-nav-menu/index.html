@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Navigation menu</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 網站的頂部選單：三個項目共用一個下拉面板 -->
+  <header class="site">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Acme</span>
+    <nav class="nm" aria-label="Main" data-nav>
+      <ul class="nm-list">
+        <li><button class="nm-trigger" type="button" data-trigger aria-controls="nm-products">Products<i class="ph-light ph-caret-down" aria-hidden="true"></i></button></li>
+        <li><button class="nm-trigger" type="button" data-trigger aria-controls="nm-solutions">Solutions<i class="ph-light ph-caret-down" aria-hidden="true"></i></button></li>
+        <li><button class="nm-trigger" type="button" data-trigger aria-controls="nm-resources">Resources<i class="ph-light ph-caret-down" aria-hidden="true"></i></button></li>
+        <li><a class="nm-link" href="#pricing">Pricing</a></li>
+      </ul>
+      <div class="nm-viewport" hidden>
+        <div class="nm-content nm-wide" id="nm-products">
+          <a href="#motion"><i class="ph-light ph-waveform" aria-hidden="true"></i><span><strong>Motion</strong>Timelines, easing and springs</span></a>
+          <a href="#scroll"><i class="ph-light ph-mouse-scroll" aria-hidden="true"></i><span><strong>Scroll</strong>Pinned scenes and parallax</span></a>
+          <a href="#text"><i class="ph-light ph-text-aa" aria-hidden="true"></i><span><strong>Text</strong>Split, scramble, reveal</span></a>
+          <a href="#svg"><i class="ph-light ph-bezier-curve" aria-hidden="true"></i><span><strong>SVG</strong>Draw, morph and follow paths</span></a>
+        </div>
+        <div class="nm-content" id="nm-solutions">
+          <a href="#saas"><i class="ph-light ph-squares-four" aria-hidden="true"></i><span><strong>Product UI</strong>Dashboards and tools</span></a>
+          <a href="#brand"><i class="ph-light ph-sparkle" aria-hidden="true"></i><span><strong>Brand sites</strong>Launches and stories</span></a>
+        </div>
+        <div class="nm-content nm-narrow" id="nm-resources">
+          <a href="#docs"><i class="ph-light ph-book-open" aria-hidden="true"></i><span><strong>Docs</strong></span></a>
+          <a href="#guide"><i class="ph-light ph-compass" aria-hidden="true"></i><span><strong>Motion guide</strong></span></a>
+          <a href="#changelog"><i class="ph-light ph-list-bullets" aria-hidden="true"></i><span><strong>Changelog</strong></span></a>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main class="app hero">
+    <p class="tag">Hover the menu</p>
+    <h1 class="big">One panel, many menus</h1>
+    <p class="lead">Move between Products, Solutions and Resources: the panel slides under the item and resizes to fit, while the content swaps in the direction you moved.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

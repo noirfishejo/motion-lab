@@ -359,6 +359,32 @@ export const KIT = [
     }
   },
   {
+    id: 'nav-menu', height: 360,
+    topic: 'overlays',
+    name: L('導覽選單', 'Navigation menu'),
+    text: L('頂部選單的項目共用一個下拉面板：換項目時面板滑過去、寬高補間成新內容的大小，內容依方向左右交換。', 'Top-nav items share one dropdown panel: switching items slides it over and tweens its size to the new content, swapping content in the direction you moved.'),
+    from: ['86-nav-menu', '40-menu-expand'],
+    rules: {
+      use: [
+        L('網站主選單的項目底下有一組連結（產品、方案、資源）：滑過看一眼就能決定去哪。', 'Site navigation where each top item holds a group of links (products, solutions, resources) to scan at a glance.'),
+        L('每份內容的大小可以不同：面板會補間到新的寬高，不必把每份硬塞成一樣大。', 'Contents can differ in size — the panel tweens to fit, so you don’t have to force them to match.')
+      ],
+      avoid: [
+        L('不要每換一個項目就關掉重開：面板閃一下、眼睛要重新找；共用一個面板滑過去。', 'Don’t close and reopen on every switch — it flickers and the eye has to re-find it; slide one shared panel instead.'),
+        L('不要只能滑過才打開：觸控和鍵盤要能用點擊、Enter 打開。', 'Don’t make it hover-only: touch and keyboard need click and Enter.')
+      ],
+      motion: [
+        L('第一次打開往下 6px 淡入（0.3 秒 expo 快出）；換項目時面板的 x、寬、高 0.4 秒 expo 快出補間。', 'First open fades in from 6px above (0.3s expo out); switching tweens the panel’s x, width and height in 0.4s expo out.'),
+        L('內容交換：舊的往反方向 40px 淡出（0.2 秒 power2.in），新的從移動方向 40px 進來（0.4 秒 expo 快出）。', 'Content swap: the old slides 40px the other way and fades (0.2s power2.in) while the new enters 40px from the direction of travel (0.4s expo out).'),
+        L('滑過第一次停 0.12 秒才開，開著時換項目立刻換；離開整個選單 0.2 秒才收。', 'Hover waits 0.12s on first open, switches instantly while open, and closes 0.2s after leaving the whole menu.')
+      ],
+      a11y: [
+        L('項目是 button＋aria-expanded＋aria-controls；Enter／空白鍵／↓ 打開並把焦點移到第一個連結，←／→ 換項目，Esc 關閉並回到項目。', 'Items are buttons with aria-expanded and aria-controls; Enter/Space/↓ open and focus the first link, ←/→ switch items, Esc closes back to the item.'),
+        L('Tab 離開整個選單時自動關閉；面板裡就是一般的連結，照 Tab 順序走。', 'Tabbing out of the menu closes it; the panel holds ordinary links in normal tab order.')
+      ]
+    }
+  },
+  {
     id: 'alert-dialog', height: 460,
     topic: 'overlays',
     name: L('警示對話框', 'Alert dialog'),

@@ -1,0 +1,92 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-hover: #2B45F0; /* 實心按鈕滑過 */
+  --accent-fg: #6E83FF;
+  --success: #4CC38A;
+  --danger: #FF7A7A;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --success: #0B7354;
+  --danger: #C0262D;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+.tag { font: 400 12px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+.app { width: min(100%, 600px); margin: 0 auto; padding: clamp(20px, 8vh, 56px) 16px 24px; }
+.head { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.head h1 { margin-top: 8px; font: 500 clamp(22px, 5vw, 30px)/1.1 "Poppins", sans-serif; letter-spacing: -.02em; }
+
+.btn {
+  height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line-strong); background: none; font-size: 14px; cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.btn:hover, .btn[aria-expanded="true"] { border-color: var(--text); }
+.btn i { font-size: 18px; }
+.btn-solid { border-color: var(--accent); background: var(--accent); color: #fff; }
+.btn:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+.site { display: flex; align-items: center; gap: 16px; padding: 12px 16px 0; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 12px; font: 500 16px/1 "Poppins", sans-serif; }
+.brand-mark { width: 12px; height: 12px; background: var(--accent); }
+.hero { padding-top: clamp(40px, 14vh, 120px); }
+.big { margin-top: 10px; font: 500 clamp(26px, 6vw, 44px)/1.1 "Poppins", sans-serif; letter-spacing: -.02em; }
+.lead { margin-top: 12px; max-width: 46ch; font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+/* ── 導覽選單 ── */
+.nm { position: relative; flex: 1; min-width: 0; }   /* relative：面板以整個選單為基準 */
+.nm-list { display: flex; flex-wrap: wrap; list-style: none; }
+.nm-trigger, .nm-link {
+  height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+  border: 0; background: none; font-size: 14px; color: var(--muted); text-decoration: none; cursor: pointer;
+}
+.nm-trigger:hover, .nm-link:hover, .nm-trigger[aria-expanded="true"] { color: var(--text); }
+.nm-trigger i { font-size: 14px; }
+.nm-trigger:focus-visible, .nm-link:focus-visible, .nm-content a:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
+/* 共用的面板：x、寬、高都由程式補間；overflow 切掉正在交換的內容 */
+.nm-viewport { position: absolute; left: 0; top: calc(100% + 1px); z-index: 10; overflow: hidden; background: var(--surface); border: 1px solid var(--line-strong); }
+/* 每份內容疊在左上角，各自有固定寬度（程式量它的大小當面板的目標寬高） */
+.nm-content { position: absolute; left: 0; top: 0; display: grid; gap: 2px; padding: 8px; width: 300px; }
+.nm-wide { grid-template-columns: 1fr 1fr; width: min(440px, calc(100vw - 32px)); }
+.nm-narrow { width: 200px; }
+.nm-content a { display: flex; align-items: flex-start; gap: 10px; padding: 10px; font-size: 13px; color: var(--muted); text-decoration: none; }
+.nm-content a:hover { background: var(--surface-2); }
+.nm-content i { flex: none; font-size: 20px; }
+.nm-content span { display: grid; gap: 2px; }
+.nm-content strong { font-size: 14px; font-weight: 500; color: var(--text); }

@@ -1,0 +1,62 @@
+{
+  "title": {
+    "zh-TW": "導覽選單共用面板在項目間滑動",
+    "en": "Navigation menu with one sliding panel"
+  },
+  "short": {
+    "zh-TW": "導覽選單",
+    "en": "Nav menu"
+  },
+  "summary": {
+    "zh-TW": "網站頂部的 Products、Solutions、Resources 共用一個下拉面板：在項目之間滑動時，面板不關掉重開，而是滑到新項目底下、寬高補間成新內容的大小，內容依方向左右交換。第一次滑過停 0.12 秒才開，離開整個選單 0.2 秒才收；鍵盤 ↓ 打開並進到第一個連結，←／→ 換項目，Esc 關閉。示範會依序打開三個項目再回到第一個。",
+    "en": "Products, Solutions and Resources share a single dropdown panel: moving between them doesn’t close and reopen it — the panel slides under the new item and tweens its width and height to fit, while the content swaps in the direction of travel. First hover waits 0.12s, leaving the whole menu closes after 0.2s; ↓ opens and focuses the first link, ←/→ switch items, Esc closes. The demo walks through all three and back."
+  },
+  "topic": "overlays",
+  "tech": "Tween",
+  "tags": [
+    "width / height tween",
+    "directional swap",
+    "hover intent",
+    "aria-expanded",
+    "overwrite"
+  ],
+  "date": "2026-12-02",
+  "thumbAt": 1.0,
+  "useCases": [
+    "brand",
+    "saas",
+    "launch"
+  ],
+  "cost": "medium",
+  "costNote": "layout",
+  "notes": [
+    {
+      "code": "gsap.to(viewport, { x, width, height, duration: MOVE, ease: 'expo.out', overwrite: 'auto' })",
+      "text": {
+        "zh-TW": "所有內容共用一個面板：換項目時同一個面板補間 x、寬、高到新內容的大小，眼睛跟著同一個東西移動，不會「關掉、閃一下、再開」。補間寬高會重排版面，但面板裡只有幾個連結，成本很低；overwrite: 'auto' 讓快速掃過時只追最新的目標。",
+        "en": "Every menu shares one panel: switching tweens that panel’s x, width and height to the new content, so the eye follows one object instead of close–flash–open. Tweening size reflows, but a panel of a few links is cheap; overwrite: 'auto' keeps fast sweeps chasing only the latest target."
+      }
+    },
+    {
+      "code": "const dir = i > prev ? 1 : -1; x: -SWAP * dir → x: SWAP * dir",
+      "text": {
+        "zh-TW": "內容交換跟著方向：往右的項目，舊內容往左淡出、新內容從右邊進來；回頭就反過來。舊的用 0.2 秒 power2.in 先讓開，新的用 0.4 秒 expo.out 進場，兩個疊在一起不會打架。",
+        "en": "The swap follows direction: moving right, the old content fades out left while the new enters from the right; going back reverses it. The old leaves in 0.2s power2.in, the new arrives in 0.4s expo.out, so the overlap never fights."
+      }
+    },
+    {
+      "code": "if (current >= 0) open(i); else later(() => open(i), HOVER_OPEN)",
+      "text": {
+        "zh-TW": "第一次滑過停 0.12 秒才開，游標只是經過不會閃出面板；已經開著時換項目立刻換，不然在項目之間移動會一直卡一下。離開的監聽掛在整個選單上（含面板），從項目移到面板裡不會關掉。",
+        "en": "The first hover waits 0.12s so a passing cursor doesn’t flash the panel; once open, switching is instant or moving across items would stutter. The leave handler sits on the whole menu, panel included, so moving from item into panel never closes it."
+      }
+    },
+    {
+      "code": "x = clamp(8 - rr.left, innerWidth - 8 - w - rr.left, …)",
+      "text": {
+        "zh-TW": "面板置中在項目底下，但夾在視窗裡而不是夾在選單裡：選單很窄（手機）時，寬的面板可以超出選單、但不會超出畫面。每份內容各自有固定寬度、疊在面板左上角，量它的大小當目標寬高。",
+        "en": "The panel centres under its item but clamps to the viewport, not the menu: on narrow screens a wide panel may overhang the menu but never the screen. Each content block has its own fixed width and sits at the panel’s top-left, so its size becomes the target."
+      }
+    }
+  ]
+}
