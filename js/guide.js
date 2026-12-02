@@ -8,7 +8,7 @@
 import { initI18n, t, pick } from './i18n.js';
 import { WORKS } from './works.js';
 import { initHeader } from './header.js';
-import { initSmooth } from './smooth.js';
+import { initSmooth, scrollToY } from './smooth.js';
 import { initCursor, initTooltips, magnetic, pageReveal } from './interactions.js';
 import { initSideNav } from './side-nav.js';
 import { SECTIONS, PRINCIPLES, EASES, DURATIONS, STAGGER, COSTS, CSS_OR_GSAP, CHECKLIST, REDUCED } from './guide-data.js';
@@ -39,27 +39,41 @@ function examples(ids) {
 }
 // 文字裡的 `code` 標成程式碼樣式（資料裡沒有反引號時原樣輸出）
 const rich = s => esc(s).replace(/(gsap\.[\w.]+\(\)|stagger: \{ amount: [\d.]+ \}|ScrollTrigger\.batch|expo\.out|power2\.in|quickTo|overwrite|translateX)/g, '<code>$1</code>');
-// 手機上只留圖示（文字藏起來），所以每個播放鈕都要有 aria-label
+// 每條規則預設只顯示短語（brief）；完整說明和相關練習收在 .more，按節標題旁的「看說明」才打開
+const brief = b => `<p class="brief">${rich(pick(b))}</p>`;
+const more = inner => `<div class="more" hidden><div class="more-inner">${inner}</div></div>`;
+// 規則清單的一條（依序出現、CSS 還是 GSAP、減少動態）：短語，完整說明收合
+const rule = r => `<li><span class="brief">${rich(pick(r.brief))}</span>${more(`<p>${rich(pick(r.text))}</p>`)}</li>`;
 const CURVE = { w: 92, tx: 84, b: 8 };
 // 手機上只留圖示（文字藏起來），所以每個播放鈕都要有 aria-label
 const playBtn = (attr, label = t('guide.play')) =>
   `<button class="btn btn-ghost btn-sm play" type="button" ${attr.includes('aria-label') ? attr : `${attr} aria-label="${esc(label)}"`}><i class="ph-light ph-play" aria-hidden="true"></i><span>${label}</span></button>`;
+// 節標題右邊的工具：有示範的節多一顆「全部播放」；每節都有「看說明」（展開這一節所有的 .more）
+const HAS_PLAY = ['easing', 'duration'];
+const foldBtn = s => `<button class="btn btn-ghost btn-sm more-toggle" type="button" aria-expanded="false" data-more="${s.id}"><i class="ph-light ph-caret-down" aria-hidden="true"></i><span>${esc(t('guide.more'))}</span></button>`;
 const section = (s, i, inner) => `
-  <section class="panel guide-section" id="${s.id}" aria-labelledby="${s.id}-title">
+  <section class="panel guide-section${HAS_PLAY.includes(s.id) ? ' has-play' : ''}" id="${s.id}" aria-labelledby="${s.id}-title">
     <h2 id="${s.id}-title">${esc(pick(s.title))}</h2>
+    <div class="section-tools">${HAS_PLAY.includes(s.id) ? playBtn(`data-play-all="${s.id}"`, t('guide.playAll')) : ''}${foldBtn(s)}</div>
     ${inner}
+  </section>`;
+// 重點摘要：一節一行，前面是那一節的標題，整列連到那一節（同製作紀錄頁）
+const summary = () => `
+  <section class="panel guide-summary" aria-labelledby="summary-title">
+    <h2 class="label" id="summary-title">${esc(t('guide.summary'))}</h2>
+    <ul class="takeaways">${SECTIONS.map(s => `
+      <li><a href="#${s.id}" data-jump="${s.id}"><span class="take-sec">${esc(pick(s.title))}</span><span class="take-title">${rich(pick(s.take))}</span><i class="ph-light ph-arrow-down take-arrow" aria-hidden="true"></i></a></li>`).join('')}</ul>
   </section>`;
 
 // ── 各節的內容 ─────────────────────────────────
 const RENDER = {
   principles: () => `<ol class="principles">${PRINCIPLES.map(p => `
-    <li><h3>${esc(pick(p.title))}</h3><p>${rich(pick(p.text))}</p>${examples(p.ex)}</li>`).join('')}</ol>`,
+    <li><h3>${esc(pick(p.title))}</h3>${brief(p.brief)}${more(`<p>${rich(pick(p.text))}</p>${examples(p.ex)}`)}</li>`).join('')}</ol>`,
 
   easing: () => `
-    <div class="section-tools">${playBtn('data-play-all="easing"', t('guide.playAll'))}</div>
     <ul class="demo-list">${EASES.map((e, i) => `
       <li class="ease-row" data-ease="${i}">
-        <div class="row-text"><h3><a class="lab-link" href="ease.html?ease=${encodeURIComponent(e.ease)}" data-tip="${esc(t('guide.openLab'))}"><code>${esc(e.ease)}</code><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a></h3><p>${rich(pick(e.use))}</p>${examples(e.ex)}</div>
+        <div class="row-text"><h3><a class="lab-link" href="ease.html?ease=${encodeURIComponent(e.ease)}" data-tip="${esc(t('guide.openLab'))}"><code>${esc(e.ease)}</code><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a></h3>${brief(e.brief)}${more(`<p>${rich(pick(e.use))}</p>${examples(e.ex)}`)}</div>
         <div class="ease-demo">
           <!-- 曲線和方塊放在同一張圖：橫軸是時間、直軸是位置；方塊走在右邊的直軌上，高度永遠等於曲線上那一點，虛線把兩者連起來 -->
           <svg class="curve" viewBox="0 0 ${CURVE.w} 64" aria-hidden="true">
@@ -75,12 +89,11 @@ const RENDER = {
       </li>`).join('')}</ul>`,
 
   duration: () => `
-    <div class="section-tools">${playBtn('data-play-all="duration"', t('guide.playAll'))}</div>
     <ul class="demo-list">${DURATIONS.map((d, i) => `
       <li class="dur-row" data-dur="${i}">
         <div class="row-text">
           <h3>${esc(pick(d.name))} <span class="range">${d.min}–${d.max}s${d.token ? ` · <code>${d.token}</code>` : ''}</span></h3>
-          <p>${rich(pick(d.use))}</p>${examples(d.ex)}
+          ${brief(d.brief)}${more(`<p>${rich(pick(d.use))}</p>${examples(d.ex)}`)}
         </div>
         <div class="dur-demo" aria-hidden="true">
           <div class="scale"><span class="scale-range" style="left:${d.min * 100}%;width:${(d.max - d.min) * 100}%"></span><span class="scale-0">0</span><span class="scale-1">1s</span></div>
@@ -88,11 +101,11 @@ const RENDER = {
         </div>
         ${playBtn(`data-play="dur" data-i="${i}" aria-label="${esc(t('guide.play'))} ${d.demo}s"`)}
       </li>`).join('')}</ul>
-    <p class="note">${esc(t('guide.durNote'))}</p>`,
+    ${more(`<p class="note">${esc(t('guide.durNote'))}</p>`)}`,
 
   stagger: () => `
     <div class="split">
-    <ul class="rules">${STAGGER.rules.map(r => `<li>${rich(pick(r))}</li>`).join('')}</ul>
+    <ul class="rules">${STAGGER.rules.map(rule).join('')}</ul>
     <div class="stagger-demo">
       <div class="stagger-row" aria-hidden="true">${'<span></span>'.repeat(STAGGER.count)}</div>
       <div class="stagger-tools" role="group" aria-label="stagger">
@@ -101,34 +114,59 @@ const RENDER = {
       </div>
     </div>
     </div>
-    ${examples(STAGGER.ex)}`,
+    ${more(examples(STAGGER.ex))}`,
 
   // 這裡的輕／中／重是「屬性本身」的成本；練習頁的評等還看用了幾個元素、範圍多大，所以不列練習數
   cost: () => {
     return `<ul class="cost-list">${COSTS.map(c => `
       <li class="cost-${c.level}">
         <div class="cost-level"><span class="cost-badge">${esc(t(`cost.${c.level}`))}</span></div>
-        <div class="row-text"><h3><code>${esc(c.props)}</code></h3><p>${rich(pick(c.text))}</p>${examples(c.ex)}</div>
+        <div class="row-text"><h3><code>${esc(c.props)}</code></h3>${brief(c.brief)}${more(`<p>${rich(pick(c.text))}</p>${examples(c.ex)}`)}</div>
       </li>`).join('')}</ul>`;
   },
 
   'css-gsap': () => `<div class="compare">${['css', 'gsap'].map(k => `
     <div class="compare-col"><h3>${esc(pick(CSS_OR_GSAP[k].title))}</h3>
-      <ul class="rules">${CSS_OR_GSAP[k].items.map(it => `<li>${rich(pick(it))}</li>`).join('')}</ul></div>`).join('')}</div>`,
+      <ul class="rules">${CSS_OR_GSAP[k].items.map(rule).join('')}</ul></div>`).join('')}</div>`,
 
   checklist: () => `<ul class="checklist">${CHECKLIST.map(c => `
     <li><i class="ph-light ph-check-square" aria-hidden="true"></i>
-      <div class="row-text"><h3><code>${esc(c.code)}</code></h3><p>${rich(pick(c.text))}</p>${examples(c.ex)}</div></li>`).join('')}</ul>`,
+      <div class="row-text"><h3><code>${esc(c.code)}</code></h3>${brief(c.brief)}${more(`<p>${rich(pick(c.text))}</p>${examples(c.ex)}`)}</div></li>`).join('')}</ul>`,
 
   reduced: () => `
     <div class="split">
-      <ul class="rules">${REDUCED.rules.map(r => `<li>${rich(pick(r))}</li>`).join('')}</ul>
+      <ul class="rules">${REDUCED.rules.map(rule).join('')}</ul>
       <pre class="code-block"><code>${esc(REDUCED.code)}</code></pre>
     </div>
-    ${examples(REDUCED.ex)}`
+    ${more(examples(REDUCED.ex))}`
 };
 
-document.getElementById('guideBody').innerHTML = SECTIONS.map((s, i) => section(s, i, RENDER[s.id]())).join('');
+document.getElementById('guideBody').innerHTML = summary() + SECTIONS.map((s, i) => section(s, i, RENDER[s.id]())).join('');
+
+// ── 看說明：一節一顆，展開這一節所有的完整說明；高度補間（減少動態時直接切換），改完高度讓 ScrollTrigger 重算 ──
+const reduceNow = () => reduced || matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.more-toggle').forEach(btn => btn.addEventListener('click', () => {
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', open);
+  btn.querySelector('span').textContent = t(open ? 'guide.less' : 'guide.more');
+  const bodies = [...document.getElementById(btn.dataset.more).querySelectorAll('.more')];
+  const done = () => window.ScrollTrigger?.refresh();
+  bodies.forEach(b => hasGsap && gsap.killTweensOf(b));
+  if (open) {
+    bodies.forEach(b => { b.hidden = false; });
+    if (hasGsap && !reduceNow()) gsap.fromTo(bodies, { height: 0 }, { height: 'auto', duration: 0.5, ease: 'expo.out', clearProps: 'height', onComplete: done });
+    else done();
+  } else if (hasGsap && !reduceNow()) {
+    gsap.to(bodies, { height: 0, duration: 0.4, ease: 'expo.out', onComplete: () => { bodies.forEach(b => { b.hidden = true; }); gsap.set(bodies, { clearProps: 'height' }); done(); } });
+  } else { bodies.forEach(b => { b.hidden = true; }); done(); }
+}));
+// 重點摘要的連結：平滑捲到那一節
+document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  const el = document.getElementById(a.dataset.jump);
+  // 面板還沒浮上來時帶著進場的位移（y），要扣掉，不然第一次會捲過頭被頁首蓋住
+  if (el) scrollToY(el.getBoundingClientRect().top + scrollY - (window.gsap ? gsap.getProperty(el, 'y') : 0) - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h') || 56) - 16, { immediate: reduceNow() });
+}));
 // 目錄放在左邊的側欄（和作品頁、元件包同一套）：搜尋也比對每一節裡的小標（例如 ease 名稱），打「expo」會找到「Ease 怎麼選」
 const sideNav = initSideNav({
   scrollKey: 'guideNavScroll',

@@ -65,8 +65,8 @@ const RENDER = {
   takeaways: () => {
     const name = id => esc(pick(SECTIONS.find(s => s.id === id).title));
     return `
-    <ul class="mk-takeaways">${TAKEAWAYS.map(k => `
-      <li><a href="#${k.to}" data-jump="${k.to}"><span class="mk-take-sec">${name(k.to)}</span><span class="mk-take-title">${esc(pick(k.title))}</span><i class="ph-light ph-arrow-down mk-take-arrow" aria-hidden="true"></i></a></li>`).join('')}</ul>`;
+    <ul class="takeaways">${TAKEAWAYS.map(k => `
+      <li><a href="#${k.to}" data-jump="${k.to}"><span class="take-sec">${name(k.to)}</span><span class="take-title">${esc(pick(k.title))}</span><i class="ph-light ph-arrow-down take-arrow" aria-hidden="true"></i></a></li>`).join('')}</ul>`;
   },
 
   start: () => `
@@ -219,7 +219,8 @@ syncFoldAll();
 document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault();
   const el = document.getElementById(a.dataset.jump);
-  if (el) scrollToY(el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h') || 56) - 16, { immediate: reduce() });
+  // 面板還沒浮上來時帶著進場的位移（y），要扣掉，不然第一次會捲過頭被頁首蓋住
+  if (el) scrollToY(el.getBoundingClientRect().top + scrollY - (window.gsap ? gsap.getProperty(el, 'y') : 0) - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h') || 56) - 16, { immediate: reduce() });
 }));
 pageReveal();
 

@@ -120,7 +120,10 @@ export const CHANGES = [
     why: L('這一頁的讀者是想學做法的人，全部展開的長文容易讓人讀不完。現在最上面先列五條重點摘要（標出所屬章節）並連到該章節，改版紀錄與踩過的坑每條預設只顯示標題，點開才看原因與處理，也可以整區全部展開。', 'The readers are people who want to learn the method, and a fully expanded long page is hard to finish. The page now opens with a five-line summary, each line labelled with and linked to its section; each change and pitfall shows only its title until opened, and a section can also be expanded all at once.') },
   { date: '2026-12-02',
     title: L('元件頁規則改為每類一行摘要', 'Component rules reduced to one line per kind'),
-    why: L('每個元件約八條完整句子的規則，在手機上要捲過「用法」才看得到、本身又接近一個螢幕高。改為預覽下方先列何時用、不要、動態、無障礙各一行短語，完整規則預設收合。', 'Each component had about eight full-sentence rules that sat below the usage section on phones and took nearly a screen on their own. Now four one-line phrases sit under the preview, with the full rules collapsed.') }
+    why: L('每個元件約八條完整句子的規則，在手機上要捲過「用法」才看得到、本身又接近一個螢幕高。改為預覽下方先列何時用、不要、動態、無障礙各一行短語，完整規則預設收合。', 'Each component had about eight full-sentence rules that sat below the usage section on phones and took nearly a screen on their own. Now four one-line phrases sit under the preview, with the full rules collapsed.') },
+  { date: '2026-12-02',
+    title: L('動態規範改為摘要先行', 'Motion guidelines lead with a summary'),
+    why: L('規範頁在手機上約十個螢幕高，多數規則寫成完整句子。改為最上面一節一行的重點摘要，每條規則只顯示短語與數值，完整說明與相關練習收在各節的「看說明」。', 'On phones the guideline page ran about ten screens, with most rules written as full sentences. It now opens with one key point per section, each rule shows only a phrase and its values, and the full explanation and examples sit behind each section’s Details button.') }
 ];
 
 // 踩過的坑：問題／原因／處理／預防（對應 .claude/skills 的錯誤清單）
