@@ -66,7 +66,7 @@ const RENDER = {
     const name = id => esc(pick(SECTIONS.find(s => s.id === id).title));
     return `
     <ul class="mk-takeaways">${TAKEAWAYS.map(k => `
-      <li><a href="#${k.to}" data-jump="${k.to}"><span class="mk-take-title">${esc(pick(k.title))}</span><span class="mk-take-to"><span>${name(k.to)}</span><i class="ph-light ph-arrow-down" aria-hidden="true"></i></span></a></li>`).join('')}</ul>`;
+      <li><a href="#${k.to}" data-jump="${k.to}"><span class="mk-take-sec">${name(k.to)}</span><span class="mk-take-title">${esc(pick(k.title))}</span><i class="ph-light ph-arrow-down mk-take-arrow" aria-hidden="true"></i></a></li>`).join('')}</ul>`;
   },
 
   start: () => `
@@ -215,7 +215,7 @@ document.querySelectorAll('[data-fold-all]').forEach(b => b.addEventListener('cl
   syncFoldAll();
 }));
 syncFoldAll();
-// 「先看重點」的連結：平滑捲到那一節
+// 「重點摘要」的連結：平滑捲到那一節
 document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault();
   const el = document.getElementById(a.dataset.jump);
