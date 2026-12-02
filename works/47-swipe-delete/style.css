@@ -65,7 +65,7 @@ body { place-items: start center; } /* 靠上排：刪掉一列時清單不會�
 .content { position: relative; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; padding: 14px 16px; background: var(--surface); touch-action: pan-y; user-select: none; cursor: grab; }
 .content:active { cursor: grabbing; }
 .content:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
-.avatar { width: 40px; height: 40px; display: grid; place-items: center; background: var(--accent); color: #fff; font: 400 13px/1 "JetBrains Mono", monospace; }
+.avatar { width: 40px; height: 40px; display: grid; place-items: center; background: var(--surface-2); color: var(--text); font: 400 13px/1 "JetBrains Mono", monospace; }
 .text { display: grid; gap: 4px; min-width: 0; }
 .from { font-size: 15px; font-weight: 500; }
 .subject { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

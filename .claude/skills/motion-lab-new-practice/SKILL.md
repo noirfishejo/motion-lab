@@ -9,6 +9,7 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
 回報一律用繁體中文；提到練習用側欄的短名稱（short），不用編號。
 
 ## 0. 開始前
+- **先讀 `.claude/skills/motion-lab-pitfalls/SKILL.md`**：使用者回報過的錯誤（假圖片一律 `--surface-2`、浮層要 `data-lenis-prevent`、首頁段落固定與間距、換頁 View Transitions、iframe 預覽的連結、瀏覽器面板隱藏時動畫不跑…），做完照它自查。
 1. **確認不重複**：列出現有練習的名稱，看要做的效果是不是已經有了（或可以併進既有練習）。
    ```bash
    python3 -c "import json,glob;[print(p.split('/')[1], json.load(open(p))['short']['zh-TW']) for p in sorted(glob.glob('works/[0-9]*/meta.json'))]"

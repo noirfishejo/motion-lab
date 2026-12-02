@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Searchable select</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <p class="tag">Shipping</p>
+    <h1>Where should we send it?</h1>
+
+    <!-- 國家：輸入即篩選的下拉選單。輸入框是 combobox，焦點一直在它身上；目前這一項用 aria-activedescendant 指出來 -->
+    <div class="combo">
+      <label class="label" for="country">Country</label>
+      <div class="field">
+        <i class="ph-light ph-globe-hemisphere-west" aria-hidden="true"></i>
+        <input class="input" id="country" type="text" placeholder="Search countries…" autocomplete="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list">
+        <button class="toggle" type="button" tabindex="-1" aria-label="Show countries"><i class="ph-light ph-caret-down" aria-hidden="true"></i></button>
+        <div class="menu" hidden>
+          <ul class="list" id="list" role="listbox" aria-label="Countries">
+            <li role="option" id="c-au" data-value="AU" data-keywords="australia">Australia</li>
+            <li role="option" id="c-ca" data-value="CA">Canada</li>
+            <li role="option" id="c-fr" data-value="FR">France</li>
+            <li role="option" id="c-de" data-value="DE" data-keywords="deutschland">Germany</li>
+            <li role="option" id="c-jp" data-value="JP" data-keywords="nippon">Japan</li>
+            <li role="option" id="c-kr" data-value="KR" data-keywords="korea">South Korea</li>
+            <li role="option" id="c-tw" data-value="TW" data-keywords="taiwan 台灣">Taiwan</li>
+            <li role="option" id="c-gb" data-value="GB" data-keywords="uk britain england">United Kingdom</li>
+            <li role="option" id="c-us" data-value="US" data-keywords="usa america">United States</li>
+          </ul>
+          <p class="empty" hidden>No match for “<span></span>”</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="status" aria-live="polite">Type to filter, ↑ ↓ to move, Enter to choose.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

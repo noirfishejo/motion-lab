@@ -26,6 +26,7 @@ function initDrawer(root, options = {}) {
   const title = dialog.querySelector('.k-drawer-title');
   if (title) { title.id ||= `${uid}-title`; dialog.setAttribute('aria-labelledby', title.id); }
   triggers.forEach(t => { t.setAttribute('aria-haspopup', 'dialog'); t.setAttribute('aria-expanded', 'false'); });
+  dialog.setAttribute('data-lenis-prevent', ''); // 頁面用 Lenis 平滑捲動時，讓面板裡的內容照常能捲（Lenis 預設會攔下整頁的滾輪）
 
   let opener = null, closing = false, tl = null, drag = null;
   const height = () => panel.offsetHeight;

@@ -316,6 +316,9 @@ function setupCommand(header) {
     document.body.append(root);
     cmd = window.initCommand(root, {
       hotkey: false, // 快捷鍵由這裡接：元件還沒載入前按 ⌘K 也要能打開
+      // 網站的平滑捲動（Lenis）在面板打開時停住；面板本身有 data-lenis-prevent，滾輪只捲結果列表
+      onOpen: () => window.__lenis?.stop(),
+      onClose: () => window.__lenis?.start(),
       match: (text, q) => matches(text, q), // 和作品頁、側欄同一套模糊比對（打錯字、漏字也找得到）
       onSelect: option => {
         if (option.dataset.value === 'theme') document.getElementById('themeToggle')?.click();

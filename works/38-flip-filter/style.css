@@ -59,7 +59,7 @@ body {
 .tiles { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tile { display: grid; gap: 6px; padding-bottom: 12px; background: var(--surface); border: 1px solid var(--line); }
-.tile-img { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 36px; }
+.tile-img { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-size: 36px; }
 .tile-name { padding: 0 12px; font-size: 14px; font-weight: 500; }
 .tile-cat { padding: 0 12px; font: 400 11px/1 "JetBrains Mono", monospace; color: var(--muted); }
 

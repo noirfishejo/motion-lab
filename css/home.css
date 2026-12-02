@@ -69,7 +69,7 @@
 /* 不透明底色＋疊在開場上面：往下捲時像布幕一樣蓋過固定住的開場 */
 #story{position:relative;z-index:1;background:var(--bg)}
 #story{--story-top:calc(var(--header-h) + 32px);--story-gap:clamp(20px,4vh,48px)} /* 每段標題到頁首、標題到內容的距離：和「最近做的練習」同一組數值 */
-.story-section{position:relative;padding:var(--story-top) var(--gutter) var(--section-gap);display:grid;gap:var(--story-gap);background:var(--bg);border-top:1px solid var(--line)} /* 不透明＋上緣一條線：下一段蓋上來時看得出是一層一層疊上去 */
+.story-section{position:relative;padding:var(--story-top) var(--gutter) var(--section-gap);display:grid;align-content:start;gap:var(--story-gap);background:var(--bg);border-top:1px solid var(--line)} /* 不透明＋上緣一條線：下一段蓋上來時看得出是一層一層疊上去 */
 .story-section:first-child{border-top:0}
 /* 被下一段蓋住時慢慢變暗（js/home-story.js 補間透明度） */
 .story-dim{position:absolute;inset:0;z-index:5;background:var(--bg);opacity:0;pointer-events:none}
@@ -132,9 +132,6 @@
 .story-card:hover .card-arrow{transform:translateX(4px)}
 .story-card.is-all{border-color:var(--line-strong)}
 .tool-card{padding:32px;min-height:220px}
-/* 最後一段（做練習時一起整理出來的）：捲到頂之後標題黏在頁首下方，卡片從標題底下捲過去
-   上面多墊一段頁首高度＋32px 的底色，蓋住捲上去的卡片；位置和其他段固定住時的標題一樣 */
-.story-tools .story-head{position:sticky;top:0;z-index:2;margin-top:calc(-1 * var(--story-top));padding:var(--story-top) 0 var(--story-gap);margin-bottom:calc(-1 * var(--story-gap));background:var(--bg)}
 .tool-card .anim-icon{width:64px;height:64px;font-size:60px}
 @media (prefers-reduced-motion:reduce){.story-card,.story-card::before,.card-arrow{transition:none}}
 
@@ -193,3 +190,6 @@
   .carousel-title{font-size:clamp(24px,7.5vw,32px)}
   .carousel-summary{-webkit-line-clamp:2}
 }
+
+/* 頁尾：最後一段固定住之後，由頁尾從下面蓋上來（不透明、疊在介紹段落上面；上方不留空白，免得多捲一段） */
+.site-footer{position:relative;z-index:2;margin-top:0;background:var(--bg)}
