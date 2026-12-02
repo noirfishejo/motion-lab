@@ -130,31 +130,10 @@ function setupMenu(header, label, cur, reduce) {
     <li><a href="${n.href}"${cur(n)}><span class="menu-mask"><span class="menu-text">${label(n)}</span></span><span class="menu-mask"><span class="menu-side"><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></span></span></a></li>`).join('')}</ol>`;
   header.after(panel);
 
-  // 手機：語言和配色收進選單底部（頁首只留搜尋和選單）；按下去轉交給頁首原本的按鈕處理
+  // 手機：語言和配色收進選單底部（頁首只留搜尋和選單）；按鈕就是頁首原本那兩顆，由 placeSettings 搬進來
   const settings = document.createElement('div');
   settings.className = 'menu-settings';
-  settings.setAttribute('data-lenis-prevent', '');
-  const seg = (name, options) => `
-    <div class="menu-setting" role="group" aria-label="${t(`menu.${name}`)}">
-      <span class="menu-setting-label" aria-hidden="true">${t(`menu.${name}`)}</span>
-      <span class="menu-seg">${options.map(o => `<button type="button" data-${name}="${o.value}"${o.lang ? ` lang="${o.lang}"` : ''} aria-pressed="false">${o.label}</button>`).join('')}</span>
-    </div>`;
-  settings.innerHTML = seg('lang', [{ value: 'zh-TW', label: '中文', lang: 'zh-Hant' }, { value: 'en', label: 'English', lang: 'en' }])
-    + seg('theme', [{ value: 'dark', label: t('menu.dark') }, { value: 'light', label: t('menu.light') }]);
   panel.append(settings);
-  const syncSettings = () => {
-    const light = document.documentElement.dataset.theme === 'light';
-    settings.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-    settings.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.theme === 'light') === light)));
-  };
-  syncSettings();
-  document.addEventListener('themechange', syncSettings); // 切換配色、系統配色改變時都會觸發
-  settings.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b || b.getAttribute('aria-pressed') === 'true') return;
-    if (b.dataset.lang) setLang(b.dataset.lang);
-    else document.getElementById('themeToggle')?.click();
-  });
 
   const [l1, l2, l3] = btn.querySelectorAll('.menu-lines span');
   const texts = panel.querySelectorAll('.menu-text, .menu-side');
@@ -208,6 +187,7 @@ export function initHeader() {
   setupCursorToggle();
   setupTheme();
   setupCommand(header);
+  placeSettings();
   document.getElementById('langToggle')?.addEventListener('click', () => setLang(lang === 'en' ? 'zh-TW' : 'en'));
 
   // 頁尾「回到頂部」
@@ -215,6 +195,22 @@ export function initHeader() {
     e.preventDefault();
     scrollToY(0);
   }));
+}
+
+// ── 手機（< 600px）：語言、配色按鈕搬進漢堡選單底部，變寬時放回頁首原本的位置 ──
+// 搬的是同一顆按鈕（事件、圖示、aria-label 都不變），不另外做一套；位置用一個空的註解節點記住
+function placeSettings() {
+  const box = document.querySelector('.menu-settings');
+  const btns = ['langToggle', 'themeToggle'].map(id => document.getElementById(id)).filter(Boolean);
+  if (!box || !btns.length) return;
+  const marks = btns.map(b => { const m = document.createComment(b.id); b.before(m); return m; });
+  const mq = matchMedia('(max-width: 599px)');
+  const place = () => {
+    if (mq.matches) box.append(...btns);
+    else btns.forEach((b, i) => marks[i].after(b));
+  };
+  place();
+  mq.addEventListener('change', place);
 }
 
 // ── 管理頁入口：只在自己電腦上（localhost）出現，線上網站和手機上看不到 ──
