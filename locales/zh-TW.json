@@ -306,8 +306,6 @@
   "making.lead": "這個網站怎麼做出來的：參考了什麼、做了哪些決定、遇到什麼問題、後來怎麼調整。",
   "making.toc": "目錄",
   "making.search": "搜尋紀錄",
-  "making.took": "學了",
-  "making.left": "沒學",
   "making.statWorks": "個練習",
   "making.statKit": "個元件",
   "making.statDays": "天",
@@ -316,5 +314,11 @@
   "making.ok": "可以當字",
   "making.no": "不能當字",
   "making.replay": "再播一次",
-  "making.lightNote": "亮底上克萊因藍本身就夠清楚，所以亮色模式的 --accent-fg 直接用 #1733E5，兩組一樣。切到深色看看差別。"
+  "making.lightNote": "亮底上克萊因藍本身就夠清楚，所以亮色模式的 --accent-fg 直接用 #1733E5，兩組一樣。切到深色看看差別。",
+  "making.from": "出發點",
+  "making.vary": "延伸",
+  "making.problem": "問題",
+  "making.cause": "原因",
+  "making.fix": "處理",
+  "making.guard": "預防"
 }

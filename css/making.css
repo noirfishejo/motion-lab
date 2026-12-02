@@ -93,3 +93,24 @@
 .making code{white-space:nowrap}
 /* 面板裡 li 的字是 --muted（css/guide.css），標題要回到主文字色 */
 .making h3{color:var(--text)}
+
+/* ── 參考與延伸、踩過的坑：共用的「小標＋內容」清單 ── */
+.mk-intro{max-width:62ch}
+.mk-pits{list-style:none;display:grid;gap:var(--grid-gap);margin-top:8px}
+@media (min-width:1200px){.mk-pits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mk-pits > li{display:grid;align-content:start;gap:12px;padding:20px;border:1px solid var(--line);background:var(--surface)}
+.mk-pits dl{display:grid;gap:10px}
+.mk-pits dl > div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px}
+.mk-pits dt{font:400 var(--fs-label)/1.9 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mk-pits dd{color:var(--muted);line-height:1.7}
+.mk-pits .ex{margin-top:0}
+.mk-guards{display:grid;gap:16px;padding-top:24px;border-top:1px solid var(--line)}
+.mk-guard-list{list-style:none;display:grid;gap:var(--grid-gap)}
+@media (min-width:834px){.mk-guard-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mk-guard-list li{display:grid;align-content:start;gap:6px;padding:16px;border:1px solid var(--line-strong)}
+.mk-guard-list strong{font:500 var(--fs-small)/1.4 var(--font-body);color:var(--text)}
+.mk-guard-list span{color:var(--muted);line-height:1.7;font-size:var(--fs-small)}
+.mk-refs dl > div{grid-template-columns:44px minmax(0,1fr)}
+/* 小標放在內容上方：英文的 PREVENTION 比 44px 欄寬長，並排會疊字 */
+.mk-pits dl > div,.mk-refs dl > div{grid-template-columns:minmax(0,1fr);gap:2px}
+.mk-pits dt,.mk-refs dt{line-height:1.6}

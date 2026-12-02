@@ -12,7 +12,7 @@ import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
 import { initCursor, initTooltips, magnetic, pageReveal } from './interactions.js';
 import { initSideNav } from './side-nav.js';
-import { SECTIONS, START, REFS, SYSTEM, CHANGES, PROCESS } from './making-data.js';
+import { SECTIONS, START, REFS_INTRO, REFS, SYSTEM, CHANGES, PITFALLS_INTRO, PITFALLS, GUARDS, PROCESS } from './making-data.js';
 
 await initI18n();
 document.title = `${t('making.title')}${t('site.titleSep')}Motion Lab`;
@@ -28,7 +28,7 @@ const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = Object.fromEntries(WORKS.map(w => [w.id, w]));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 文字裡的 token、程式碼名稱標成程式碼樣式
-const rich = s => esc(s).replace(/(--fs-h1[／/]h2[／/]h3|--[\w-]+|#[0-9A-F]{6}|expo\.out|cubic-bezier\([^)]*\)|kit\/[\w-]+|initXxx\(root, options\)|CLAUDE\.md|DESIGN\.md)/g, '<code>$1</code>');
+const rich = s => esc(s).replace(/(--fs-h1[／/]h2[／/]h3|--[\w-]+|#[0-9A-F]{6}|expo\.out|cubic-bezier\([^)]*\)|kit\/[\w-]+|initXxx\(root, options\)|CLAUDE\.md|DESIGN\.md|data-lenis-prevent|skipTransition\(\)|pageswap|pagereveal|lenis\.stop\(\)|afterSettle|gsap\.context|tools\/check_site\.py|location\.hash|position: fixed|clip-path|requestAnimationFrame|long-animation-frame)/g, '<code>$1</code>');
 const lang = document.documentElement.lang;
 
 // 相關練習的連結（用側欄的短名稱；練習被刪掉或隱藏時自動略過）
@@ -65,12 +65,14 @@ const RENDER = {
       ${first ? `<p class="mk-since">${esc(t('making.since', { date: fmtDate(first) }))}</p>` : ''}
     </div>`,
 
-  refs: () => `<ul class="mk-refs">${REFS.map(r => `
+  refs: () => `
+    <p class="mk-intro">${esc(pick(REFS_INTRO))}</p>
+    <ul class="mk-refs">${REFS.map(r => `
     <li>
       <h3><a class="mk-site" href="${r.href}" target="_blank" rel="noopener">${esc(r.site)}<i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></a></h3>
       <dl>
-        <div><dt>${t('making.took')}</dt><dd>${rich(pick(r.took))}</dd></div>
-        <div><dt>${t('making.left')}</dt><dd>${rich(pick(r.left))}</dd></div>
+        <div><dt>${t('making.from')}</dt><dd>${rich(pick(r.from))}</dd></div>
+        <div><dt>${t('making.vary')}</dt><dd>${rich(pick(r.vary))}</dd></div>
       </dl>
       ${examples(r.ex)}
     </li>`).join('')}</ul>`,
@@ -122,6 +124,21 @@ const RENDER = {
         ${examples(c.ex)}
       </li>`).join('')}
       </ol>
+    </div>`,
+
+  pitfalls: () => `
+    <p class="mk-intro">${esc(pick(PITFALLS_INTRO))}</p>
+    <ul class="mk-pits">${PITFALLS.map(p => `
+      <li>
+        <h3>${esc(pick(p.title))}</h3>
+        <dl>
+          ${[['problem', p.problem], ['cause', p.cause], ['fix', p.fix], ['guard', p.guard]].map(([k, v]) => `<div><dt>${t('making.' + k)}</dt><dd>${rich(pick(v))}</dd></div>`).join('')}
+        </dl>
+        ${examples(p.ex)}
+      </li>`).join('')}</ul>
+    <div class="mk-guards">
+      <div class="row-text"><h3>${esc(pick(GUARDS.title))}</h3><p>${esc(pick(GUARDS.text))}</p></div>
+      <ol class="mk-guard-list">${GUARDS.items.map(g => `<li><strong>${esc(pick(g.name))}</strong><span>${rich(pick(g.text))}</span></li>`).join('')}</ol>
     </div>`,
 
   process: () => `

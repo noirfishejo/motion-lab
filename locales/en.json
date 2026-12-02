@@ -306,8 +306,6 @@
   "making.lead": "How this site was built: what it borrowed, the decisions it made, the problems it hit and how it changed course.",
   "making.toc": "Contents",
   "making.search": "Search",
-  "making.took": "Took",
-  "making.left": "Left out",
   "making.statWorks": "practices",
   "making.statKit": "components",
   "making.statDays": "days",
@@ -316,5 +314,11 @@
   "making.ok": "OK for text",
   "making.no": "Not for text",
   "making.replay": "Replay",
-  "making.lightNote": "On a light background Klein blue is already clear, so in light mode --accent-fg is #1733E5 itself and both rows match. Switch to dark to see the difference."
+  "making.lightNote": "On a light background Klein blue is already clear, so in light mode --accent-fg is #1733E5 itself and both rows match. Switch to dark to see the difference.",
+  "making.from": "Source",
+  "making.vary": "Variation",
+  "making.problem": "Problem",
+  "making.cause": "Cause",
+  "making.fix": "Fix",
+  "making.guard": "Prevention"
 }
