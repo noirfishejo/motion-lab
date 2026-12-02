@@ -7,8 +7,8 @@ const L = (zh, en) => ({ 'zh-TW': zh, en });
 
 export const STATEMENT = {
   kicker: L('關於', 'About'),
-  text: L('Motion Lab 是收集介面動態的地方。每個練習都從真實產品裡的一個動態開始，用 GSAP 做出來、寫下為什麼這樣做，慢慢累積成一套自己的動態語言。',
-    'Motion Lab is a place to collect interface motion. Each practice starts from one motion in a real product, gets built with GSAP and comes with notes on why, slowly adding up to a motion language of its own.')
+  text: L('Motion Lab 收集介面動態：從真實產品拆解，用 GSAP 做出來，寫下為什麼。',
+    'Motion Lab collects interface motion: taken from real products, rebuilt in GSAP, with notes on why.')
 };
 
 export const METHOD = {
@@ -56,10 +56,10 @@ export const TOOLS = {
   title: L('做練習時一起整理出來的', 'Built alongside the practices'),
   items: [
     { icon: 'book-open-text', motion: 'lift', href: 'guide.html', titleKey: 'guide.title',
-      text: L('ease、時長、依序出現、效能：做練習累積下來的判斷，每條都附上練習。', 'Easing, duration, stagger and cost: the judgement behind the practices, each rule linked to examples.') },
+      text: L('ease、時長、依序出現、效能，每條附練習', 'Easing, duration, stagger, cost, each with examples') },
     { icon: 'package', motion: 'lift', href: 'kit.html', titleKey: 'kit.title',
-      text: L('按鈕、開關、Toast、步驟條…從練習整理成可以直接複製的元件，附中英文的使用規則。', 'Buttons, switches, toasts, steppers — practices turned into copy-ready components with usage rules.') },
+      text: L('從練習整理、可直接複製的元件', 'Copy-ready components from the practices') },
     { icon: 'bezier-curve', motion: 'turn', href: 'ease.html', titleKey: 'lab.title',
-      text: L('選一條 ease、調參數，和其他曲線並排比較，直接複製 GSAP 或 CSS。', 'Pick an ease, tune it, race it against others and copy it as GSAP or CSS.') }
+      text: L('調曲線、並排比較、複製 GSAP／CSS', 'Tune, compare, copy as GSAP or CSS') }
   ]
 };
