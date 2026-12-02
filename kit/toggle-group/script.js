@@ -1,6 +1,7 @@
 // 切換按鈕組（toggle group）：一排可以按下／放開的按鈕
-// · multiple：每顆各自開關；藍色底色從中線往上下長出（0.4 秒 expo 快出），收起 0.15 秒 power2.in
-//   相鄰兩顆都選中時，中間的縫也塗滿 → 連成一塊，看得出「這幾個一起開著」
+// · multiple：每顆各自開關；藍色底色從中線往上下打開（clip-path，0.4 秒 expo 快出），收起 0.15 秒 power2.in
+//   底色裡放一份白色的文字／圖示，跟著同一個 clip-path 露出來 → 文字顏色「被底色蓋到哪、就反白到哪」，不是一下子換色
+//   相鄰兩顆都選中時，中間的縫也塗滿 → 連成一塊，縫的位置留一條淡淡的分隔線，還分得出是哪幾顆
 // · single：一次只選一顆（例如對齊方式）；預設不能全部取消
 // · 只補間「狀態有變」的那幾顆；整組只佔一個 Tab 位置（roving tabindex）
 //
@@ -13,10 +14,18 @@ function initToggleGroup(root, options = {}) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const items = [...root.querySelectorAll('button')];
   const made = [];
+  const originals = items.map(b => b.innerHTML);
   items.forEach((b, i) => {
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'true' : 'false');
+    // 內容包一層（文字節點沒辦法縮放），底色裡放一份一樣的內容（白色、讀屏看不到）
+    const label = document.createElement('span');
+    label.className = 'k-tg-label';
+    label.append(...b.childNodes);
+    b.append(label);
     const fill = document.createElement('span');
     fill.className = 'k-tg-fill';
+    fill.setAttribute('aria-hidden', 'true');
+    fill.append(label.cloneNode(true));
     b.prepend(fill); made.push(fill);
     if (i > 0) { const bridge = document.createElement('span'); bridge.className = 'k-tg-bridge'; b.prepend(bridge); made.push(bridge); }
   });
@@ -31,8 +40,9 @@ function initToggleGroup(root, options = {}) {
       pairs.forEach(([el, yes]) => {
         if (!el || shown.get(el) === yes) return;
         shown.set(el, yes);
-        if (!animate || reduce) return gsap.set(el, { scaleY: yes ? 1 : 0 });
-        gsap.to(el, yes ? { scaleY: 1, duration: 0.4, ease: 'expo.out', overwrite: true } : { scaleY: 0, duration: 0.15, ease: 'power2.in', overwrite: true });
+        // 從中線往上下打開：補間 CSS 變數 --o（0 → 1），clip-path 由 CSS 用 calc 算（直接補間 clip-path 字串時，瀏覽器會把起點簡寫成兩個值，GSAP 對不上）
+        if (!animate || reduce) return gsap.set(el, { '--o': yes ? 1 : 0 });
+        gsap.to(el, yes ? { '--o': 1, duration: 0.4, ease: 'expo.out', overwrite: true } : { '--o': 0, duration: 0.15, ease: 'power2.in', overwrite: true });
       });
     });
   }
@@ -52,7 +62,7 @@ function initToggleGroup(root, options = {}) {
       b.setAttribute('aria-pressed', String(!on(b)));
     }
     paint();
-    if (!reduce && on(b)) gsap.fromTo(b.querySelector(':scope > :not(.k-tg-fill, .k-tg-bridge)'), { scale: 0.8 }, { scale: 1, duration: 0.4, ease: 'expo.out' });
+    if (!reduce && on(b)) gsap.fromTo(b.querySelectorAll('.k-tg-label'), { scale: 0.8 }, { scale: 1, duration: 0.4, ease: 'expo.out' }); // 底下和底色裡的內容一起彈一下
     emit();
   }
   function set(value) {
@@ -90,7 +100,7 @@ function initToggleGroup(root, options = {}) {
       root.removeEventListener('keydown', onKey);
       gsap.killTweensOf(made);
       made.forEach(el => el.remove());
-      items.forEach(b => b.removeAttribute('tabindex'));
+      items.forEach((b, i) => { b.innerHTML = originals[i]; b.removeAttribute('tabindex'); });
     }
   };
 }

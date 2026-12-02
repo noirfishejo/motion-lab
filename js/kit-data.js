@@ -640,7 +640,7 @@ export const KIT = [
   {
     id: 'toggle-group', height: 220,
     name: L('切換按鈕組', 'Toggle group'),
-    text: L('一排可以按下／放開的按鈕：多選時每顆各自開關、相鄰選中的底色連成一塊；單選時一次一顆。', 'A row of buttons that press in and out: in multiple mode each toggles on its own and neighbouring fills join into one block; in single mode one at a time.'),
+    text: L('一排可以按下／放開的按鈕：多選時每顆各自開關、相鄰選中的底色連成一塊（留一條分隔線）；文字跟著底色局部反白。單選時一次一顆。', 'A row of buttons that press in and out: in multiple mode each toggles on its own and neighbouring fills join (with a faint divider), the text inverting as the fill passes; in single mode one at a time.'),
     from: ['93-toggle-group'],
     rules: {
       use: [
@@ -652,8 +652,8 @@ export const KIT = [
         L('只有圖示時一定要有 aria-label 和提示文字，不要讓人猜。', 'Icon-only buttons always need an aria-label and a tooltip; don’t make people guess.')
       ],
       motion: [
-        L('底色從中線往上下長出 0.4 秒 expo 快出，收起 0.15 秒 power2.in；只補間狀態有變的那幾顆。', 'Fills grow from the middle in 0.4s expo out and shrink in 0.15s power2.in; only the buttons that changed animate.'),
-        L('相鄰都選中時，1px 的縫上的「橋」也塗滿；狀態色當下就換，不經過 CSS transition。', 'When neighbours are both on, the 1px bridge between them fills too; state colours switch instantly, never through a CSS transition.')
+        L('底色從中線往上下打開（clip-path）0.4 秒 expo 快出，收起 0.15 秒 power2.in；底色裡有一份白色的內容跟著一起露出，文字被蓋到哪就反白到哪。', 'Fills open from the middle with clip-path in 0.4s expo out and close in 0.15s power2.in; a white copy of the content inside is revealed with it, so text inverts exactly where the fill covers it.'),
+        L('相鄰都選中時，縫上的「橋」也塗滿、中間留一條淡淡的分隔線，連在一起也分得出是哪幾顆；只補間狀態有變的那幾顆。', 'When neighbours are both on, the bridge between them fills too, keeping a faint divider so the buttons stay distinguishable; only buttons that changed animate.')
       ],
       a11y: [
         L('每顆是 aria-pressed 的按鈕，讀屏唸「Bold, pressed」；整組 role="group" 加 aria-label。', 'Each is an aria-pressed button announced as “Bold, pressed”; the set is role="group" with an aria-label.'),

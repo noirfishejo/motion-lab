@@ -1,5 +1,6 @@
 // 切換按鈕組（toggle group）：
-// · 多選（data-type="multiple"）：每顆各自開關，藍色底色從中線往上下長出來；相鄰兩顆都選中時，中間的縫也塗滿，連成一塊
+// · 多選（data-type="multiple"）：每顆各自開關，藍色底色從中線往上下打開（clip-path）；相鄰兩顆都選中時，中間的縫也塗滿，連成一塊
+//   底色裡放一份白色的圖示，跟著同一個 clip-path 露出來 → 圖示「被底色蓋到哪、就反白到哪」，不是一下子換色
 // · 單選（data-type="single"）：一定有一顆選中；預覽的標題用 Flip 滑到新的對齊位置
 // · 整排工具列只佔一個 Tab 位置，←／→ 在按鈕之間移動；⌘／Ctrl＋B、I、U 也能切換
 
@@ -20,6 +21,8 @@ function initToggleGroup(group, onChange) {
   items.forEach((b, i) => {
     const fill = document.createElement('span');
     fill.className = 'tg-fill';
+    fill.setAttribute('aria-hidden', 'true');
+    fill.append(b.querySelector('i').cloneNode(true)); // 底色裡的白色那份
     b.prepend(fill);
     if (i > 0) { const bridge = document.createElement('span'); bridge.className = 'tg-bridge'; b.prepend(bridge); }
   });
@@ -34,10 +37,12 @@ function initToggleGroup(group, onChange) {
       [[fill, show], [bridge, join]].forEach(([el, yes]) => {
         if (!el || el._on === yes) return;
         el._on = yes;
-        if (!animate || reduce) return gsap.set(el, { scaleY: yes ? 1 : 0 });
+        // 從中線往上下打開：用 clip-path 而不是 scaleY，裡面的白色圖示才不會被壓扁，只是「露出來的範圍」在變
+        // 補間的是 CSS 變數 --o（0 → 1），clip-path 在 CSS 用 calc 算：直接補間 clip-path 字串時，瀏覽器會把起點簡寫成兩個值，GSAP 對不上
+        if (!animate || reduce) return gsap.set(el, { '--o': yes ? 1 : 0 });
         gsap.to(el, yes
-          ? { scaleY: 1, duration: GROW, ease: 'expo.out', overwrite: true }
-          : { scaleY: 0, duration: SHRINK, ease: 'power2.in', overwrite: true });
+          ? { '--o': 1, duration: GROW, ease: 'expo.out', overwrite: true }
+          : { '--o': 0, duration: SHRINK, ease: 'power2.in', overwrite: true });
       });
     });
   }
@@ -50,7 +55,7 @@ function initToggleGroup(group, onChange) {
       b.setAttribute('aria-pressed', String(!on(b)));
     }
     paint();
-    if (!reduce && on(b)) gsap.fromTo(b.querySelector('i'), { scale: 0.8 }, { scale: 1, duration: 0.4, ease: 'expo.out' }); // 按下去圖示彈一下
+    if (!reduce && on(b)) gsap.fromTo(b.querySelectorAll('i'), { scale: 0.8 }, { scale: 1, duration: 0.4, ease: 'expo.out' }); // 按下去圖示彈一下（底下和底色裡的一起）
     onChange(single ? items.find(on).value : items.filter(on).map(x => x.value));
   }
 

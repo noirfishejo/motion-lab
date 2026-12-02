@@ -1,0 +1,67 @@
+{
+  "title": {
+    "zh-TW": "文字隨底色局部反白",
+    "en": "Text invert as the fill passes"
+  },
+  "short": {
+    "zh-TW": "局部反白",
+    "en": "Text invert"
+  },
+  "summary": {
+    "zh-TW": "底色移動時，文字被蓋到哪就反白到哪：進度條的百分比、分段控制滑過的格子、按鈕滑過時擦進來的底色，字的顏色都跟著底色的邊界換，不是整個字一下子變白。示範會跑一次進度、切換兩次分段、按鈕擦進擦出。",
+    "en": "As a fill moves, text turns white exactly where it’s covered: the progress percentage, the segments a pill slides across, and a button’s hover wipe all change colour along the fill’s edge instead of flipping at once. The demo runs the progress, switches segments twice and wipes the button in and out."
+  },
+  "topic": "graphics",
+  "tech": "Tween",
+  "tags": [
+    "clip-path",
+    "CSS variables",
+    "duplicate layer"
+  ],
+  "date": "2026-12-02",
+  "useCases": [
+    "saas",
+    "app",
+    "brand"
+  ],
+  "cost": "light",
+  "costNote": "clip",
+  "thumbAt": 1.75,
+  "notes": [
+    {
+      "code": "two layers + clip-path",
+      "text": {
+        "zh-TW": "同樣的內容放兩層：底層一般顏色，上層藍底白字疊在完全一樣的位置，用 clip-path 只露出「底色該在的範圍」。上層本身就是那塊底色，所以字和底色的邊界永遠對齊。",
+        "en": "Put the same content in two layers: the base in normal colours and, stacked exactly on top, a blue-on-white copy clipped to where the fill should be. That top layer is the fill, so the text and fill edges always line up."
+      }
+    },
+    {
+      "code": "'--p': 1 → inset(0 calc((1 - var(--p)) * 100%) 0 0)",
+      "text": {
+        "zh-TW": "不直接補間 clip-path 字串：瀏覽器會把 inset 的起點簡寫（四個值變兩個），GSAP 對不上就會跳。改成補間一個 CSS 變數，clip-path 在 CSS 裡用 calc 算，任何形狀都能這樣控制。",
+        "en": "Don’t tween the clip-path string: the browser shortens the starting inset (four values become two) and GSAP mismatches and jumps. Tween a CSS variable instead and let CSS compute clip-path with calc — any shape can be driven this way."
+      }
+    },
+    {
+      "code": "'--l' / '--r'（px）",
+      "text": {
+        "zh-TW": "分段控制量出選中那一格的左右邊，補間 --l、--r。底色滑過 Week 的途中，Week 也會半邊反白——這是一般「換 color」做不到的。",
+        "en": "The segmented control measures the chosen segment’s edges and tweens --l and --r. While the pill crosses Week, Week is half inverted — something a plain colour swap can’t do."
+      }
+    },
+    {
+      "code": "'--b': 1（進來）→ '--a': 1（離開）",
+      "text": {
+        "zh-TW": "按鈕用兩個邊：進來時右邊從 0 推到 1（從左擦進來），離開時換左邊推到 1（往右擦出去），方向一致，像一道光掃過。離開比進來快（power2.in）。",
+        "en": "The button uses two edges: on enter the right edge moves 0 → 1 (wiping in from the left), on leave the left edge moves to 1 (wiping out to the right) — one direction, like light passing. Leaving is faster (power2.in)."
+      }
+    },
+    {
+      "code": "aria-hidden=\"true\"",
+      "text": {
+        "zh-TW": "上層是重複的內容，一定要 aria-hidden，讀屏才不會唸兩次。另一個做法是 mix-blend-mode: difference，但顏色由混色決定、不能指定成品牌藍配白字，所以這裡用兩層。",
+        "en": "The top layer duplicates content, so it must be aria-hidden or screen readers read it twice. mix-blend-mode: difference is the other approach, but blending decides the colours — you can’t ask for brand blue with white text — hence two layers."
+      }
+    }
+  ]
+}

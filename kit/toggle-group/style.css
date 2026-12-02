@@ -1,18 +1,22 @@
 .k-tg-demo { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 
 /* 按鈕之間留 1px 縫，縫露出這一組的底色（--line）當分隔線
-   選中的底色畫在每顆按鈕裡（.k-tg-fill）；相鄰兩顆都選中時，縫上的「橋」（.k-tg-bridge）也塗滿，連成一塊 */
+   選中的底色畫在每顆按鈕裡（.k-tg-fill，裡面有一份白色的內容，跟著 clip-path 一起露出 → 文字局部反白）
+   相鄰兩顆都選中時，縫上的「橋」（.k-tg-bridge）也塗滿，連成一塊；橋中間留一條淡淡的線，分得出是哪幾顆 */
 .k-tg { display: inline-flex; gap: 1px; background: var(--line); border: 1px solid var(--line-strong); }
 .k-tg button {
   position: relative; min-width: 40px; height: 40px; padding: 0 12px; display: grid; place-items: center;
   background: var(--bg); color: var(--muted); font-size: 14px;
-} /* 文字顏色不加 transition：狀態色要當下到位 */
+} /* 選中時文字不換色：白色的那份在底色裡，跟著底色露出來 */
 .k-tg button i { font-size: 20px; }
-.k-tg button:has(> i:only-child) { padding: 0; } /* 只有圖示：正方形 */
-.k-tg button > :not(.k-tg-fill, .k-tg-bridge) { position: relative; z-index: 1; }
+.k-tg button:has(> i:only-child), .k-tg button:has(> .k-tg-label > i:only-child) { padding: 0; } /* 只有圖示：正方形 */
 @media (hover: hover) { .k-tg button:hover { color: var(--text); } }
-.k-tg button[aria-pressed="true"] { color: var(--accent-ink); }
 .k-tg button:disabled { opacity: .4; cursor: default; }
-.k-tg button:focus-visible { z-index: 2; }
-.k-tg-fill { position: absolute; inset: 0; background: var(--accent); transform: scaleY(0); pointer-events: none; }
-.k-tg-bridge { position: absolute; left: -2px; top: 0; bottom: 0; width: 3px; /* 比縫寬：縮放時邊緣反鋸齒不會露出細縫 */ background: var(--accent); transform: scaleY(0); pointer-events: none; }
+.k-tg button:focus-visible { z-index: 3; }
+.k-tg-label { display: inline-flex; align-items: center; gap: 6px; }
+.k-tg-fill { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); --o: 0; clip-path: inset(calc((1 - var(--o)) * 50%) 0%); /* --o 由 script.js 補間：0 關、1 開 */ pointer-events: none; }
+/* 橋比縫寬（左右各蓋進底色 1px，打開時邊緣不會露出細縫）；中間 1px 是淡淡的分隔線 */
+.k-tg-bridge {
+  position: absolute; left: -2px; top: 0; bottom: 0; z-index: 2; width: 3px; pointer-events: none; --o: 0; clip-path: inset(calc((1 - var(--o)) * 50%) 0%); /* --o 由 script.js 補間：0 關、1 開 */
+  background: linear-gradient(90deg, var(--accent) 1px, color-mix(in srgb, var(--accent-ink) 35%, var(--accent)) 1px 2px, var(--accent) 2px);
+}
