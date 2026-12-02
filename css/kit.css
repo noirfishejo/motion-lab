@@ -114,13 +114,14 @@
 .kit-rule-list{list-style:none}
 .kit-rule + .kit-rule{border-top:1px solid var(--line)}
 /* 一行：類別｜摘要｜箭頭；窄螢幕類別疊在摘要上方 */
-.kit-rule-toggle{width:100%;min-height:52px;padding:12px 20px;display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;align-items:baseline;gap:4px 16px;text-align:left;transition:background-color var(--dur-fast)}
-.kit-rule-toggle:hover{background:var(--surface-2)}
+.kit-rule-toggle{width:100%;min-height:52px;padding:12px 20px;display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;align-items:baseline;gap:4px 16px;text-align:left}
+/* 滑過：沒有底色，摘要文字和箭頭變藍（只在有滑鼠的裝置，手機點過不會卡在藍色） */
+@media (hover:hover){.kit-rule-toggle:hover .kit-rule-brief,.kit-rule-toggle:hover i{color:var(--accent-fg)}}
 .kit-rule-toggle:focus-visible{outline-offset:-2px}
 .kit-rule-kind{line-height:1.6}
 .kit-rule[data-kind="avoid"] .kit-rule-kind{color:var(--syn-error)}
-.kit-rule-brief{font-size:var(--fs-small);line-height:1.6;color:var(--text)}
-.kit-rule-toggle i{align-self:center;font-size:18px;color:var(--muted);transition:transform var(--dur-base) var(--ease-out)}
+.kit-rule-brief{font-size:var(--fs-small);line-height:1.6;color:var(--text);transition:color var(--dur-fast)}
+.kit-rule-toggle i{align-self:center;font-size:18px;color:var(--muted);transition:transform var(--dur-base) var(--ease-out),color var(--dur-fast)}
 .kit-rule-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
 .kit-rule-body{overflow:hidden}
 .kit-rule-body ul{list-style:none;display:grid;gap:10px;padding:0 20px 18px calc(20px + 7.5em + 16px)}
