@@ -925,3 +925,44 @@ const META = {
   carousel: { cats: ['navigation', 'layout'], ix: ['drag', 'click', 'keyboard'], aka: 'slider gallery swiper' }
 };
 KIT.forEach(k => Object.assign(k, META[k.id] || { cats: ['layout'], ix: [], aka: '' }));
+
+// ── 規則摘要：元件頁每類一行（短語，不寫成句子），完整規則點開才看 ──
+// 順序同 RULE_KINDS：何時用、不要、動態、無障礙；新增元件時一起補
+const B = (...rows) => Object.fromEntries(RULE_KINDS.map((kind, i) => [kind, L(...rows[i])]));
+export const BRIEF = {
+  'button': B(['一區一顆實心，其他用外框', 'One solid per area, rest outline'], ['換狀態時寬度不跳', 'No width jump between states'], ['文字上捲 0.45s expo.out', 'Text roll 0.45s expo.out'], ['aria-busy＋role="status" 唸結果', 'aria-busy, result in role="status"']),
+  'copy-button': B(['要貼到別處的短文字，緊貼原文', 'Short text to paste elsewhere, right beside it'], ['失敗不裝成功、寬度不跳', 'Never fake success; no width jump'], ['0.2s 離開、0.45s 進來，停 1.6s', 'Out 0.2s, in 0.45s, hold 1.6s'], ['role="status" 唸 Copied', 'Announce via role="status"']),
+  'fab': B(['一頁一個最主要的動作', 'The one main action on a screen'], ['不放刪除、設定；不擋內容', 'No delete or settings; don’t cover content'], ['＋轉 45°、項目 stagger 0.05s', '+ turns 45°, items stagger 0.05s'], ['aria-expanded、↑↓ 移動、Esc 關', 'aria-expanded, ↑↓, Esc closes']),
+  'switch': B(['立刻生效的設定', 'Settings that apply instantly'], ['要按儲存的表單、動作按鈕', 'Forms with Save, or actions'], ['滑塊 0.45s，撐長 1.5 倍', 'Thumb 0.45s, stretches 1.5×'], ['role="switch"＋aria-checked', 'role="switch" + aria-checked']),
+  'tabs': B(['同主題、一次看一種，2～5 個', 'One view at a time, 2–5 tabs'], ['不拿來切步驟', 'Not for sequential steps'], ['一條底線滑過去 0.5s', 'One indicator slides, 0.5s'], ['tablist／tab，←／→ 移動', 'tablist/tab, ← → to move']),
+  'tooltip': B(['圖示按鈕的名稱、一句補充', 'Names icon buttons, one-line hints'], ['不放可點的東西、不用 title', 'Nothing clickable; not title'], ['停 0.45s 才出現，0.3s 浮出', '0.45s delay, 0.3s in'], ['aria-describedby，聚焦即顯示', 'aria-describedby, shows on focus']),
+  'toast-stack': B(['短時間連續好幾則', 'Several in quick succession'], ['最多看到 3 層', 'At most 3 layers visible'], ['疊放、展開都 0.4s expo.out', 'Stack and spread 0.4s expo.out'], ['role="status"，展開時暫停計時', 'role="status", timers pause when open']),
+  'toast': B(['動作完成的回報', 'Confirming a finished action'], ['不放要決定的事', 'Nothing that needs a decision'], ['進 0.45s、出 0.25s power2.in', 'In 0.45s, out 0.25s power2.in'], ['role="status"，滑過暫停', 'role="status", pause on hover']),
+  'accordion': B(['大多數人只看幾條的長清單', 'Long lists people skim'], ['不收重要內容、不用 max-height', 'Don’t hide key content; no max-height trick'], ['height auto 0.6s、收 0.45s', 'height auto 0.6s, close 0.45s'], ['button aria-expanded，收完才 hidden', 'aria-expanded; hidden after closing']),
+  'stepper': B(['3～5 步的固定流程', 'Fixed flows of 3–5 steps'], ['不超過 5 步', 'No more than 5 steps'], ['進度線 scaleX 0.7s', 'Progress line scaleX 0.7s'], ['<ol>＋aria-current="step"', '<ol> + aria-current="step"']),
+  'field': B(['欄位多、空間小的表單', 'Dense forms with little space'], ['不邊打字邊跳紅字', 'No errors while typing'], ['標籤只動 transform 0.45s', 'Label moves by transform, 0.45s'], ['<label for>＋aria-describedby', '<label for> + aria-describedby']),
+  'modal': B(['要先回答才能繼續的事', 'Questions that block progress'], ['不放一般資訊、不疊彈窗', 'No plain info, no nested modals'], ['開 0.5s、關 0.3s power2.in', 'Open 0.5s, close 0.3s power2.in'], ['原生 <dialog> showModal()', 'Native <dialog> showModal()']),
+  'drawer': B(['手機的分享、篩選、更多動作', 'Share, filter, more on phones'], ['不只能拖曳關閉', 'Never drag-only to close'], ['0.6s 滑上、拖 30% 或甩就關', 'Slides up 0.6s; closes past 30% or a flick'], ['showModal()，焦點回觸發鈕', 'showModal(), focus returns']),
+  'dropdown': B(['3～7 個選項的單選、動作', 'Pick one of 3–7 or run an action'], ['超過 10 個改用可搜尋清單', 'Over 10? Use a searchable list'], ['開 0.35s，高亮一塊滑過去', 'Open 0.35s, one sliding highlight'], ['role="menu"，↑↓、打字跳項', 'role="menu", ↑↓, type-ahead']),
+  'time-picker': B(['選時間點，手機尤其好用', 'Picking a time, great on phones'], ['不自己寫滾輪慣性', 'Don’t fake wheel inertia'], ['一格一格滑 0.4s expo.out', 'Steps one row at a time, 0.4s'], ['role="spinbutton"，↑↓ 調整', 'role="spinbutton", ↑↓ to adjust']),
+  'calendar': B(['要看星期、前後日期的選擇', 'Dates where the week matters'], ['換月不直接換、範圍不全實心', 'No hard month swap; no solid ranges'], ['換月滑動 0.45s，範圍一筆畫過', 'Months slide 0.45s; range draws through'], ['role="grid"，方向鍵、PageUp／Down', 'role="grid", arrows, PageUp/Down']),
+  'select': B(['3～8 個選項的單選欄位', 'Single choice from 3–8 options'], ['不拿掉原生 select', 'Keep the native select'], ['從選中那列展開 0.35s', 'Opens from the selected row, 0.35s'], ['role="combobox"＋listbox', 'role="combobox" + listbox']),
+  'combobox': B(['8 個以上、知道要找什麼', '8+ options, known target'], ['打一半的字不變成值', 'Half-typed text never becomes the value'], ['開 0.35s，打字時高亮直接跳', 'Open 0.35s; highlight jumps while typing'], ['焦點留在輸入框、isComposing', 'Focus stays in input; isComposing']),
+  'nav-menu': B(['主選單底下有一組連結', 'Top-level items with link groups'], ['換項目不關掉重開', 'Don’t close and reopen between items'], ['面板寬高 0.4s 補間滑過去', 'Panel morphs size and slides, 0.4s'], ['button aria-expanded，Esc 回項目', 'aria-expanded buttons, Esc returns']),
+  'alert-dialog': B(['做了就回不去的動作', 'Actions that can’t be undone'], ['不點背景就關、不寫「確定」', 'No backdrop close, no “OK”'], ['開 0.4s、關 0.2s，點背景彈一下', 'Open 0.4s, close 0.2s, bounce on backdrop'], ['role="alertdialog"，焦點在取消', 'role="alertdialog", focus on Cancel']),
+  'popover': B(['按鈕旁的小操作、滑過名片', 'Small tasks by a button; hover cards'], ['唯一的操作不放名片裡', 'No sole actions inside hover cards'], ['開 0.3s，從觸發點長出', 'Open 0.3s from the trigger'], ['aria-haspopup="dialog"，Esc 回按鈕', 'aria-haspopup="dialog", Esc returns']),
+  'command': B(['全站搜尋、跳頁、常用動作', 'Site search, jump, quick actions'], ['不當唯一導覽', 'Never the only navigation'], ['開 0.35s，高亮一塊滑動', 'Open 0.35s, one sliding highlight'], ['combobox＋listbox，showModal()', 'combobox + listbox, showModal()']),
+  'context-menu': B(['對某個東西做事的快捷動作', 'Shortcuts acting on an item'], ['功能不只藏在右鍵', 'Never right-click only'], ['從觸發點 scale 0.85 → 1', 'Scales 0.85 → 1 from the click point'], ['Shift+F10 打開，role="menu"', 'Shift+F10 opens, role="menu"']),
+  'checkbox': B(['可複選、要儲存才生效', 'Multi-select or save-to-apply'], ['不用在多選一', 'Not for one-of-many'], ['方塊、填色、勾依序 0.08s', 'Box, fill, tick staggered 0.08s'], ['真的 <input> 包在 <label>', 'Real <input> inside <label>']),
+  'segmented': B(['2～5 個互斥、立刻換內容', '2–5 exclusive views, instant switch'], ['超過 5 個、文字長', 'Over 5 or long labels'], ['一塊底色滑過去 0.5s', 'One block slides, 0.5s'], ['radiogroup，←／→ 切換', 'radiogroup, ← → to switch']),
+  'toggle-group': B(['可同時開的工具列設定', 'Toolbar options that stack'], ['單一開關改用 Switch', 'Single on/off? Use Switch'], ['clip-path 從中線打開 0.4s', 'clip-path opens from the middle, 0.4s'], ['aria-pressed，整組一個 Tab', 'aria-pressed, one Tab stop']),
+  'text-invert': B(['底色移動、經過文字的地方', 'Moving fills that pass over text'], ['不用 mix-blend-mode', 'Not mix-blend-mode'], ['補間 CSS 變數，不補 clip-path', 'Tween CSS vars, not clip-path'], ['複製的那份 aria-hidden、inert', 'Copy is aria-hidden and inert']),
+  'slider': B(['大概範圍比精確數字重要', 'Rough ranges over exact numbers'], ['精確數字改用輸入框', 'Exact values? Use an input'], ['放手 0.4s 對齊，拖曳不補間', 'Snaps 0.4s on release, no tween while dragging'], ['role="slider"，aria-valuetext 帶單位', 'role="slider", aria-valuetext with units']),
+  'number-stepper': B(['小範圍、常加減一兩個', 'Small counts, nudged by one or two'], ['上限不用 disabled', 'Don’t disable + at the max'], ['數字上下捲 0.45s', 'Digits roll 0.45s'], ['role="spinbutton"＋aria-live', 'role="spinbutton" + aria-live']),
+  'otp': B(['4～8 位數驗證碼', '4–8 digit verification codes'], ['錯了不馬上清空', 'Don’t clear instantly on error'], ['填一格落下 0.45s，錯了晃', 'Each digit drops 0.45s; shakes on error'], ['autocomplete="one-time-code"', 'autocomplete="one-time-code"']),
+  'rating': B(['1～5 分的快速回饋', 'Quick 1–5 feedback'], ['不用 div 自己做', 'Don’t build it from divs'], ['亮起 back.out、選定 elastic', 'Light up back.out, pick elastic'], ['fieldset＋radio', 'fieldset + radios']),
+  'skeleton': B(['等超過 0.3s、版面已知', 'Waits over 0.3s, known layout'], ['不用條紋、不補 background', 'No stripes, no background tween'], ['光澤 1.2s linear 掃過', 'Shimmer sweeps 1.2s linear'], ['aria-busy，骨架 aria-hidden', 'aria-busy; skeleton aria-hidden']),
+  'progress-ring': B(['量得出進度的等待', 'Waits with measurable progress'], ['不知道多久就不用假百分比', 'No fake percentages'], ['環和數字一起 0.6s', 'Ring and number tween together, 0.6s'], ['role="progressbar"，當下更新', 'role="progressbar", updated instantly']),
+  'resizable': B(['兩邊都要看的版面', 'Layouts where both panes matter'], ['拖曳時不補間', 'No tween while dragging'], ['放手、鍵盤 0.35s expo.out', 'Release and keys 0.35s expo.out'], ['role="separator"，←／→ 調整', 'role="separator", ← → to resize']),
+  'carousel': B(['同類、只看前幾張的橫向清單', 'Browsable rows of similar items'], ['不只能拖、不自動輪播重點', 'Not drag-only; no autoplay for key content'], ['慣性滑行、按鈕 0.8s', 'Inertia glide; buttons 0.8s'], ['每張 slide 群組，畫面外 inert', 'Slide groups; off-screen inert'])
+};

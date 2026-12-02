@@ -229,6 +229,7 @@
   "kit.copiedAll": "the full page (save it as .html to open)",
   "kit.codeLabel": "{name} code",
   "kit.previewLabel": "{name} preview",
+  "kit.rules": "Rules",
   "kit.rule.use": "When to use",
   "kit.rule.avoid": "Avoid",
   "kit.rule.motion": "Motion",

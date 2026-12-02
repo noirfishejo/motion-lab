@@ -30,6 +30,7 @@ description: 在 Motion Lab 的動態元件包（kit/）新增一個元件的完
 ## 2. `js/kit-data.js`
 - 在同一組（topic）的位置加一筆：`id`、`height`（預覽最小高度，浮層類要放得下打開後的樣子）、`topic`、`name`／`text`（中英文）、`from`（來源練習 id，第一個放主要的練習）、`plugins`（GSAP 外掛檔名）、`fill`（需要 Phosphor Fill 時 true）。
 - `rules` 四類各 2～3 條、中英文：`use` 何時用、`avoid` 不要、`motion` 數值（秒數、ease、位移）、`a11y`（role、aria、鍵盤）。
+- `BRIEF`（kit-data.js 最後）補一列：四類各一行短語、中英文（不寫成句子，中文約 15 字內），元件頁預設只顯示這四行，完整規則點開才看。
 
 ## 3. 元件頁驗收（`kit.html?c=<id>`）
 - 先確認瀏覽器分頁在前景、面板有顯示（不然動畫不會跑）。

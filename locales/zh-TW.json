@@ -229,6 +229,7 @@
   "kit.copiedAll": "完整頁面（可存成 .html 直接打開）",
   "kit.codeLabel": "{name} 的程式碼",
   "kit.previewLabel": "{name} 的預覽",
+  "kit.rules": "規則",
   "kit.rule.use": "何時用",
   "kit.rule.avoid": "不要",
   "kit.rule.motion": "動態",
