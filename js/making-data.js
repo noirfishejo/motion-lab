@@ -6,7 +6,7 @@
 const L = (zh, en) => ({ 'zh-TW': zh, en });
 
 export const SECTIONS = [
-  { id: 'takeaways', title: L('先看重點', 'Key takeaways') },
+  { id: 'takeaways', title: L('重點摘要', 'Summary') },
   { id: 'start', title: L('起點', 'Starting point') },
   { id: 'refs', title: L('參考與延伸', 'References & variations') },
   { id: 'system', title: L('設計系統', 'Design system') },
@@ -15,7 +15,7 @@ export const SECTIONS = [
   { id: 'process', title: L('用程式碼做設計', 'Designing in code') }
 ];
 
-// 先看重點：五條一行的重點，給沒時間讀完的人；每一條連到對應的那一節（to＝節的 id）
+// 重點摘要：五條一行的重點，前面標出所屬區塊，給沒時間讀完的人；每一條連到對應的那一節（to＝節的 id）
 export const TAKEAWAYS = [
   { title: L('先定規則，再做效果', 'Rules first, effects second'), to: 'system' },
   { title: L('動畫壞了，多半不是 GSAP 的問題', 'Broken animation? Usually not GSAP'), to: 'pitfalls' },
@@ -116,8 +116,8 @@ export const CHANGES = [
     why: L('提示框、Toast、複製按鈕與篩選列的滑動底色都載入元件包的同一份實作。程式碼與規範各只維護一份，修改元件即同步修改網站，也等於持續驗證元件的可用性。', 'Tooltips, toasts, copy buttons and the filter bar’s sliding highlight all load the kit’s implementation. Code and spec are each maintained once, changing a component updates the site, and the site continuously validates the components.'),
     ex: ['94-text-invert', '91-copy-button'] },
   { date: '2026-12-02',
-    title: L('製作紀錄改成「先看重點、細節收合」', 'Making-of page: key takeaways first, details folded'),
-    why: L('這一頁的讀者是想學做法的人，全部展開的長文容易讓人讀不完。現在最上面先列五個重點並連到對應章節，改版紀錄與踩過的坑每條預設只顯示標題，點開才看原因與處理，也可以整區全部展開。', 'The readers are people who want to learn the method, and a fully expanded long page is hard to finish. The page now opens with five takeaways linked to their sections; each change and pitfall shows only its title until opened, and a section can also be expanded all at once.') }
+    title: L('製作紀錄改成「重點摘要、細節收合」', 'Making-of page: summary first, details folded'),
+    why: L('這一頁的讀者是想學做法的人，全部展開的長文容易讓人讀不完。現在最上面先列五條重點摘要（標出所屬章節）並連到該章節，改版紀錄與踩過的坑每條預設只顯示標題，點開才看原因與處理，也可以整區全部展開。', 'The readers are people who want to learn the method, and a fully expanded long page is hard to finish. The page now opens with a five-line summary, each line labelled with and linked to its section; each change and pitfall shows only its title until opened, and a section can also be expanded all at once.') }
 ];
 
 // 踩過的坑：問題／原因／處理／預防（對應 .claude/skills 的錯誤清單）
