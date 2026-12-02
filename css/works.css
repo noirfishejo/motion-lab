@@ -61,7 +61,7 @@
      → 實際用 16px，再用 transform 縮成 14px 的大小（寬度放大回來、從左邊縮，版面不變） */
   .search input{font-size:16px;transform:scale(.875);transform-origin:0 50%;margin-right:calc(-100% / 7)}
 }
-.filters{position:relative;display:flex;gap:0;overflow-x:auto;scrollbar-width:none} /* relative：滑動底線以這裡為基準 */
+.filters{position:relative;display:flex;gap:0;overflow-x:auto;scrollbar-width:none} /* relative：滑動底色以這裡為基準 */
 .filters::-webkit-scrollbar{display:none}
 .filters button{
   position:relative;flex:none;height:48px;padding:0 14px;

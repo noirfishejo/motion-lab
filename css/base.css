@@ -274,8 +274,24 @@ input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit
 .empty-state.is-compact .empty-icon i{font-size:20px}
 .empty-state.is-compact .empty-title{font:400 14px/1.5 var(--font-body)}
 
-/* ── 滑動底線（練習 15 的做法）：首頁篩選列、作品頁的程式碼分頁 ── */
-.slide-line{position:absolute;left:0;bottom:0;width:100px;height:2px;background:var(--accent-fg);transform-origin:0 50%;pointer-events:none}
+/* ── 滑動底色＋文字局部反白（js/interactions.js 的 slidingIndicator）：作品頁篩選列、程式碼分頁、元件包篩選、管理頁
+   底色和每顆按鈕的上層都由容器上的 --l、--r（px）算出來；--ink-y 是底色上下內縮多少（各排在自己的 CSS 設） ── */
+.has-ink{--l:0;--r:0}
+.has-ink>button{position:relative;z-index:1}
+.slide-ink{
+  position:absolute;left:0;top:var(--ink-y,8px);bottom:var(--ink-y,8px);width:100px;z-index:0;
+  background:var(--accent);transform-origin:0 50%;pointer-events:none;
+  transform:translateX(calc(var(--l) * 1px)) scaleX(calc((var(--r) - var(--l)) / 100));
+}
+/* 上層：和按鈕同大小、內容置中（按鈕本身也是置中，兩層的字就會疊在同一個位置） */
+.ink-text{
+  position:absolute;inset:var(--ink-y,8px) 0;display:grid;place-items:center;white-space:nowrap;
+  background:var(--accent);color:var(--accent-ink);pointer-events:none;
+  clip-path:inset(0 max(0px,calc(100% - (var(--r) - var(--x,0)) * 1px)) 0 max(0px,calc((var(--l) - var(--x,0)) * 1px)));
+}
+:root .has-ink .ink-text *{color:inherit}
+/* 選中那顆的焦點框在藍底上看不清楚：換成文字色 */
+.has-ink>button[aria-pressed="true"]:focus-visible,.has-ink>button[aria-selected="true"]:focus-visible,.has-ink>button[aria-checked="true"]:focus-visible{outline-color:var(--text)}
 
 /* ── Toast 通知、提示框：程式和樣式都是動態元件包的 kit/toast、kit/tooltip（js/interactions.js 載入），規範只維護一份
    這裡只調整放在網站上的層級（蓋過頁首、側欄）和位置（貼齊網站的邊距） ── */

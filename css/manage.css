@@ -14,11 +14,10 @@
 /* ── 工具列：篩選（左）＋搜尋（右），和作品頁篩選列同一種底線語彙 ── */
 .manage-bar{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:0 24px;border-bottom:1px solid var(--line)}
 .manage-filter{position:relative;display:flex}
-.manage-filter-btn{display:inline-flex;align-items:baseline;gap:6px;height:48px;padding:0 14px;color:var(--muted);font:400 14px/1 var(--font-body);transition:color var(--dur-fast)}
-.manage-filter-btn:first-child{padding-left:0}
+.manage-filter-btn{height:48px;padding:0 14px;color:var(--muted);font:400 14px/1 var(--font-body);transition:color var(--dur-fast)}
 .manage-filter-btn:hover,.manage-filter-btn[aria-checked="true"]{color:var(--text)}
-.manage-filter-btn sup{font:400 var(--fs-label)/1 var(--font-mono);color:var(--muted)}
-.manage-filter .slide-line{bottom:-1px}
+.manage-filter-btn sup{margin-left:6px;font:400 var(--fs-label)/1 var(--font-mono);color:var(--muted)}
+
 
 .manage-search{position:relative;display:flex;align-items:center;gap:8px;flex:0 1 280px;min-width:0}
 .manage-search i{font-size:16px;color:var(--muted)}

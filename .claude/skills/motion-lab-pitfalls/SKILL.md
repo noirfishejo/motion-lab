@@ -49,3 +49,8 @@ description: Motion Lab 專屬的錯誤清單（假圖片底色、首頁段落�
 - check_site.py 會把 `js/*.js` 裡的 `icon: '名稱'` 當成要有 SVG 的會動圖示；用 Phosphor 圖示字型時寫成 `icon: ph('house')`。
 - 縮圖工具（tools/capture.html）依 `meta.thumb` 元素的外框放大，absolute／fixed 的元素不算；之後才打開的浮層（對話框、固定在角落的通知、下拉面板）會被切掉或根本不在畫面裡 → 用 `"thumb": "body"`（框整個畫面），或在容器下方留空間。`thumbAt` 最多約 4 秒。產生後一定要用 Read 打開縮圖看一次。
 - 練習裡示範不呼叫 `focus()`（會搶走作品頁的焦點），`<dialog>.showModal()` 也會搶焦點，示範要用一般的 div 浮層。
+
+## 7. 篩選列、程式碼分頁的滑動底色（interactions.js 的 slidingIndicator）
+- 每顆按鈕裡多了一份 aria-hidden 的 `.ink-text`（局部反白的上層），所以 **`button.textContent` 會變成兩份文字**：要讀按鈕名稱用 `data-*` 或第一個子節點，不要用 textContent。
+- 按鈕內容一改（數字、語言），MutationObserver 會自動重做上層；按鈕要是 `:scope > button`、內距左右對稱（上層是置中疊上去的，不對稱會錯位）。
+- 新的一排要用時，在那一排的 CSS 設 `--ink-y`（底色上下內縮），不要再加 `.slide-line`。

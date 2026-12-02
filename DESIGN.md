@@ -163,7 +163,7 @@
 
 ### 程式碼面板（作品頁、動態元件包共用 `css/code.css`）
 
-- 標題列 `.panel-bar.code-bar`：左邊 HTML／CSS／JS 分頁（53px 高、JetBrains Mono 13px、`--muted` → 選中 `--text`＋一條滑動底線），右邊按鈕：「複製 JS／CSS／HTML」外框、「複製完整頁面」實心。
+- 標題列 `.panel-bar.code-bar`：左邊 HTML／CSS／JS 分頁（53px 高、JetBrains Mono 13px、`--muted` → 選中時一塊 `--accent` 底色滑過去，文字跟著底色邊界局部反白成 `--accent-ink`），右邊按鈕：「複製 JS／CSS／HTML」外框、「複製完整頁面」實心。
 - 編輯器一律用 CodeMirror 5（作品頁可編輯、元件包唯讀）：`--bg` 底、行號 `--syn-linenum`、13px／1.75、左右留 16px、關掉連字；語法色用 `--syn-*`。
 - 預設打開 JS 分頁。不要另外寫一套 `<pre>` 上色：兩頁看起來會不一樣。
 
@@ -232,7 +232,7 @@
 | 全螢幕預覽 | clip-path 從原位置展開／收回 | work.js |
 | 側欄 | 打開時連結依序浮出 | work.js |
 | 深淺色切換 | 整頁淡入淡出＋圖示旋轉 | header.js |
-| 游標、磁吸、滑動底線、提示框、Toast | 見第 6 節 | interactions.js |
+| 游標、磁吸、滑動底色（文字局部反白）、提示框、Toast | 見第 6 節 | interactions.js |
 | 搜尋 | 建議欄滑動高亮、空狀態放大鏡 | search.js |
 
 ---
