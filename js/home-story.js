@@ -42,7 +42,6 @@ export function renderStory() {
       ${METHOD.steps.map((s, i) => `
       <li class="method-step">
         ${iconSlot(s.icon, s.motion)}
-        <span class="method-num">${String(i + 1).padStart(2, '0')}</span>
         <h3>${esc(pick(s.title))}</h3>
         <p>${esc(pick(s.text))}</p>
       </li>`).join('')}

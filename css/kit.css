@@ -34,11 +34,10 @@
 .kit-tokens > div{display:grid;gap:8px;flex:1 1 320px}
 .kit-tokens p{max-width:68ch;font-size:var(--fs-small);line-height:1.6;color:var(--muted)}
 .kit-count{margin-top:8px}
-/* 怎麼用：編號步驟，每步一段說明＋程式碼片段（.code-block 在 css/code.css） */
+/* 怎麼用：每步一段說明＋程式碼片段（.code-block 在 css/code.css）；不加裝飾性編號 */
 .kit-how{gap:16px}
-.kit-steps-list{list-style:none;counter-reset:step;display:grid;gap:20px}
-.kit-steps-list > li{counter-increment:step;display:grid;gap:10px;padding-left:36px;position:relative}
-.kit-steps-list > li::before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:.2em;font:400 var(--fs-label)/1.4 var(--font-mono);color:var(--accent-fg);letter-spacing:.08em}
+.kit-steps-list{list-style:none;display:grid;gap:20px}
+.kit-steps-list > li{display:grid;gap:10px}
 .kit-steps-list p{max-width:72ch;font-size:var(--fs-small);line-height:1.7;color:var(--muted)}
 .kit-steps-list code{font:400 .92em/1 var(--font-mono);color:var(--accent-fg)}
 .kit-steps-list .code-block code{color:inherit;font:inherit}
@@ -102,11 +101,9 @@
 .kit-source-body{overflow:hidden}
 .kit-source .kit-code{border:0;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.kit-source-toggle i{transition:none}}
-/* 手機：程式碼要多一點寬度，編號改放在說明上面、內距縮小 */
+/* 手機：程式碼要多一點寬度，內距縮小 */
 @media (max-width:599px){
   .kit-usage{padding:16px 12px}
-  .kit-usage .kit-steps-list > li{padding-left:0}
-  .kit-usage .kit-steps-list > li::before{position:static}
   .kit-snippet .code-block{padding:14px 44px 14px 12px}
   .kit-snippet-copy{top:4px;right:4px}
 }

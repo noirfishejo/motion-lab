@@ -46,7 +46,7 @@ const playBtn = (attr, label = t('guide.play')) =>
   `<button class="btn btn-ghost btn-sm play" type="button" ${attr.includes('aria-label') ? attr : `${attr} aria-label="${esc(label)}"`}><i class="ph-light ph-play" aria-hidden="true"></i><span>${label}</span></button>`;
 const section = (s, i, inner) => `
   <section class="panel guide-section" id="${s.id}" aria-labelledby="${s.id}-title">
-    <h2 id="${s.id}-title"><span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(pick(s.title))}</h2>
+    <h2 id="${s.id}-title">${esc(pick(s.title))}</h2>
     ${inner}
   </section>`;
 
