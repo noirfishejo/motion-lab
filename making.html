@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>製作紀錄｜Motion Lab</title>
+  <meta name="description" content="Motion Lab">
+  <!-- 配色：先套用記住的設定（沒有就跟著系統），在畫面出現前完成，避免閃一下 -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&family=Noto+Sans+TC:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+
+  <!-- 目錄側欄（和作品頁、元件包同一套）：在畫面出現前就套用上次的開關狀態，並暫停側欄動畫 -->
+  <script>
+    // View Transitions（css/side-nav.css）只給「從側欄換頁」用：那時不播進場，內容區淡出淡入就像同一頁換內容
+    // 其他換頁（頁首、上一個／下一個…）會播 GSAP 進場：兩種動畫疊在一起會先淡入一個空畫面、再播進場，看起來頓一下，所以跳過
+    (function () {
+      var fromSideNav = false;
+      try { fromSideNav = sessionStorage.getItem('skipReveal') === '1'; } catch (e) {}
+      // 跳過或對方頁面沒開 View Transitions 時，瀏覽器會讓 ready／finished 失敗：接住，不要在主控台留下錯誤
+      var quiet = function (vt) { var no = function () {}; vt.ready.catch(no); vt.finished.catch(no); if (vt.updateCallbackDone) vt.updateCallbackDone.catch(no); };
+      // 舊頁面要離開時就決定：不是從側欄點的（sessionStorage 沒有 skipReveal），直接跳過，連舊畫面的截圖都不做
+      // （只在新頁面跳過太晚：舊頁面已經截圖、凍結畫面，新頁面會晚一點才出現，進場也被蓋掉）
+      addEventListener('pageswap', function (e) {
+        if (!e.viewTransition) return;
+        quiet(e.viewTransition);
+        var viaSideNav = false;
+        try { viaSideNav = sessionStorage.getItem('skipReveal') === '1'; } catch (x) {}
+        if (!viaSideNav) e.viewTransition.skipTransition();
+      });
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) { quiet(e.viewTransition); if (!fromSideNav) e.viewTransition.skipTransition(); } });
+    })();
+    document.documentElement.classList.add('nav-init');
+    try { if (matchMedia('(min-width: 1280px)').matches && localStorage.getItem('worksNav') !== 'closed') document.documentElement.classList.add('nav-preload'); } catch (e) {}
+  </script>
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/code.css">
+  <link rel="stylesheet" href="css/side-nav.css">
+  <link rel="stylesheet" href="css/guide.css">
+  <link rel="stylesheet" href="css/making.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="nav.skip"></a>
+
+  <header class="site-header is-scrolled">
+    <div class="container">
+      <div class="header-start">
+        <!-- 目錄側欄的開關（和作品頁、元件包同一套） -->
+        <button class="icon-toggle" type="button" id="worksNavToggle" aria-expanded="false" aria-controls="worksNav" data-i18n-attr="aria-label:making.toc;data-tip:making.toc">
+          <i class="ph-light ph-sidebar-simple" aria-hidden="true"></i>
+        </button>
+        <a class="logo" href="index.html" data-i18n-attr="aria-label:nav.home">
+          <span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Motion Lab</span>
+        </a>
+      </div>
+      <div class="header-end">
+        <button class="icon-toggle lang-toggle" type="button" id="langToggle" data-i18n-attr="aria-label:lang.switchLabel;data-tip:lang.switchTip"><span data-i18n="lang.switch"></span></button>
+        <button class="icon-toggle" type="button" id="themeToggle"><i class="ph-light ph-sun" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 製作紀錄：網站怎麼做出來的（js/making.js 依 js/making-data.js 產生各節）；目錄在左邊的共用側欄 -->
+  <main id="main" tabindex="-1" class="guide making container">
+    <div class="page-head" id="top">
+      <h1 data-i18n="making.title"></h1>
+      <p class="page-lead" data-i18n="making.lead"></p>
+    </div>
+    <div class="page-main" id="makingBody"></div>
+  </main>
+
+  <aside class="works-nav" id="worksNav" aria-labelledby="worksNavTitle">
+    <h2 class="visually-hidden" id="worksNavTitle" data-i18n="making.toc"></h2>
+    <div class="works-nav-search">
+      <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="worksSearch" autocomplete="off" data-i18n-attr="aria-label:making.search;placeholder:making.search">
+    </div>
+    <div class="works-nav-list" id="worksNavList"></div>
+    <div class="works-nav-empty" id="worksNavEmpty" hidden></div>
+  </aside>
+  <div class="works-nav-scrim" id="worksNavScrim" hidden></div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span data-i18n="footer.left"></span>
+      <a href="#top" data-to-top data-i18n="footer.right"></a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script type="module" src="js/making.js"></script>
+</body>
+</html>
