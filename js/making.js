@@ -128,14 +128,18 @@ const RENDER = {
 
   pitfalls: () => `
     <p class="mk-intro">${esc(pick(PITFALLS_INTRO))}</p>
-    <ul class="mk-pits">${PITFALLS.map(p => `
-      <li>
-        <h3>${esc(pick(p.title))}</h3>
-        <dl>
-          ${[['problem', p.problem], ['cause', p.cause], ['fix', p.fix], ['guard', p.guard]].map(([k, v]) => `<div><dt>${t('making.' + k)}</dt><dd>${rich(pick(v))}</dd></div>`).join('')}
-        </dl>
-        ${examples(p.ex)}
-      </li>`).join('')}</ul>
+    <div class="mk-table-wrap">
+      <table class="mk-table">
+        <thead><tr><th scope="col">${t('making.problem')}</th><th scope="col">${t('making.cause')}</th><th scope="col">${t('making.fix')}</th><th scope="col">${t('making.guard')}</th></tr></thead>
+        <tbody>${PITFALLS.map(p => `
+          <tr>
+            <th scope="row" data-label="${esc(t('making.problem'))}"><h3>${esc(pick(p.title))}</h3><span>${rich(pick(p.problem))}</span>${examples(p.ex)}</th>
+            <td data-label="${esc(t('making.cause'))}">${rich(pick(p.cause))}</td>
+            <td data-label="${esc(t('making.fix'))}">${rich(pick(p.fix))}</td>
+            <td data-label="${esc(t('making.guard'))}">${rich(pick(p.guard))}</td>
+          </tr>`).join('')}</tbody>
+      </table>
+    </div>
     <div class="mk-guards">
       <div class="row-text"><h3>${esc(pick(GUARDS.title))}</h3><p>${esc(pick(GUARDS.text))}</p></div>
       <ol class="mk-guard-list">${GUARDS.items.map(g => `<li><strong>${esc(pick(g.name))}</strong><span>${rich(pick(g.text))}</span></li>`).join('')}</ol>
