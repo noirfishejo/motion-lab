@@ -307,6 +307,32 @@ export const KIT = [
     }
   },
   {
+    id: 'time-picker', height: 440,
+    topic: 'forms',
+    name: L('時間選擇器', 'Time picker'),
+    text: L('滾輪式的時間選擇：原生捲動加 scroll-snap 吸附，每一格依離中線的距離變淡縮小；鍵盤 ↑↓ 也能用，欄位上的時間換字時往上捲。', 'A wheel time picker: native scrolling with scroll-snap, each item fading and shrinking with distance from the centre line; ↑↓ work too, and the field’s time rolls when it changes.'),
+    from: ['89-time-picker', '43-odometer'],
+    rules: {
+      use: [
+        L('選一個時間點（會議開始、提醒時間），尤其是手機上：滑滾輪比打字快。', 'Picking a time (meeting start, reminder), especially on phones where flicking a wheel beats typing.'),
+        L('分鐘用合理的間隔（5、15 分）：選項少一點，滾輪短一點。', 'Use sensible minute steps (5 or 15) so the wheels stay short.')
+      ],
+      avoid: [
+        L('不要自己寫滾輪的慣性：用原生捲動和 scroll-snap，觸控板、滑鼠滾輪、手指的手感都是瀏覽器內建的。', 'Don’t hand-roll wheel inertia — native scrolling with scroll-snap gives trackpads, mouse wheels and fingers their built-in feel.'),
+        L('不要只能用滾輪：聚焦後 ↑↓ 要能調，還要有確認和取消（Esc 還原）。', 'Don’t make it wheel-only: ↑↓ must work when focused, with confirm and cancel (Esc restores).')
+      ],
+      motion: [
+        L('捲動時每一格依距離中線的格數變淡（每格 −28%）、縮小（每格 −8%），只改 opacity 和 transform。', 'While scrolling, each item fades 28% and shrinks 8% per row from the centre — opacity and transform only.'),
+        L('鍵盤和「Now」用 GSAP 補間 scrollTop（0.4 秒 expo 快出），補間時先關掉 scroll-snap，結束再打開。', 'Keys and “Now” tween scrollTop with GSAP (0.4s expo out), turning scroll-snap off during the tween.'),
+        L('面板從欄位底下長出來（0.3 秒 expo 快出）；欄位上的時間換字：舊的往上捲出、新的從下面進來。', 'The panel grows from under the field (0.3s expo out); the field’s time rolls up when it changes.')
+      ],
+      a11y: [
+        L('每個滾輪是 role="spinbutton"、aria-valuetext 是看得到的文字（「9」「30」「AM」）；↑↓、PageUp／PageDown、Home／End。', 'Each wheel is role="spinbutton" with aria-valuetext set to the visible text (“9”, “30”, “AM”); ↑↓, PageUp/PageDown, Home/End.'),
+        L('欄位按鈕有 aria-expanded、aria-controls，名稱裡唸出目前的時間；Enter 確認、Esc 取消並回到欄位。', 'The field has aria-expanded and aria-controls and speaks the current time; Enter confirms, Esc cancels back to the field.')
+      ]
+    }
+  },
+  {
     id: 'calendar', height: 460,
     topic: 'forms',
     name: L('日期選擇器', 'Calendar'),

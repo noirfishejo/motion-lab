@@ -1,0 +1,33 @@
+.k-tp { position: relative; width: min(260px, 100%); display: grid; gap: 8px; align-self: start; margin-top: 24px; }   /* relative：面板以這一格為基準往下開 */
+.k-tp-label { font-size: 13px; color: var(--muted); }
+.k-tp-field {
+  height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--line-strong); background: var(--bg); font-size: 15px; text-align: left;
+  transition: border-color var(--dur-fast);
+}
+.k-tp-field:hover { border-color: var(--text); }
+.k-tp-field[aria-expanded="true"] { border-color: var(--accent-fg); }
+.k-tp-field > i { font-size: 18px; color: var(--muted); }
+/* 欄位上的時間：一行高的窗口，換字時上下捲 */
+.k-tp-window { flex: 1; height: 22px; overflow: hidden; line-height: 22px; }
+.k-tp-value { display: block; font: 400 15px/22px var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.k-tp-pop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; padding: 8px; background: var(--surface); border: 1px solid var(--line-strong); transform-origin: 50% 0; }
+/* 三個滾輪並排；中間一條是「選中」的位置（底色在滾輪後面，數字捲過去） */
+.k-tp-wheels { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.k-tp-band { position: absolute; left: 0; right: 0; top: 72px; height: 36px; background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent-fg); pointer-events: none; }
+/* 每個滾輪：高 5 格，上下各留 2 格空白，第一格和最後一格才捲得到中線；scroll-snap 讓放手時吸到一格 */
+.k-tp-col {
+  position: relative; z-index: 1; height: 180px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 72px 0; scroll-snap-type: y mandatory; scrollbar-width: none;
+  outline: none;
+}
+.k-tp-col::-webkit-scrollbar { display: none; }
+.k-tp-col:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-fg); }
+.k-tp-item { height: 36px; display: grid; place-items: center; scroll-snap-align: center; font: 400 15px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); cursor: pointer; user-select: none; }
+.k-tp-item.is-current { color: var(--text); }
+.k-tp-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.k-tp-btn { height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); font-size: 13px; transition: border-color var(--dur-fast), background-color var(--dur-fast); }
+.k-tp-btn:hover { border-color: var(--text); }
+.k-tp-btn-solid { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.k-tp-btn-solid:hover { border-color: var(--accent-hover); background: var(--accent-hover); }

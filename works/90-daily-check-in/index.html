@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Daily check-in reward</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <div>
+        <p class="tag">Rewards</p>
+        <h1>Daily check-in</h1>
+      </div>
+      <!-- 餘額：金幣飛進來之後數字往上數 -->
+      <p class="balance" aria-live="polite"><i class="ph-light ph-coin" aria-hidden="true"></i><span class="balance-num" id="balance">120</span><span class="visually-hidden"> coins</span></p>
+    </header>
+
+    <div class="streak">
+      <p class="streak-text"><span id="streakText">3-day streak</span><span class="streak-hint">Day 7: bonus chest</span></p>
+      <div class="streak-bar" aria-hidden="true"><span class="streak-fill" id="streakFill"></span></div>
+    </div>
+
+    <!-- 七天的獎勵：前三天領過、今天是第四天；第七天是大獎 -->
+    <ol class="days" id="days">
+      <li class="day is-claimed"><span class="day-label">Day 1</span><i class="ph-light ph-coin day-icon" aria-hidden="true"></i><span class="day-amount">+10</span><span class="day-stamp" aria-hidden="true"><i class="ph-light ph-check"></i></span></li>
+      <li class="day is-claimed"><span class="day-label">Day 2</span><i class="ph-light ph-coin day-icon" aria-hidden="true"></i><span class="day-amount">+10</span><span class="day-stamp" aria-hidden="true"><i class="ph-light ph-check"></i></span></li>
+      <li class="day is-claimed"><span class="day-label">Day 3</span><i class="ph-light ph-coin day-icon" aria-hidden="true"></i><span class="day-amount">+20</span><span class="day-stamp" aria-hidden="true"><i class="ph-light ph-check"></i></span></li>
+      <li class="day is-today" aria-current="date"><span class="day-label">Today</span><i class="ph-light ph-coin day-icon" aria-hidden="true"></i><span class="day-amount">+20</span><span class="day-stamp" aria-hidden="true"><i class="ph-light ph-check"></i></span></li>
+      <li class="day"><span class="day-label">Day 5</span><i class="ph-light ph-coin day-icon" aria-hidden="true"></i><span class="day-amount">+30</span><span class="day-stamp" aria-hidden="true"><i class="ph-light ph-check"></i></span></li>
+      <li class="day"><span class="day-label">Day 6</span><i class="ph-light ph-coin day-icon" aria-hidden="true"></i><span class="day-amount">+30</span><span class="day-stamp" aria-hidden="true"><i class="ph-light ph-check"></i></span></li>
+      <li class="day is-chest"><span class="day-label">Day 7</span><i class="ph-light ph-treasure-chest day-icon" aria-hidden="true"></i><span class="day-amount">+100</span><span class="day-stamp" aria-hidden="true"><i class="ph-light ph-check"></i></span></li>
+    </ol>
+
+    <div class="actions">
+      <button class="btn btn-solid" type="button" id="checkIn"><i class="ph-light ph-hand-tap" aria-hidden="true"></i><span>Check in · +20</span></button>
+      <button class="btn" type="button" id="reset"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i>Reset</button>
+    </div>
+  </main>
+  <!-- 飛行中的金幣放在這一層（fixed，不被版面切到） -->
+  <div class="flyers" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-hover: #2B45F0; /* 實心按鈕滑過 */
+  --accent-fg: #6E83FF;
+  --success: #4CC38A;
+  --danger: #FF7A7A;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --success: #0B7354;
+  --danger: #C0262D;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+.tag { font: 400 12px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+.app { width: min(100%, 600px); margin: 0 auto; padding: clamp(20px, 8vh, 56px) 16px 24px; }
+.head { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.head h1 { margin-top: 8px; font: 500 clamp(22px, 5vw, 30px)/1.1 "Poppins", sans-serif; letter-spacing: -.02em; }
+
+.btn {
+  height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line-strong); background: none; font-size: 14px; cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.btn:hover, .btn[aria-expanded="true"] { border-color: var(--text); }
+.btn i { font-size: 18px; }
+.btn-solid { border-color: var(--accent); background: var(--accent); color: #fff; }
+.btn:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.balance { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); font: 400 15px/1 "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+.balance i { font-size: 18px; color: var(--accent-fg); }
+
+.streak { margin-top: 20px; display: grid; gap: 8px; }
+.streak-text { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.streak-hint { font: 400 12px/1.4 "JetBrains Mono", monospace; color: var(--muted); }
+.streak-bar { height: 6px; background: var(--surface-2); overflow: hidden; }
+.streak-fill { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(.4286); }   /* 3/7 */
+
+/* 七天：手機兩排（4＋3），寬一點一排七格 */
+.days { margin-top: 16px; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 540px) { .days { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.day { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 4px; border: 1px solid var(--line); background: var(--surface); }
+.day-label { font: 400 11px/1 "JetBrains Mono", monospace; letter-spacing: .04em; color: var(--muted); }
+.day-icon { font-size: 26px; color: var(--muted); }
+.day-amount { font: 400 13px/1 "JetBrains Mono", monospace; color: var(--muted); }
+/* 今天：外框用強調色（「可以按」）；領過：圖示和數字變淡，右上角一個勾章 */
+.day.is-today { border-color: var(--accent-fg); }
+.day.is-today .day-icon, .day.is-today .day-amount { color: var(--text); }
+.day.is-claimed .day-icon, .day.is-claimed .day-amount, .day.is-claimed .day-label { opacity: .45; }
+.day-stamp { position: absolute; top: -7px; right: -7px; z-index: 1; width: 20px; height: 20px;   /* 掛在右上角外緣，不蓋到文字 */ display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 13px; opacity: 0; }
+.day.is-claimed .day-stamp { opacity: 1; }
+.day.is-chest { border-style: dashed; }
+
+.actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+.btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+.btn[aria-disabled="true"]:hover { border-color: var(--accent); background: var(--accent); }
+
+.flyers { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+.coin { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; display: grid; place-items: center; font-size: 22px; color: var(--accent-fg); }
