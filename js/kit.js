@@ -6,13 +6,13 @@
 // · 預覽放在 iframe 裡：元件的 CSS 和網站本身的 CSS 互不影響，看到的就是複製出去的樣子
 // · 規則（何時用、不要、動態、無障礙）在 js/kit-data.js，中英文
 // ═══════════════════════════════════════════════
-import { initI18n, t, pick } from './i18n.js';
-import { WORKS, TOPICS } from './works.js';
+import { initI18n, t, pick, lang as uiLang } from './i18n.js';
+import { WORKS } from './works.js';
 import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
 import { initCursor, initTooltips, magnetic, slidingIndicator, toast, copyText, afterSettle } from './interactions.js';
 import { initSideNav, cameFromSideNav } from './side-nav.js';
-import { KIT, RULE_KINDS } from './kit-data.js';
+import { KIT, RULE_KINDS, CATEGORIES, INTERACTIONS } from './kit-data.js';
 
 await initI18n();
 initHeader();
@@ -33,10 +33,15 @@ const HEIGHT = { button: 200, switch: 220, tabs: 240, tooltip: 200, toast: 320, 
 const heightOf = k => k.height || HEIGHT[k.id] || 260;
 const GSAP_CDN = 'https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist';
 
-// 分組：跟著來源練習的分類（和作品頁同一套用途分類），資料裡寫了 topic 就用資料的
-const topicOf = k => k.topic || byId[k.from[0]]?.topic || 'forms';
-// 側欄和上一個／下一個都照「分類 → 資料順序」排，兩邊才一致
-const ORDERED = TOPICS.flatMap(topic => KIT.filter(k => topicOf(k) === topic));
+// 分類：依元件的角色（kit-data.js 的 CATEGORIES），一個元件可以在兩個分類；第一個是主要的
+// 名稱用英文（習慣用英文元件名稱找），中文只放在元件頁的標題下面
+const catOf = k => k.cats[0];
+const catLabel = c => t(`kit.cat.${c}`);
+const nameOf = k => k.name.en;
+// 上一個／下一個照「主要分類 → 資料順序」排
+const ORDERED = CATEGORIES.flatMap(c => KIT.filter(k => catOf(k) === c));
+// 搜尋用的文字：英文、中文、id、別名、分類、互動方式
+const searchOf = k => [k.name.en, k.name['zh-TW'], k.id, k.aka, ...k.cats.map(catLabel), ...k.cats.map(c => t(`kit.catZh.${c}`)), ...k.ix].join(' ');
 
 // 網址：?c=<元件>；不存在的元件回到總覽，並提示一下
 const params = new URLSearchParams(location.search);
@@ -112,17 +117,16 @@ async function copy(getText, what) {
 }
 const copyTokensBtn = () => `<button class="btn btn-ghost btn-sm" type="button" data-copy-tokens><i class="ph-light ph-copy" aria-hidden="true"></i><span>${esc(t('kit.copyTokens'))}</span></button>`;
 
-// ── 側欄：「開始」（總覽）＋依用途分組的元件 ─────────
+// ── 側欄：「開始」（總覽）＋依分類分組的元件（只列英文名稱；在兩個分類的元件兩邊都出現） ─────────
 initSideNav({
   scrollKey: 'kitNavScroll',
   onToggle: () => document.querySelectorAll('.CodeMirror').forEach(cm => cm.CodeMirror?.refresh()),
   groups: [
     { title: t('kit.start'), items: [{ href: 'kit.html', label: t('kit.overview'), current: !current, search: `${t('kit.overview')} overview tokens` }] },
-    ...TOPICS.map(topic => ({
-      title: t(`topic.${topic}`),
-      items: ORDERED.filter(k => topicOf(k) === topic).map(k => ({
-        href: `kit.html?c=${k.id}`, label: pick(k.name), current: k === current,
-        search: [k.name['zh-TW'], k.name.en, k.id, t(`topic.${topic}`)].join(' ')
+    ...CATEGORIES.map(c => ({
+      title: catLabel(c),
+      items: ORDERED.filter(k => k.cats.includes(c)).map(k => ({
+        href: `kit.html?c=${k.id}`, label: nameOf(k), current: k === current, search: searchOf(k)
       }))
     }))
   ]
@@ -165,21 +169,34 @@ function renderOverview() {
           <pre class="code-block"><code data-mode="javascript">${esc("// main.jsx：入口引入一次\nimport './tokens.css';\n\n// Tabs.jsx：把 kit 的 tabs/script.js 存成 tabs.js，匯出 initTabs\nimport { useEffect, useRef } from 'react';\nimport { initTabs } from './tabs';\n\nexport function Tabs({ children }) {\n  const ref = useRef(null);\n  useEffect(() => {\n    const tabs = initTabs(ref.current);\n    return () => tabs.destroy();   // 卸載時清掉\n  }, []);\n  return <div className=\"k-tabs\" ref={ref}>{children}</div>;\n}")}</code></pre></li>
       </ol>
     </section>
-    <p class="label kit-count">${esc(t('kit.count', { count: KIT.length }))}</p>
-    <ul class="kit-grid">${ORDERED.map(k => `
-      <li><a class="kit-card" href="kit.html?c=${k.id}">
-        <span class="kit-card-topic">${esc(t(`topic.${topicOf(k)}`))}</span>
-        <span class="kit-card-name">${esc(pick(k.name))}</span>
-        <span class="kit-card-text">${esc(pick(k.text))}</span>
-        <i class="ph-light ph-arrow-right kit-card-arrow" aria-hidden="true"></i>
-      </a></li>`).join('')}
-    </ul>`;
+    <div class="kit-filter" role="toolbar" aria-label="${esc(t('kit.ixLabel'))}">
+      <span class="label">${esc(t('kit.ixLabel'))}</span>
+      <div class="kit-chips">
+        <button type="button" class="kit-chip" data-ix="" aria-pressed="true">${esc(t('kit.ixAll'))}</button>
+        ${INTERACTIONS.map(x => `<button type="button" class="kit-chip" data-ix="${x}" aria-pressed="false">${esc(t(`kit.ix.${x}`))}</button>`).join('')}
+      </div>
+      <p class="label kit-count" aria-live="polite"></p>
+    </div>
+    ${CATEGORIES.map(c => `
+    <section class="kit-section" data-cat="${c}" aria-labelledby="cat-${c}">
+      <h2 class="kit-section-title" id="cat-${c}">${esc(catLabel(c))}${t(`kit.catZh.${c}`) ? `<span>${esc(t(`kit.catZh.${c}`))}</span>` : ''}</h2>
+      <ul class="kit-grid">${ORDERED.filter(k => k.cats.includes(c)).map(k => `
+        <li data-ix="${k.ix.join(' ')}" data-id="${k.id}"><a class="kit-card" href="kit.html?c=${k.id}">
+          <span class="kit-card-name">${esc(nameOf(k))}</span>
+          <span class="kit-card-text">${esc(pick(k.text))}</span>
+          <span class="kit-card-ix">${k.ix.map(x => `<span>${esc(t(`kit.ix.${x}`))}</span>`).join('')}</span>
+          <i class="ph-light ph-arrow-right kit-card-arrow" aria-hidden="true"></i>
+        </a></li>`).join('')}
+      </ul>
+    </section>`).join('')}
+    <p class="kit-empty" hidden>${esc(t('kit.noMatch'))}</p>`;
+  setupFilter();
 }
 
 // ═══ 單一元件 ═══════════════════════════════════
 function renderComponent(k) {
-  const name = pick(k.name);
-  const topic = topicOf(k);
+  const name = nameOf(k);
+  const nameZh = uiLang === 'zh-TW' ? k.name['zh-TW'] : '';   // 介面語言（uiLang）；這個函式裡的 lang 是程式碼分頁
   const i = ORDERED.indexOf(k);
   const prev = ORDERED[i - 1], next = ORDERED[i + 1];
   document.title = `${name}${t('site.titleSep')}${t('kit.title')}${t('site.titleSep')}Motion Lab`;
@@ -188,8 +205,8 @@ function renderComponent(k) {
 
   view.innerHTML = `
     <div class="kit-head" id="top">
-      <p class="kit-kicker"><a href="kit.html">${esc(t('kit.title'))}</a><span class="kicker-sep" aria-hidden="true">/</span><span>${esc(t(`topic.${topic}`))}</span></p>
-      <h1 class="kit-title">${esc(name)}</h1>
+      <p class="kit-kicker"><a href="kit.html">${esc(t('kit.title'))}</a><span class="kicker-sep" aria-hidden="true">/</span><span>${k.cats.map(c => esc(catLabel(c))).join(' · ')}</span></p>
+      <h1 class="kit-title">${esc(name)}${nameZh ? `<span class="kit-title-zh">${esc(nameZh)}</span>` : ''}</h1>
       <p class="kit-text">${esc(pick(k.text))}</p>
       <p class="ex"><span class="ex-label">${t('kit.from')}</span>${examples}</p>
     </div>
@@ -233,8 +250,8 @@ function renderComponent(k) {
       </section>`).join('')}
     </div>
     <nav class="pager" aria-label="${esc(t('kit.pagerLabel'))}">${
-      (prev ? `<a class="prev" href="kit.html?c=${prev.id}"><small class="label">← ${t('work.prev')}</small><span>${esc(pick(prev.name))}</span></a>` : '') +
-      (next ? `<a class="next" href="kit.html?c=${next.id}"><small class="label">${t('work.next')} →</small><span>${esc(pick(next.name))}</span></a>` : '')
+      (prev ? `<a class="prev" href="kit.html?c=${prev.id}"><small class="label">← ${t('work.prev')}</small><span>${esc(nameOf(prev))}</span></a>` : '') +
+      (next ? `<a class="next" href="kit.html?c=${next.id}"><small class="label">${t('work.next')} →</small><span>${esc(nameOf(next))}</span></a>` : '')
     }</nav>`;
 
   const codeP = codeOf(k);
@@ -352,6 +369,39 @@ function renderComponent(k) {
   document.addEventListener('themechange', () => { try { frame.contentDocument.documentElement.dataset.theme = theme(); } catch {} });
 }
 
+// ── 互動方式篩選（總覽）：單選，再按一次「全部」回來；網址 ?ix= 記住，分享出去也一樣 ──
+function setupFilter() {
+  const chips = [...view.querySelectorAll('.kit-chip')];
+  const countEl = view.querySelector('.kit-count');
+  const empty = view.querySelector('.kit-empty');
+  const moveLine = slidingIndicator(view.querySelector('.kit-chips'), b => b.getAttribute('aria-pressed') === 'true', 0);
+  const apply = (ix, animate) => {
+    chips.forEach(b => { const on = b.dataset.ix === ix; b.setAttribute('aria-pressed', on); b.tabIndex = on ? 0 : -1; });
+    moveLine();
+    const shown = new Set();
+    const items = [...view.querySelectorAll('.kit-grid li')];
+    items.forEach(li => { const on = !ix || li.dataset.ix.split(' ').includes(ix); li.hidden = !on; if (on) shown.add(li.dataset.id); });
+    view.querySelectorAll('.kit-section').forEach(sec => { sec.hidden = !sec.querySelector('li:not([hidden])'); });
+    countEl.textContent = ix ? t('kit.countFiltered', { count: shown.size, total: KIT.length }) : t('kit.count', { count: KIT.length });
+    empty.hidden = shown.size > 0;
+    const url = new URL(location.href);
+    if (ix) url.searchParams.set('ix', ix); else url.searchParams.delete('ix');
+    history.replaceState(null, '', url);
+    // 篩選後留下的卡片：依序浮上來（減少動態時直接顯示）
+    if (animate && !reduce() && window.gsap) gsap.fromTo(items.filter(li => !li.hidden), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out', stagger: 0.02, clearProps: 'opacity,transform' });
+  };
+  chips.forEach(b => b.addEventListener('click', () => apply(b.dataset.ix === new URLSearchParams(location.search).get('ix') ? '' : b.dataset.ix, true)));
+  // 和作品頁的分類列一樣：整排只佔一個 Tab 位置，←／→ 切換
+  view.querySelector('.kit-chips').addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const i = chips.indexOf(document.activeElement);
+    const next = chips[(i + (e.key === 'ArrowRight' ? 1 : -1) + chips.length) % chips.length];
+    next.focus(); next.click();
+  });
+  const initial = new URLSearchParams(location.search).get('ix');
+  apply(INTERACTIONS.includes(initial) ? initial : '', false);
+}
+
 // ── 進場：和作品頁一樣短（約 0.6 秒）；從側欄換頁、減少動態時不播 ──
 function reveal() {
   const fromSideNav = cameFromSideNav();
@@ -359,7 +409,7 @@ function reveal() {
   if (fromSideNav || reduce() || !window.gsap) { ready(); return; }
   const tl = gsap.timeline({ paused: true }).from(view.children.length > 1 && current
     ? [...view.querySelector('.kit-head').children, ...[...view.children].slice(1)]
-    : [...view.querySelector('.kit-head').children, ...[...view.children].slice(1, 3), ...view.querySelectorAll('.kit-grid li')],
+    : [...view.querySelector('.kit-head').children, ...[...view.children].slice(1, 4), ...view.querySelectorAll('.kit-section-title, .kit-grid li:not([hidden])')],
   { opacity: 0, y: 16, duration: 0.6, stagger: 0.04, ease: 'expo.out', clearProps: 'transform,opacity' });
   ready();
   afterSettle(() => tl.play()); // 起點已經設好；等初始化的長畫格過去才播
