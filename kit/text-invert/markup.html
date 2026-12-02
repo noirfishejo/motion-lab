@@ -1,0 +1,22 @@
+<!-- data-k-text-invert：載入後自動初始化。程式在元素裡疊一份一樣的內容（藍底白字、aria-hidden），用 clip-path 只露出底色該在的範圍
+     → 底色移到哪，文字就在那裡變白，經過一半的字會半邊反白
+     data-mode="follow"（預設）：底色跟著選中的項目（aria-pressed／aria-selected／aria-checked／aria-current="true" 或 :checked 的 radio 所在的 label）
+       data-target="選擇器" 可以改成別的條件；data-inset="3" 底色上下內縮幾 px
+     data-mode="progress"：底色從左邊長到 data-value（0～100），用回傳的 setValue() 更新
+     data-mode="hover"：滑過（或 Tab 到）從左擦進來，離開往右擦出去
+     版面（display、padding、置中）請寫在 class 上：疊上去的那份用同一個 class，才會排得一模一樣 -->
+<div class="k-ti-demo">
+  <div class="k-ti-card">
+    <div class="k-ti-bar" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-k-text-invert data-mode="progress">
+      <span class="k-ti-bar-text">Uploading <span class="k-ti-pct">0%</span></span>
+    </div>
+    <button class="k-ti-link" type="button"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i>Upload again</button>
+  </div>
+  <div class="k-ti-seg" role="radiogroup" aria-label="Date range" data-k-text-invert data-inset="3">
+    <label><input type="radio" name="ti-range" value="day"><span>Day</span></label>
+    <label><input type="radio" name="ti-range" value="week" checked><span>Week</span></label>
+    <label><input type="radio" name="ti-range" value="month"><span>Month</span></label>
+    <label><input type="radio" name="ti-range" value="year"><span>Year</span></label>
+  </div>
+  <button class="k-ti-btn" type="button" data-k-text-invert data-mode="hover">Get started<i class="ph-light ph-arrow-right" aria-hidden="true"></i></button>
+</div>
