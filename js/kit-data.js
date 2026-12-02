@@ -662,6 +662,30 @@ export const KIT = [
     }
   },
   {
+    id: 'text-invert', height: 300,
+    name: L('文字局部反白', 'Text invert'),
+    text: L('底色移到哪，文字就在那裡變白：進度條經過的字、分段控制滑過的那一格、按鈕滑過擦進來的那一半。疊一份藍底白字的內容，用 clip-path 只露出底色的範圍。', 'Text turns white exactly where the fill covers it — the characters a progress bar has passed, the segment a pill slides across, the half of a button a hover wipe has reached. A blue-and-white copy of the content is clipped to the fill’s range.'),
+    from: ['94-text-invert', '93-toggle-group'],
+    rules: {
+      use: [
+        L('底色會移動、而且會經過文字的地方：進度條、分段控制、篩選列、分頁、按鈕滑過的擦色。', 'Anywhere a fill moves across text: progress bars, segmented controls, filter bars, tabs, hover wipes.'),
+        L('想讓「底色在哪」一眼看清楚：反白的邊界就是底色的邊界，不用另外畫底線。', 'When the fill’s position should read at a glance — the inverted edge is the fill’s edge, no extra underline needed.')
+      ],
+      avoid: [
+        L('不要用 mix-blend-mode: difference 代替：顏色會變成算出來的反色，不是設計好的 --accent-ink，亮色模式更明顯。', 'Don’t fake it with mix-blend-mode: difference — you get a computed inverse instead of the designed --accent-ink, worst in light mode.'),
+        L('不要套在可以捲動的容器本身（疊上去的那份只有看得到的大小）；也不要讓兩層的版面靠 button 預設置中，版面寫在 class 上。', 'Don’t put it on a scrolling container (the copy only covers the visible box), and don’t rely on default button centring — put the layout on the class so both layers line up.')
+      ],
+      motion: [
+        L('補間的是露出範圍左右兩邊的 px（CSS 變數），clip-path 由 calc 算；跟隨選中 0.5 秒 expo 快出，滑過擦進來 0.45 秒 expo 快出、擦出去 0.36 秒 power2.in，方向都是由左往右。', 'Tween the left and right edges in px as CSS variables and let calc build the clip-path: following 0.5s expo out, hover wipe in 0.45s expo out and out 0.36s power2.in, always left to right.'),
+        L('不要直接補間 clip-path 字串（瀏覽器會把 inset 的起點簡寫，GSAP 對不上會跳）；底色用 clip-path，不用 scale（裡面的字會被壓扁）。', 'Don’t tween the clip-path string (browsers shorten inset values and GSAP jumps); clip, don’t scale, or the text inside gets squashed.')
+      ],
+      a11y: [
+        L('疊上去的那份 aria-hidden、inert，id、name 都拿掉：讀屏只唸一次，radio 不會被複製的那份搶走選中。', 'The copy is aria-hidden and inert with ids and names stripped, so screen readers read once and cloned radios can’t steal the checked state.'),
+        L('減少動態時底色直接跳到結果；進度條例外，它是資訊，改成一格一格前進（steps），不要整個拿掉。', 'Reduced motion jumps the fill to its end; progress is information, so it advances in steps instead of being removed.')
+      ]
+    }
+  },
+  {
     id: 'slider', height: 220,
     name: L('範圍滑桿', 'Range slider'),
     text: L('拖曳、點軌道或用鍵盤調整數值；數值標籤掛在把手上，拖得快會往反方向傾斜，放開對齊到最近的一格。', 'Drag, click the track or use the keyboard; the value label rides the thumb, tilts against fast drags and snaps to the nearest step on release.'),
@@ -890,6 +914,7 @@ const META = {
   checkbox: { cats: ['selection'], ix: ['click', 'keyboard'], aka: 'check tick' },
   segmented: { cats: ['selection', 'navigation'], ix: ['click', 'keyboard'], aka: 'segmented control button group radio buttons' },
   'toggle-group': { cats: ['selection', 'actions'], ix: ['click', 'keyboard'], aka: 'toggle buttons toolbar formatting button group multi select' },
+  'text-invert': { cats: ['feedback', 'selection'], ix: ['hover', 'click'], aka: 'text invert inverted text fill highlight progress bar color reveal wipe' },
   slider: { cats: ['inputs'], ix: ['drag', 'keyboard'], aka: 'range' },
   'number-stepper': { cats: ['inputs'], ix: ['click', 'type', 'keyboard'], aka: 'quantity counter number input spinner' },
   otp: { cats: ['inputs'], ix: ['type'], aka: 'verification code pin input' },
