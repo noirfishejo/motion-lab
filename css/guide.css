@@ -17,7 +17,6 @@
 /* 標題右邊留位置給「全部播放」（手機只有圖示，所以留少一點） */
 .guide-section h2{padding-right:56px}
 @media (min-width:600px){.guide-section h2{padding-right:120px}}
-.guide-section h2 .num{font:400 var(--fs-label)/1 var(--font-mono);color:var(--accent-fg);letter-spacing:.08em}
 .guide-section{position:relative}
 .guide-section h3{font:500 var(--fs-h3)/1.35 var(--font-display);letter-spacing:-.01em}
 .guide-section p,.guide-section li{color:var(--muted);line-height:1.7}

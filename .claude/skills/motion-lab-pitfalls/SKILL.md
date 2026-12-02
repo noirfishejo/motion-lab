@@ -18,6 +18,11 @@ description: Motion Lab 專屬的錯誤清單（假圖片底色、首頁段落�
 - **例外**（CSS 註解寫理由）：東西本身是主角或狀態，例如被拖曳／堆疊的卡片本體、信用卡、「前後對比」的改版後、選中狀態。
 - **怎麼檢查**：`grep -n "background: var(--accent)" works/*/style.css kit/*/style.css` 逐一確認；練習的 style.css 要有 `--surface-2` 的深色、亮色兩組。改了練習重產縮圖和分享圖（`make_thumbs.py`、`make_og.py`，一次一個 id 傳，zsh 不會自動拆字串）。不要用條紋（check_site.py 會擋）。
 
+## 1b. 標題前不要加裝飾性編號、小標記
+- **規則**：標題、步驟、卡片前面不加「01、02」這種藍色數字小標，也不加只為裝飾的 kicker／eyebrow 小字。功能性的數字保留（輪播右下的 02 / 06 進度、篩選的數量、練習數）。
+- **為什麼**：使用者 2026-12-02 回饋「一看就很 AI 設計」，當天拿掉了動態規範的章節編號、元件包「怎麼用／用法」的步驟編號、首頁方法五步的編號。
+- **怎麼檢查**：`grep -n "padStart(2\|decimal-leading-zero" js/*.js css/*.css`，每一處都要是功能性的（進度、數量）。
+
 ## 2. 首頁段落（js/home-story.js、css/home.css）
 - 標題到頁首、標題到內容的距離都用 `#story` 上的 `--story-top`／`--story-gap`（和「最近做的練習」同一組，手機一起縮），`.story-section` 有 `align-content:start`。
 - 每一段捲到頂就整段固定、下一段蓋上來；最後一段固定到頁面結束，由頁尾（home.css：不透明、z-index 2、margin-top 0）蓋上來。不要做 sticky 標題。
