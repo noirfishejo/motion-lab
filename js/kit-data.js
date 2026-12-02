@@ -323,7 +323,7 @@ export const KIT = [
       ],
       motion: [
         L('捲動時每一格依距離中線的格數變淡（每格 −28%）、縮小（每格 −8%），只改 opacity 和 transform。', 'While scrolling, each item fades 28% and shrinks 8% per row from the centre — opacity and transform only.'),
-        L('鍵盤和「Now」用 GSAP 補間 scrollTop（0.4 秒 expo 快出），補間時先關掉 scroll-snap，結束再打開。', 'Keys and “Now” tween scrollTop with GSAP (0.4s expo out), turning scroll-snap off during the tween.'),
+        L('滑鼠滾輪、觸控板、鍵盤、「Now」都用 GSAP 補間 scrollTop 一格一格滑過去（0.4 秒 expo 快出），補間時先關掉 scroll-snap；觸控板的小幅捲動累積滿一格才走；手指滑用原生捲動。', 'Mouse wheel, trackpad, keys and “Now” all tween scrollTop row by row with GSAP (0.4s expo out), with scroll-snap off during the tween; small trackpad deltas accumulate to a full row; finger swipes stay native.'),
         L('面板從欄位底下長出來（0.3 秒 expo 快出）；欄位上的時間換字：舊的往上捲出、新的從下面進來。', 'The panel grows from under the field (0.3s expo out); the field’s time rolls up when it changes.')
       ],
       a11y: [
@@ -784,3 +784,44 @@ export const KIT = [
     }
   }
 ];
+
+// ── 分類與互動方式（元件包的查找方式，2026-12-02）──
+// 分類依「元件的角色」（參考 shadcn、各家元件庫），和作品頁依「用途」的分類不同；一個元件可以在兩個分類（第一個是主要的，決定上一個／下一個的順序）
+// 互動方式是另一個角度的篩選：想找「可以拖的」「滑過會有反應的」時用
+// aka：英文別名，搜尋時比對（例如打 dropdown 也找得到 Select）
+export const CATEGORIES = ['actions', 'inputs', 'selection', 'navigation', 'overlays', 'feedback', 'layout'];
+export const INTERACTIONS = ['click', 'hover', 'drag', 'scroll', 'type', 'keyboard'];
+const META = {
+  button: { cats: ['actions'], ix: ['click', 'hover'], aka: 'cta action' },
+  switch: { cats: ['selection', 'inputs'], ix: ['click', 'keyboard'], aka: 'toggle' },
+  tabs: { cats: ['navigation'], ix: ['click', 'keyboard'], aka: 'tab bar' },
+  tooltip: { cats: ['overlays', 'feedback'], ix: ['hover', 'keyboard'], aka: 'hint title' },
+  toast: { cats: ['feedback'], ix: ['click'], aka: 'snackbar notification' },
+  'toast-stack': { cats: ['feedback'], ix: ['hover', 'drag'], aka: 'sonner notifications' },
+  accordion: { cats: ['layout'], ix: ['click', 'keyboard'], aka: 'collapse disclosure expand' },
+  stepper: { cats: ['navigation', 'inputs'], ix: ['click'], aka: 'steps wizard checkout progress' },
+  field: { cats: ['inputs'], ix: ['type'], aka: 'text field input floating label' },
+  modal: { cats: ['overlays'], ix: ['click', 'keyboard'], aka: 'dialog popup lightbox' },
+  drawer: { cats: ['overlays'], ix: ['click', 'drag'], aka: 'bottom sheet sheet' },
+  dropdown: { cats: ['overlays', 'selection'], ix: ['click', 'keyboard'], aka: 'menu dropdown menu' },
+  'time-picker': { cats: ['inputs', 'selection'], ix: ['scroll', 'keyboard'], aka: 'clock wheel' },
+  calendar: { cats: ['inputs', 'selection'], ix: ['click', 'keyboard'], aka: 'date picker date range' },
+  select: { cats: ['selection', 'inputs'], ix: ['click', 'keyboard'], aka: 'picker dropdown listbox' },
+  combobox: { cats: ['selection', 'inputs'], ix: ['type', 'keyboard'], aka: 'autocomplete searchable select typeahead' },
+  'nav-menu': { cats: ['navigation', 'overlays'], ix: ['hover', 'click', 'keyboard'], aka: 'navigation menu mega menu' },
+  'alert-dialog': { cats: ['overlays', 'feedback'], ix: ['click', 'keyboard'], aka: 'confirm dialog destructive' },
+  popover: { cats: ['overlays'], ix: ['click', 'hover'], aka: 'hover card popup' },
+  command: { cats: ['navigation', 'overlays'], ix: ['type', 'keyboard'], aka: 'command palette search cmdk spotlight' },
+  'context-menu': { cats: ['overlays', 'actions'], ix: ['click', 'keyboard'], aka: 'right click menu' },
+  checkbox: { cats: ['selection'], ix: ['click', 'keyboard'], aka: 'check tick' },
+  segmented: { cats: ['selection', 'navigation'], ix: ['click', 'keyboard'], aka: 'segmented control toggle group button group' },
+  slider: { cats: ['inputs'], ix: ['drag', 'keyboard'], aka: 'range' },
+  'number-stepper': { cats: ['inputs'], ix: ['click', 'type', 'keyboard'], aka: 'quantity counter number input spinner' },
+  otp: { cats: ['inputs'], ix: ['type'], aka: 'verification code pin input' },
+  rating: { cats: ['selection', 'inputs'], ix: ['hover', 'click', 'keyboard'], aka: 'stars review' },
+  skeleton: { cats: ['feedback'], ix: [], aka: 'loading placeholder shimmer' },
+  'progress-ring': { cats: ['feedback'], ix: ['click'], aka: 'progress circle loader upload' },
+  resizable: { cats: ['layout'], ix: ['drag', 'keyboard'], aka: 'split pane splitter divider' },
+  carousel: { cats: ['navigation', 'layout'], ix: ['drag', 'click', 'keyboard'], aka: 'slider gallery swiper' }
+};
+KIT.forEach(k => Object.assign(k, META[k.id] || { cats: ['layout'], ix: [], aka: '' }));

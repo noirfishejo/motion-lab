@@ -45,10 +45,10 @@
       }
     },
     {
-      "code": "c.el.style.scrollSnapType = 'none'; gsap.to(c.el, { scrollTop })",
+      "code": "wheel → e.preventDefault(); scrollToIdx(c, c.target ± 1)",
       "text": {
-        "zh-TW": "鍵盤和「Now」用 GSAP 補間 scrollTop 滑過去，補間時先關掉 scroll-snap：不然瀏覽器每一格都想把它吸到最近的格子，會和補間搶、抖一下。補間結束再把 snap 打開。",
-        "en": "Keys and “Now” tween scrollTop with GSAP, turning scroll-snap off during the tween — otherwise the browser tries to snap every frame and fights it with a jitter. Snap is restored when the tween ends."
+        "zh-TW": "滑鼠滾輪和觸控板攔下來自己捲：原生的滾輪一個刻度會跳好幾格、再被 snap 拉回來，看起來會頓。改成每個刻度走一格（轉得快一次走 2～3 格），觸控板的小幅連續捲動累積滿一格才走，都用 GSAP 補間 scrollTop 滑過去；補間時先關掉 scroll-snap，不然瀏覽器每一格都想吸附、會和補間搶。手指滑照常用原生捲動。",
+        "en": "Mouse wheels and trackpads are handled manually: a native wheel notch jumps several rows and then gets yanked back by snap, which feels jerky. Each notch now moves one row (two or three when spun fast), small trackpad deltas accumulate to a full row, and every move tweens scrollTop with GSAP — with scroll-snap off during the tween so the browser doesn’t fight it. Finger swipes stay native."
       }
     },
     {

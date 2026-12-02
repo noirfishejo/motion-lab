@@ -33,7 +33,8 @@ function initCalendar(root, options = {}) {
   let view = new Date((start || today).getFullYear(), (start || today).getMonth(), 1, 12);
   let focusDate = start || today;
   let grid = null, cells = [], hover = null;
-  const band = { a: 0, b: 0 };   // 範圍底色的兩端（單位＝格，0＝這個月第一列的最左邊）
+  const band = { a: 0, b: 0 };
+  let bandStart = '';             // 底色是從哪一天開始的：換了起點就直接重設，不從舊的位置滑過去   // 範圍底色的兩端（單位＝格，0＝這個月第一列的最左邊）
 
   // 星期列（依 weekStart 排）
   weekdays.innerHTML = Array.from({ length: 7 }, (_, i) => {
@@ -99,7 +100,11 @@ function initCalendar(root, options = {}) {
     const to = has ? { a: unit(a, 0.5), b: unit(b, 0.5) } : (() => { const u = start ? unit(start, 0.5) : 0; return { a: u, b: u }; })();
     grid.querySelector('.k-cal-bands').classList.toggle('is-preview', !end);
     gsap.killTweensOf(band);
-    if (!animate || reduce || to.a === to.b) { Object.assign(band, to); drawBand(); }
+    // 換了新的起點（或還沒有底色）：直接放好；其他情況都從目前畫到的位置補間過去，不會從頭來
+    const startKey = start ? key(start) : '';
+    const jump = startKey !== bandStart || (band.a === band.b && to.a === to.b);
+    bandStart = startKey;
+    if (!animate || reduce || jump) { Object.assign(band, to); drawBand(); }
     else gsap.to(band, { ...to, duration: 0.4, ease: 'expo.out', onUpdate: drawBand });
   }
   // 把 band.a～band.b 畫成每一週一段：同一個數值跨週也連續，所以看起來是一條線一路畫過去
@@ -175,11 +180,14 @@ function initCalendar(root, options = {}) {
   const onClick = e => { const btn = e.target.closest('.k-cal-day'); if (btn) { setFocus(parse(btn.dataset.date), { move: false }); choose(parse(btn.dataset.date)); } };
   const onOver = e => {
     if (!opts.range || !start || end) return;
+    // 滑到日期之間的空隙（不在任何一天上）：不算離開，保留目前的預覽；只有滑出整個日曆才清掉（onLeave）
+    // 不然每經過一次空隙，底色就縮回起點、下一格又從頭長一次
     const btn = e.target.closest('.k-cal-day');
-    const dt = btn ? parse(btn.dataset.date) : null;
-    if ((dt && hover && key(dt) === key(hover)) || (!dt && !hover)) return;
+    if (!btn) return;
+    const dt = parse(btn.dataset.date);
+    if (hover && key(dt) === key(hover)) return;
     hover = dt;
-    paint();
+    paint();   // 底色從「目前已經延伸到的位置」補間到新的一天，不會從頭來
   };
   const onLeave = () => { if (hover) { hover = null; paint(); } };
   const onKey = e => {

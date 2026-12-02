@@ -77,15 +77,18 @@ button, input { font: inherit; color: inherit; }
 @media (min-width: 540px) { .days { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 .day { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 4px; border: 1px solid var(--line); background: var(--surface); }
 .day-label { font: 400 11px/1 "JetBrains Mono", monospace; letter-spacing: .04em; color: var(--muted); }
-.day-icon { font-size: 26px; color: var(--muted); }
+.day-icon { display: grid; place-items: center; font-size: 26px; color: var(--muted); }
+.day-icon > i { grid-area: 1 / 1; }
+/* 領過的：金幣換成一個勾（中性色，不用強調色：今天那一格的外框已經是重點，畫面上不要太多重點色） */
+.day-check { opacity: 0; }
+.day.is-claimed .day-coin { opacity: 0; }
+.day.is-claimed .day-check { opacity: 1; color: var(--text); }
 .day-amount { font: 400 13px/1 "JetBrains Mono", monospace; color: var(--muted); }
-/* 今天：外框用強調色（「可以按」）；領過：圖示和數字變淡，右上角一個勾章 */
+/* 今天：外框用強調色（「可以按」）；領過：金幣換成勾、文字變淡 */
 .day.is-today { border-color: var(--accent-fg); }
 .day.is-today .day-icon, .day.is-today .day-amount { color: var(--text); }
-.day.is-claimed .day-icon, .day.is-claimed .day-amount, .day.is-claimed .day-label { opacity: .45; }
-.day-stamp { position: absolute; top: -7px; right: -7px; z-index: 1; width: 20px; height: 20px;   /* 掛在右上角外緣，不蓋到文字 */ display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 13px; opacity: 0; }
-.day.is-claimed .day-stamp { opacity: 1; }
-.day.is-chest { border-style: dashed; }
+.day.is-claimed .day-amount, .day.is-claimed .day-label { opacity: .45; }
+.day.is-claimed .day.is-chest { border-style: dashed; }
 
 .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
 .btn[aria-disabled="true"] { opacity: .5; cursor: default; }

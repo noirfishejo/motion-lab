@@ -139,6 +139,8 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
   .site-nav{display:none}
   .menu-toggle{display:grid;color:var(--text)}
 }
+/* 很窄、又有滑鼠的視窗：右邊最多 6 顆按鈕（搜尋、管理、語言、游標、配色、選單）＋左邊側欄開關，改成 40px 寬才放得下（高度仍是整個頁首，可以點的範圍夠大） */
+@media (max-width:419px){.site-header .header-end .icon-toggle{width:40px}}
 /* 寬度夠、但選單文字放不下時（例如較長的語系、右邊按鈕比較多）：header.js 在 <html> 加 nav-compact，改用漢堡選單
    尺規選單只是藏起來（visibility），仍然佔著位置：header.js 才量得到每一格的寬度，判斷什麼時候放得下、可以換回來 */
 html.nav-compact .site-nav{visibility:hidden}

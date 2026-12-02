@@ -8,8 +8,8 @@
     "en": "Daily check-in"
   },
   "summary": {
-    "zh-TW": "七天簽到卡：按「Check in」後今天那一格蓋章打勾、連續簽到的進度條補上一格，六枚金幣從那一格沿著各自的弧線飛到右上角的餘額，每落地一枚餘額框就彈一下，數字往上數到 +20。第七天是大獎。按 Reset 可以重來。示範會自動簽到一次。",
-    "en": "A seven-day check-in card: “Check in” stamps today’s tile, extends the streak bar by one, and sends six coins along their own arcs to the balance in the corner — the balance box bumps as each lands while the number counts up by 20. Day seven is a bonus chest. Reset to replay. The demo checks in once."
+    "zh-TW": "七天簽到卡：按「Check in」後今天那一格的金幣換成一個勾（像蓋章壓下去；領過的天數都是勾，畫面上只留今天這一個重點色）、連續簽到的進度條補上一格，六枚金幣從那一格沿著各自的弧線飛到右上角的餘額，每落地一枚餘額框就彈一下，數字往上數到 +20。第七天是大獎。按 Reset 可以重來。示範會自動簽到一次。",
+    "en": "A seven-day check-in card: “Check in” swaps today’s coin for a stamped check (claimed days all show a check, so today’s tile stays the only accent), extends the streak bar by one, and sends six coins along their own arcs to the balance in the corner — the balance box bumps as each lands while the number counts up by 20. Day seven is a bonus chest. Reset to replay. The demo checks in once."
   },
   "topic": "feedback",
   "tech": "MotionPath",
@@ -46,10 +46,10 @@
       }
     },
     {
-      "code": "fromTo(stamp, { scale: 1.6, opacity: 0 }, { scale: 1, ease: 'back.out(2.5)' })",
+      "code": "coin → scale 0.4 · check: fromTo({ scale: 1.6 }, { scale: 1, ease: 'back.out(2.5)' })",
       "text": {
-        "zh-TW": "蓋章：勾從 1.6 倍蓋下來，back.out 一點點過頭再回來，像真的印章壓下去；格子同時從 0.94 倍彈回。這是少數適合用 back.out 的地方——它在表達「蓋下去」的物理感，不是一般的進場。",
-        "en": "The stamp drops from 1.6× with back.out overshooting slightly, like a real rubber stamp, while the tile springs back from 0.94. One of the few right places for back.out — it conveys pressing down, not a generic entrance."
+        "zh-TW": "領過的天數把金幣換成勾，而不是在角落多加一個強調色的勾章：畫面上的重點色只留給「今天」那一格。簽到時金幣縮掉，勾從 1.6 倍蓋下來，back.out 一點點過頭再回來，像真的印章壓下去；格子同時從 0.94 倍彈回。這是少數適合用 back.out 的地方——它在表達「蓋下去」的物理感。",
+        "en": "Claimed days swap their coin for a check instead of adding an accent stamp in the corner, so the only accent left is today’s tile. On check-in the coin shrinks away and the check drops from 1.6× with back.out overshooting slightly, like a rubber stamp, while the tile springs back from 0.94 — one of the few right places for back.out."
       }
     },
     {

@@ -331,7 +331,8 @@ function setupCommand(header) {
     cmd.setItems([
       { title: t('cmd.pages'), items: [page('home', 'index.html', ph('house')), page('works', 'works.html', ph('squares-four')), page('guide', 'guide.html', ph('book-open')), page('kit', 'kit.html', ph('package')), page('lab', 'ease.html', ph('wave-sine'))] },
       { title: t('cmd.works'), items: WORKS.map(w => ({ label: pick(w.title), href: `work.html?id=${w.id}`, icon: ph('play-circle'), hint: w.tech, keywords: searchText(w, t(`topic.${w.topic}`)) })) },
-      { title: t('cmd.kit'), items: KIT.map(k => ({ label: pick(k.name), href: `kit.html?c=${k.id}`, icon: ph('cube'), keywords: `${k.name['zh-TW']} ${k.name.en} ${k.id}` })) },
+      // 元件用英文名稱（和元件包一致），中文、別名、互動方式都搜得到
+      { title: t('cmd.kit'), items: KIT.map(k => ({ label: k.name.en, href: `kit.html?c=${k.id}`, icon: ph('cube'), hint: lang === 'zh-TW' ? k.name['zh-TW'] : '', keywords: `${k.name['zh-TW']} ${k.name.en} ${k.id} ${k.aka || ''} ${(k.ix || []).join(' ')}` })) },
       { title: t('cmd.actions'), items: [
         { label: t('cmd.theme'), value: 'theme', icon: ph('circle-half'), keywords: 'theme dark light 亮色 深色 配色' },
         { label: t('cmd.lang'), value: 'lang', icon: ph('translate'), keywords: 'language english 中文 語言' }
