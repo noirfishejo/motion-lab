@@ -1,0 +1,87 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-ink: #FFFFFF;
+  --accent-fg: #6E83FF;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+
+.app { width: min(100%, 460px); padding: 32px 16px; display: grid; gap: 12px; }
+.card { display: grid; justify-items: start; gap: 14px; padding: 20px; background: var(--surface); border: 1px solid var(--line); }
+.tag { font: 400 12px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* ── 共同做法：上層（*-ink）蓋在底層上面，位置、字級完全一樣；藍底白字，用 clip-path 決定露出多少 ──
+   clip-path 不直接補間字串：補間 CSS 變數（--p、--l、--r…），由 calc 算出 inset（瀏覽器會把 inset 的起點簡寫，GSAP 對不上） */
+
+/* 1. 進度條：--p 從 0 到 1，藍色從左邊長出來，蓋到的字變白 */
+.bar { position: relative; width: 100%; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-strong); background: var(--bg); }
+.bar-text { font: 400 14px/1 "JetBrains Mono", monospace; color: var(--text); white-space: nowrap; }
+.bar-ink { --p: 0; position: absolute; inset: 0; display: grid; place-items: center; background: var(--accent); clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0); }
+.bar-ink .bar-text { color: var(--accent-ink); }
+.pct { font-variant-numeric: tabular-nums; }
+.link { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; font-size: 13px; color: var(--muted); cursor: pointer; }
+.link:hover { color: var(--text); }
+.link:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 3px; }
+
+/* 2. 分段控制（選擇器只寫 label span、.seg-ink > span：.seg-ink 本身也是 span，寫 .seg span 會連它一起套到）：上層四個字的版面和底層一模一樣；--l、--r 是露出範圍的左右邊（px），滑到哪一格就露出哪一格 */
+.seg { position: relative; display: inline-flex; padding: 3px; border: 1px solid var(--line-strong); background: var(--bg); }
+.seg label { display: block; cursor: pointer; }
+.seg input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.seg label span, .seg-ink > span { display: block; height: 36px; padding: 0 18px; font-size: 14px; line-height: 36px; color: var(--muted); }
+.seg label:hover span { color: var(--text); }
+.seg:has(input:focus-visible) { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.seg-ink {
+  --l: 0; --r: 0;
+  position: absolute; inset: 3px; display: flex; background: var(--accent); pointer-events: none;
+  clip-path: inset(0 calc(100% - var(--r) * 1px) 0 calc(var(--l) * 1px));
+}
+.seg-ink > span { color: var(--accent-ink); }
+
+/* 3. 按鈕滑過：--a、--b 是露出範圍的左右邊（0～1）。進來：右邊從 0 推到 1（從左擦進來）；離開：左邊也推到 1（往右擦出去） */
+.wipe { position: relative; height: 48px; padding: 0 22px; border: 1px solid var(--line-strong); background: none; cursor: pointer; }
+.wipe-text { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; white-space: nowrap; }
+.wipe-text i { font-size: 18px; }
+.wipe-ink {
+  --a: 0; --b: 0;
+  position: absolute; inset: -1px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink);
+  clip-path: inset(0 calc((1 - var(--b)) * 100%) 0 calc(var(--a) * 100%));
+}
+.wipe:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 3px; }

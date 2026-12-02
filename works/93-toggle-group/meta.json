@@ -14,7 +14,7 @@
   "topic": "forms",
   "tech": "Tween",
   "tags": [
-    "scaleY",
+    "clip-path",
     "Flip",
     "aria-pressed",
     "role=\"toolbar\""
@@ -33,15 +33,15 @@
     {
       "code": "gap: 1px + .tg-bridge",
       "text": {
-        "zh-TW": "按鈕之間留 1px 縫，縫露出組的底色當分隔線。每顆按鈕左邊有一條 1px 的「橋」，左右兩顆都選中時橋也塗滿，底色就連成一塊；不用量位置、不用合併元素。",
-        "en": "A 1px gap between buttons shows the group background as a divider. Each button has a 1px “bridge” on its left that fills when both neighbours are on, so the fills join into one block — no measuring, no merging elements."
+        "zh-TW": "按鈕之間留 1px 縫，縫露出組的底色當分隔線。每顆按鈕左邊有一條「橋」，左右兩顆都選中時橋也塗滿，底色就連成一塊；橋中間留一條淡淡的線，連在一起時還分得出是哪幾顆。",
+        "en": "A 1px gap between buttons shows the group background as a divider. Each button has a “bridge” on its left that fills when both neighbours are on, so the fills join into one block — with a faint line kept in the middle so you can still tell the buttons apart."
       }
     },
     {
-      "code": "scaleY: 0 → 1（expo.out）／→ 0（power2.in）",
+      "code": "clipPath: inset(50% 0%) → inset(0%)",
       "text": {
-        "zh-TW": "底色從中線往上下長出 0.4 秒，收起 0.15 秒。只動 scaleY，而且只補間「狀態有變」的那幾顆，不會整排一起重播。",
-        "en": "The fill grows out from the middle in 0.4s and shrinks in 0.15s. Only scaleY moves, and only the buttons whose state changed are animated — the rest of the row stays still."
+        "zh-TW": "底色從中線往上下打開 0.4 秒 expo.out，收起 0.15 秒 power2.in。底色裡放一份白色的圖示，跟著同一個 clip-path 露出來：圖示被藍色蓋到哪就反白到哪，不是一下子換色。用 clip-path 而不是 scaleY，裡面的圖示才不會被壓扁。",
+        "en": "The fill opens from the middle in 0.4s expo.out and closes in 0.15s power2.in. A white copy of the icon sits inside the fill and is revealed by the same clip-path, so the icon inverts exactly where the blue covers it instead of switching colour at once. clip-path rather than scaleY keeps that inner icon from squashing."
       }
     },
     {

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Text invert as the fill passes</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 三種「文字被底色蓋到哪、就反白到哪」：每個元件都放兩層一樣的內容
+       底層：一般顏色；上層：藍底白字，用 clip-path 只露出「底色該在的範圍」→ 底色移動時，文字顏色跟著邊界一起換 -->
+  <main class="app">
+    <section class="card">
+      <p class="tag">Progress</p>
+      <div class="bar" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="bar-text">Uploading <span class="pct">0%</span></span>
+        <span class="bar-ink" aria-hidden="true"><span class="bar-text">Uploading <span class="pct">0%</span></span></span>
+      </div>
+      <button class="link" type="button" id="restart"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i>Upload again</button>
+    </section>
+
+    <section class="card">
+      <p class="tag">Segmented</p>
+      <div class="seg" role="radiogroup" aria-label="Range">
+        <label><input type="radio" name="range" value="day" checked><span>Day</span></label>
+        <label><input type="radio" name="range" value="week"><span>Week</span></label>
+        <label><input type="radio" name="range" value="month"><span>Month</span></label>
+        <label><input type="radio" name="range" value="year"><span>Year</span></label>
+        <!-- 上層：同樣四個字，藍底白字；clip-path 只露出選中那一格 → 它本身就是那塊滑動的藍色底 -->
+        <span class="seg-ink" aria-hidden="true"><span>Day</span><span>Week</span><span>Month</span><span>Year</span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="tag">Hover</p>
+      <button class="wipe" type="button">
+        <span class="wipe-text">Get started<i class="ph-light ph-arrow-right" aria-hidden="true"></i></span>
+        <span class="wipe-ink" aria-hidden="true"><span class="wipe-text">Get started<i class="ph-light ph-arrow-right"></i></span></span>
+      </button>
+    </section>
+  </main>
+
+  <!-- GSAP 核心。需要外掛時，在下面多加一行，例如：
+       <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script> -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
