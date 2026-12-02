@@ -1,0 +1,32 @@
+.k-pop-demo { width: min(420px, 100%); display: grid; justify-items: start; gap: 28px; }
+.k-pop-line { font-size: 15px; color: var(--muted); }
+.k-pop-user { color: var(--accent-fg); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent-fg) 40%, transparent); text-underline-offset: 3px; }
+.k-pop-user:hover { text-decoration-color: currentColor; }
+.k-pop-btn {
+  height: 40px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line-strong); font-size: 14px; transition: border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.k-pop-btn:hover, .k-pop-btn[aria-expanded="true"] { border-color: var(--text); }
+.k-pop-btn i { font-size: 18px; }
+.k-pop-btn-solid { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.k-pop-btn-solid:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
+
+/* 浮層本體：程式把它搬到 body 最外層，fixed 在視窗上，位置用 x、y 放；scale 讓它從觸發點那一側長出來 */
+.k-pop { position: fixed; left: 0; top: 0; z-index: 30; display: none; background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); }
+.k-pop.is-open { display: block; }
+.k-pop:focus { outline: none; }
+
+/* 名片（Hover card） */
+.k-pop-card.is-open { display: flex; gap: 14px; width: min(300px, calc(100vw - 16px)); padding: 16px; }
+.k-pop-avatar { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: var(--surface-2); color: var(--text); font-weight: 500; } /* 假頭像：全站統一的 --surface-2 */
+.k-pop-body { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.k-pop-body strong { font-size: 15px; font-weight: 500; color: var(--text); }
+.k-pop-meta { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font: 400 12px/1 var(--font-mono); }
+
+/* 點擊浮層（Popover） */
+.k-pop-panel.is-open { display: grid; gap: 12px; width: min(280px, calc(100vw - 16px)); padding: 16px; }
+.k-pop-title { font-size: 15px; font-weight: 500; }
+.k-pop-field { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
+.k-pop-field input { height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); background: var(--bg); font: 400 13px/1 var(--font-mono); outline: none; }
+.k-pop-field input:focus-visible { border-color: var(--accent-fg); }
+.k-pop-panel .k-pop-btn { justify-self: end; }

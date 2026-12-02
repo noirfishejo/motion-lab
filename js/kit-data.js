@@ -309,6 +309,33 @@ export const KIT = [
     }
   },
   {
+    id: 'popover', height: 540,
+    topic: 'overlays',
+    name: L('浮層與名片', 'Popover & hover card'),
+    text: L('從觸發元素那一側長出來，放不下就翻到另一邊；點擊打開的浮層放操作，滑過才出現的名片放補充資訊。', 'Grows out of its trigger and flips when there’s no room; click popovers hold actions, hover cards hold extra context.'),
+    from: ['82-popover', '67-context-menu'],
+    rules: {
+      use: [
+        L('浮層：和某個按鈕有關、一兩個步驟就做完的小操作（分享、篩選、快速設定）。', 'Popover: small tasks tied to one button that finish in a step or two (share, filter, quick settings).'),
+        L('名片：滑過人名、連結時的補充資訊（頭像、職稱、簡介）；拿掉它也不影響操作。', 'Hover card: extra context on names or links (avatar, role, bio) that nothing depends on.'),
+        L('用強調色的字標出「可以滑過看更多」的觸發元素（底線＋ --accent-fg）。', 'Mark hover-card triggers so people know there’s more (underline plus --accent-fg).')
+      ],
+      avoid: [
+        L('名片裡不要放唯一的操作或重要資訊：觸控裝置沒有「滑過」，看不到。', 'No essential actions or information in a hover card — touch devices can’t hover.'),
+        L('不要一滑過就馬上出現：停 0.5 秒才開，只是經過的游標不會一直閃出卡片。', 'Don’t open on the first frame of hover: wait 0.5s so a passing pointer doesn’t flash cards.'),
+        L('內容多到要捲動、或要好幾步才做完，改用彈窗或抽屜。', 'If it needs scrolling or several steps, use a modal or sheet instead.')
+      ],
+      motion: [
+        L('打開 0.3 秒 expo 快出：scale 0.96 → 1、從觸發元素那一側位移 6px 淡入，transform-origin 對準觸發元素的中線；關閉 0.15 秒 power2.in。', 'Opens in 0.3s expo out: scale 0.96 → 1 and a 6px drift away from the trigger, transform-origin on the trigger’s centre line; closes in 0.15s power2.in.'),
+        L('名片離開 0.25 秒才收：游標從觸發元素移到卡片上的那一段空隙，不會先把卡片關掉。', 'Hover cards wait 0.25s before closing, so crossing the gap from trigger to card doesn’t close it.')
+      ],
+      a11y: [
+        L('浮層：按鈕有 aria-haspopup="dialog"、aria-expanded、aria-controls；鍵盤打開時焦點進到浮層裡，Esc 關閉並回到按鈕。', 'Popover: the button has aria-haspopup="dialog", aria-expanded and aria-controls; keyboard opening moves focus inside, Esc closes back to the button.'),
+        L('名片：觸發元素用 aria-describedby 指向它，鍵盤聚焦時立刻顯示，焦點不移進卡片。', 'Hover card: the trigger points to it with aria-describedby; it shows on keyboard focus without taking focus.')
+      ]
+    }
+  },
+  {
     id: 'command', height: 480,
     topic: 'overlays',
     name: L('指令面板', 'Command palette'),

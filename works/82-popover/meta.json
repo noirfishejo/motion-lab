@@ -1,0 +1,63 @@
+{
+  "title": {
+    "zh-TW": "浮層與名片從觸發點長出、靠邊翻轉",
+    "en": "Popover and hover card growing from the trigger"
+  },
+  "short": {
+    "zh-TW": "浮層與名片",
+    "en": "Popover"
+  },
+  "summary": {
+    "zh-TW": "活動紀錄裡的人名滑過停 0.5 秒出現名片，移到名片上不會關；右上角的 Share 點擊打開浮層，對齊按鈕右緣、夾在畫面裡。兩種都從觸發元素的中線長出來，下面放不下就翻到上面。鍵盤聚焦人名立刻顯示名片，Esc 關閉浮層並回到按鈕。示範會依序打開兩張名片，再打開分享浮層。",
+    "en": "Pause on a name in the activity feed for half a second and a hover card appears, staying open as you move onto it; the Share button opens a popover aligned to its right edge and kept inside the viewport. Both grow out of the trigger’s centre line and flip above when there’s no room below. Focusing a name shows its card, and Esc closes the popover back to its button. The demo opens two cards, then the share popover."
+  },
+  "topic": "overlays",
+  "tech": "Tween",
+  "tags": [
+    "transformOrigin",
+    "collision flip",
+    "hover intent",
+    "aria-describedby",
+    "aria-expanded"
+  ],
+  "date": "2026-12-02",
+  "thumb": ".app",
+  "thumbAt": 1.2,
+  "useCases": [
+    "saas",
+    "content",
+    "app"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "transformOrigin: `${ox}px ${side === 'bottom' ? 0 : h}px`",
+      "text": {
+        "zh-TW": "transform-origin 對準觸發元素的中線（夾在浮層裡）：浮層對齊按鈕右緣、或被夾在畫面裡時，仍然像是從按鈕「長」出來；翻到上面時改從下緣長出來，位移方向也跟著反過來。",
+        "en": "transform-origin sits on the trigger’s centre line (clamped into the panel), so even when the popover aligns to the button’s right edge or gets clamped into the viewport it still grows out of the button; flipped above, it grows from its bottom edge and drifts the other way."
+      }
+    },
+    {
+      "code": "later(open, HOVER_OPEN) · later(close, HOVER_CLOSE)",
+      "text": {
+        "zh-TW": "名片要「停一下才開、離開等一下才收」：0.5 秒的延遲讓只是經過的游標不會一直閃出卡片；0.25 秒讓游標從人名移到卡片中間那 8px 空隙時不會先關掉。觸發元素和名片都掛 pointerenter／leave，兩者之間來回都算還在。",
+        "en": "Hover cards need intent: a 0.5s delay so a passing pointer doesn’t flash cards, and 0.25s before closing so crossing the 8px gap to the card doesn’t close it. Both the trigger and the card listen to pointerenter/leave, so moving between them counts as staying."
+      }
+    },
+    {
+      "code": "document.body.append(pop)",
+      "text": {
+        "zh-TW": "浮層搬到 body 最外層、position: fixed：放在有 overflow: hidden 或 transform 的容器裡也不會被切掉或帶跑。代價是要自己量位置，所以捲動、改視窗大小時重新 place()；不直接關掉，正在看的東西不該突然不見。",
+        "en": "The panel moves to the end of body with position: fixed, so overflow: hidden or transformed ancestors can’t clip or offset it. The cost is measuring ourselves, so place() runs again on scroll and resize — it repositions rather than closing, because what you’re reading shouldn’t vanish."
+      }
+    },
+    {
+      "code": "open({ focus: e.detail === 0 })",
+      "text": {
+        "zh-TW": "click 事件的 detail 是點擊次數，用鍵盤按的是 0：鍵盤打開時焦點直接進到浮層裡的第一個欄位，滑鼠打開時不搶焦點。名片相反，焦點永遠留在人名上，用 aria-describedby 讓讀屏唸出名片內容。",
+        "en": "A click’s detail is the click count and 0 means the keyboard: keyboard opening moves focus into the popover’s first field, mouse opening leaves focus alone. Hover cards are the opposite — focus stays on the name and aria-describedby lets screen readers read the card."
+      }
+    }
+  ]
+}

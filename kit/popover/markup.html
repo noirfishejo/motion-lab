@@ -1,0 +1,32 @@
+<!-- data-k-popover：載入後自動初始化；裡面的 [data-k-trigger] 打開 .k-pop（浮層會被搬到 body 最外層，不會被 overflow 切掉）
+     data-hover：滑過才打開的名片（Hover card），停 0.5 秒才出現、離開 0.25 秒才收；沒寫就是點擊打開的浮層（Popover）
+     data-side="bottom|top"：優先放哪一邊（放不下自動翻到另一邊）；data-align="start|center|end"：和觸發元素的哪一邊對齊 -->
+<div class="k-pop-demo">
+  <p class="k-pop-line">
+    Reviewed by
+    <span data-k-popover data-hover data-align="start">
+      <a class="k-pop-user" href="#maya" data-k-trigger>@maya</a>
+      <span class="k-pop k-pop-card">
+        <span class="k-pop-avatar" aria-hidden="true">M</span>
+        <span class="k-pop-body">
+          <strong>Maya Chen</strong>
+          <span>Product designer · Taipei</span>
+          <span class="k-pop-meta"><i class="ph-light ph-calendar-blank" aria-hidden="true"></i>Joined March 2024</span>
+        </span>
+      </span>
+    </span>
+    yesterday.
+  </p>
+
+  <div data-k-popover data-align="end">
+    <button class="k-pop-btn" type="button" data-k-trigger><i class="ph-light ph-share-network" aria-hidden="true"></i>Share</button>
+    <div class="k-pop k-pop-panel" role="dialog" aria-label="Share">
+      <p class="k-pop-title">Share this file</p>
+      <label class="k-pop-field">
+        <span>Link</span>
+        <input type="text" value="motionlab.dev/f/spring" readonly>
+      </label>
+      <button class="k-pop-btn k-pop-btn-solid" type="button" data-k-close>Done</button>
+    </div>
+  </div>
+</div>
