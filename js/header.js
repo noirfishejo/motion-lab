@@ -130,6 +130,32 @@ function setupMenu(header, label, cur, reduce) {
     <li><a href="${n.href}"${cur(n)}><span class="menu-mask"><span class="menu-text">${label(n)}</span></span><span class="menu-mask"><span class="menu-side"><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></span></span></a></li>`).join('')}</ol>`;
   header.after(panel);
 
+  // 手機：語言和配色收進選單底部（頁首只留搜尋和選單）；按下去轉交給頁首原本的按鈕處理
+  const settings = document.createElement('div');
+  settings.className = 'menu-settings';
+  settings.setAttribute('data-lenis-prevent', '');
+  const seg = (name, options) => `
+    <div class="menu-setting" role="group" aria-label="${t(`menu.${name}`)}">
+      <span class="menu-setting-label" aria-hidden="true">${t(`menu.${name}`)}</span>
+      <span class="menu-seg">${options.map(o => `<button type="button" data-${name}="${o.value}"${o.lang ? ` lang="${o.lang}"` : ''} aria-pressed="false">${o.label}</button>`).join('')}</span>
+    </div>`;
+  settings.innerHTML = seg('lang', [{ value: 'zh-TW', label: '中文', lang: 'zh-Hant' }, { value: 'en', label: 'English', lang: 'en' }])
+    + seg('theme', [{ value: 'dark', label: t('menu.dark') }, { value: 'light', label: t('menu.light') }]);
+  panel.append(settings);
+  const syncSettings = () => {
+    const light = document.documentElement.dataset.theme === 'light';
+    settings.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    settings.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.theme === 'light') === light)));
+  };
+  syncSettings();
+  document.addEventListener('themechange', syncSettings); // 切換配色、系統配色改變時都會觸發
+  settings.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.getAttribute('aria-pressed') === 'true') return;
+    if (b.dataset.lang) setLang(b.dataset.lang);
+    else document.getElementById('themeToggle')?.click();
+  });
+
   const [l1, l2, l3] = btn.querySelectorAll('.menu-lines span');
   const texts = panel.querySelectorAll('.menu-text, .menu-side');
   // 一條暫停的時間軸：打開 play、關閉 reverse（中途再按會從目前的位置倒回去）
@@ -139,7 +165,8 @@ function setupMenu(header, label, cur, reduce) {
     .to(l3, { y: -5, rotation: -45, duration: 0.4 }, 0)
     .to(l2, { scaleX: 0, duration: 0.2 }, 0)
     .fromTo(panel, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.6 }, 0)
-    .fromTo(texts, { yPercent: 110 }, { yPercent: 0, duration: 0.6, stagger: 0.04 }, 0.1) : null;
+    .fromTo(texts, { yPercent: 110 }, { yPercent: 0, duration: 0.6, stagger: 0.04 }, 0.1)
+    .fromTo(settings, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6 }, 0.3) : null;
 
   const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
   const open = () => {
