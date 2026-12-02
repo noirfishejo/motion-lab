@@ -1,0 +1,19 @@
+<!-- data-k-alert-dialog：載入後自動初始化；data-k-open 的按鈕打開，data-k-cancel 取消，data-k-confirm 確認
+     data-confirm-text="DELETE"：要打這個字才能確認（不寫就不用打字）；確認後呼叫 onConfirm（可以回傳 Promise，轉圈等它） -->
+<div data-k-alert-dialog data-confirm-text="DELETE">
+  <button class="k-ad-trigger" type="button" data-k-open><i class="ph-light ph-trash" aria-hidden="true"></i>Delete project</button>
+  <dialog class="k-ad">
+    <div class="k-ad-scrim"></div>
+    <div class="k-ad-panel">
+      <span class="k-ad-badge" aria-hidden="true"><i class="ph-light ph-warning"></i></span>
+      <h2 class="k-ad-title">Delete “Spring campaign”?</h2>
+      <p class="k-ad-text">This can’t be undone. Type <strong>DELETE</strong> to confirm.</p>
+      <input class="k-ad-input" type="text" autocomplete="off" spellcheck="false" aria-label="Type DELETE to confirm">
+      <div class="k-ad-actions">
+        <button class="k-ad-btn" type="button" data-k-cancel autofocus>Cancel</button>
+        <button class="k-ad-btn k-ad-btn-danger" type="button" data-k-confirm><span class="k-ad-label">Delete</span><i class="ph-light ph-spinner k-ad-spinner" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </dialog>
+  <p class="k-ad-status" aria-live="polite"></p>
+</div>

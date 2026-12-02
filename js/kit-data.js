@@ -309,6 +309,32 @@ export const KIT = [
     }
   },
   {
+    id: 'alert-dialog', height: 460,
+    topic: 'overlays',
+    name: L('警示對話框', 'Alert dialog'),
+    text: L('破壞性動作的確認：一定要選一個，點背景不會關、面板彈一下；焦點預設在取消，可以要求打字確認。', 'Confirms destructive actions: a choice is required, so the backdrop only nudges the panel; focus starts on Cancel and you can require typed confirmation.'),
+    from: ['83-alert-dialog', '16-modal-sheet'],
+    rules: {
+      use: [
+        L('刪除、覆蓋、送出付款這類做了就回不去的動作。', 'Deleting, overwriting, paying — actions you can’t take back.'),
+        L('影響很大的（整個專案、很多人）再加「打字確認」；一般的刪除兩顆按鈕就好。', 'Add typed confirmation only for big blasts (whole projects, many people); ordinary deletes need just two buttons.'),
+        L('做完給「復原」比多問一次更好：能復原的動作不需要警示對話框。', 'Undo beats asking twice: anything undoable doesn’t need an alert dialog.')
+      ],
+      avoid: [
+        L('不要點背景就關：等於讓人不選就走掉，結果不明。', 'Don’t close on backdrop click — leaving without choosing leaves the outcome unclear.'),
+        L('確認鈕不要寫「確定」：寫出動作本身（刪除、覆蓋），用狀態色的外框和字。', 'Don’t label it “OK”: name the action (Delete, Overwrite) in the status colour.')
+      ],
+      motion: [
+        L('打開 0.4 秒 expo 快出：面板從下方 16px、0.96 倍浮上來，背景 0.2 秒淡入；關閉 0.2 秒 power2.in。', 'Opens in 0.4s expo out from 16px below at 0.96, backdrop fading in 0.2s; closes in 0.2s power2.in.'),
+        L('點背景：面板從 1.03 倍彈回（0.5 秒 expo 快出）；沒打對字：輸入框晃一下（keyframes 五段、0.35 秒、ease none）。', 'Backdrop click: the panel springs back from 1.03 (0.5s expo out); wrong text: the input shakes (five keyframes, 0.35s, ease none).')
+      ],
+      a11y: [
+        L('role="alertdialog"，aria-labelledby／describedby 連到標題和說明；焦點預設在取消，Esc＝取消，Tab 鎖在對話框裡。', 'role="alertdialog" labelled and described by its title and text; focus starts on Cancel, Esc cancels, Tab stays inside.'),
+        L('還不能按的確認鈕用 aria-disabled（不用 disabled），鍵盤和讀屏才找得到它；等待時加 aria-busy。', 'Use aria-disabled (not disabled) on the locked confirm button so keyboard and screen reader users can reach it; add aria-busy while waiting.')
+      ]
+    }
+  },
+  {
     id: 'popover', height: 540,
     topic: 'overlays',
     name: L('浮層與名片', 'Popover & hover card'),
