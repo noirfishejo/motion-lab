@@ -9,10 +9,10 @@ import { initI18n, t, pick } from './i18n.js';
 import { WORKS } from './works.js';
 import { KIT } from './kit-data.js';
 import { initHeader } from './header.js';
-import { initSmooth } from './smooth.js';
+import { initSmooth, scrollToY } from './smooth.js';
 import { initCursor, initTooltips, magnetic, pageReveal } from './interactions.js';
 import { initSideNav } from './side-nav.js';
-import { SECTIONS, START, REFS_INTRO, REFS, SYSTEM, CHANGES, PITFALLS_INTRO, PITFALLS, GUARDS, PROCESS } from './making-data.js';
+import { SECTIONS, TAKEAWAYS, START, REFS_INTRO, REFS, SYSTEM, CHANGES, PITFALLS_INTRO, PITFALLS, GUARDS, PROCESS } from './making-data.js';
 
 await initI18n();
 document.title = `${t('making.title')}${t('site.titleSep')}Motion Lab`;
@@ -53,7 +53,23 @@ const SWATCHES = ['--bg', '--surface', '--line', '--muted', '--text', '--accent'
 // 對比組合：[前景, 背景]
 const PAIRS = [['--accent', '--bg'], ['--accent-fg', '--bg'], ['--accent-ink', '--accent']];
 
+// 可展開的一列（改版紀錄、踩過的坑共用）：<details>，高度補間由下面的 setupFolds 處理
+const fold = (head, body) => `
+  <details class="mk-fold">
+    <summary>${head}<i class="ph-light ph-caret-down mk-caret" aria-hidden="true"></i></summary>
+    <div class="mk-fold-body"><div class="mk-fold-inner">${body}</div></div>
+  </details>`;
+const foldAll = () => `<div class="mk-fold-tools"><button class="btn btn-ghost btn-sm" type="button" data-fold-all></button></div>`;
+
 const RENDER = {
+  takeaways: () => `
+    <ul class="mk-takeaways">${TAKEAWAYS.map(k => `
+      <li>
+        <h3>${esc(pick(k.title))}</h3>
+        <p>${esc(pick(k.text))}</p>
+        <a class="mk-more" href="#${k.to}" data-jump="${k.to}">${t('making.seeMore')}<i class="ph-light ph-arrow-down" aria-hidden="true"></i></a>
+      </li>`).join('')}</ul>`,
+
   start: () => `
     <div class="mk-start">
       <div class="mk-prose">${START.map(p => `<p>${esc(pick(p))}</p>`).join('')}</div>
@@ -113,33 +129,28 @@ const RENDER = {
   },
 
   changes: () => `
+    ${foldAll()}
     <div class="mk-timeline-wrap">
       <span class="mk-line" aria-hidden="true"><span class="mk-line-fill"></span></span>
       <ol class="mk-timeline">
       ${CHANGES.map(c => `
       <li>
         <time datetime="${c.date}">${c.date.replaceAll('-', '.')}</time>
-        <h3>${esc(pick(c.title))}</h3>
-        <p>${rich(pick(c.why))}</p>
-        ${examples(c.ex)}
+        ${fold(`<h3>${esc(pick(c.title))}</h3>`, `<p>${rich(pick(c.why))}</p>${examples(c.ex)}`)}
       </li>`).join('')}
       </ol>
     </div>`,
 
   pitfalls: () => `
     <p class="mk-intro">${esc(pick(PITFALLS_INTRO))}</p>
-    <div class="mk-table-wrap">
-      <table class="mk-table">
-        <thead><tr><th scope="col">${t('making.problem')}</th><th scope="col">${t('making.cause')}</th><th scope="col">${t('making.fix')}</th><th scope="col">${t('making.guard')}</th></tr></thead>
-        <tbody>${PITFALLS.map(p => `
-          <tr>
-            <th scope="row" data-label="${esc(t('making.problem'))}"><h3>${esc(pick(p.title))}</h3><span>${rich(pick(p.problem))}</span>${examples(p.ex)}</th>
-            <td data-label="${esc(t('making.cause'))}">${rich(pick(p.cause))}</td>
-            <td data-label="${esc(t('making.fix'))}">${rich(pick(p.fix))}</td>
-            <td data-label="${esc(t('making.guard'))}">${rich(pick(p.guard))}</td>
-          </tr>`).join('')}</tbody>
-      </table>
-    </div>
+    ${foldAll()}
+    <ul class="mk-pf">${PITFALLS.map(p => `
+      <li>${fold(`<span class="mk-pf-head"><h3>${esc(pick(p.title))}</h3><span class="mk-pf-problem">${rich(pick(p.problem))}</span></span>`, `
+        <dl class="mk-pf-cols">
+          <div><dt>${t('making.cause')}</dt><dd>${rich(pick(p.cause))}</dd></div>
+          <div><dt>${t('making.fix')}</dt><dd>${rich(pick(p.fix))}</dd></div>
+          <div><dt>${t('making.guard')}</dt><dd>${rich(pick(p.guard))}</dd></div>
+        </dl>${examples(p.ex)}`)}</li>`).join('')}</ul>
     <div class="mk-guards">
       <div class="row-text"><h3>${esc(pick(GUARDS.title))}</h3><p>${esc(pick(GUARDS.text))}</p></div>
       <ol class="mk-guard-list">${GUARDS.items.map(g => `<li><strong>${esc(pick(g.name))}</strong><span>${rich(pick(g.text))}</span></li>`).join('')}</ol>
@@ -171,6 +182,46 @@ const sideNav = initSideNav({
     }))
   }]
 });
+
+// ── 展開／收合：高度補間（減少動態時直接切換）；改了高度要讓 ScrollTrigger 重算位置 ──
+const refreshTriggers = () => window.ScrollTrigger?.refresh();
+function setFold(d, open, instant = false) {
+  const body = d.querySelector('.mk-fold-body');
+  d.classList.toggle('is-open', open);
+  if (hasGsap) gsap.killTweensOf(body);
+  if (instant || !hasGsap || reduce()) { d.open = open; body.style.height = ''; refreshTriggers(); return; }
+  if (open) {
+    d.open = true;
+    gsap.fromTo(body, { height: 0 }, { height: 'auto', duration: 0.5, ease: 'expo.out', onComplete: () => { body.style.height = ''; refreshTriggers(); } });
+  } else {
+    gsap.to(body, { height: 0, duration: 0.4, ease: 'expo.out', onComplete: () => { d.open = false; body.style.height = ''; refreshTriggers(); } });
+  }
+}
+document.querySelectorAll('.mk-fold').forEach(d => d.querySelector('summary').addEventListener('click', e => {
+  e.preventDefault(); // 開關改由 setFold 處理，才能先播高度再真的關掉
+  setFold(d, !d.classList.contains('is-open'));
+  syncFoldAll();
+}));
+// 「全部展開／全部收合」：每個區塊各一顆，目前全部展開時就變成「全部收合」
+function syncFoldAll() {
+  document.querySelectorAll('[data-fold-all]').forEach(b => {
+    const all = [...b.closest('.guide-section').querySelectorAll('.mk-fold')];
+    b.textContent = t(all.every(d => d.classList.contains('is-open')) ? 'making.collapseAll' : 'making.expandAll');
+  });
+}
+document.querySelectorAll('[data-fold-all]').forEach(b => b.addEventListener('click', () => {
+  const all = [...b.closest('.guide-section').querySelectorAll('.mk-fold')];
+  const open = !all.every(d => d.classList.contains('is-open'));
+  all.forEach(d => setFold(d, open));
+  syncFoldAll();
+}));
+syncFoldAll();
+// 「先看重點」的連結：平滑捲到那一節
+document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  const el = document.getElementById(a.dataset.jump);
+  if (el) scrollToY(el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h') || 56) - 16, { immediate: reduce() });
+}));
 pageReveal();
 
 // ── 設計系統：即時讀 token、算對比 ──

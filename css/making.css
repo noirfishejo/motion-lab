@@ -75,12 +75,11 @@
 .mk-timeline li::before{content:"";position:absolute;left:0;top:5px;width:11px;height:11px;border:1px solid var(--line-strong);background:var(--bg)}
 .mk-timeline li.is-past::before{border-color:var(--accent-fg);background:var(--accent-fg)}
 .mk-timeline time{font:400 12px/1.4 var(--font-mono);color:var(--muted)}
-.mk-timeline p{max-width:62ch}
-.mk-timeline .ex{margin-top:2px}
+.mk-timeline h3{font-size:var(--fs-body,16px)}
+.mk-timeline .mk-fold-inner p{max-width:62ch}
 @media (min-width:1024px){
-  .mk-timeline li{grid-template-columns:96px minmax(0,1fr);column-gap:24px;row-gap:6px}
-  .mk-timeline time{grid-row:1/4;padding-top:3px}
-  .mk-timeline h3,.mk-timeline p,.mk-timeline .ex{grid-column:2}
+  .mk-timeline li{grid-template-columns:96px minmax(0,1fr);column-gap:24px}
+  .mk-timeline time{padding-top:3px}
 }
 
 /* ── 用程式碼做設計 ── */
@@ -96,23 +95,35 @@
 
 /* ── 參考與延伸、踩過的坑：共用的「小標＋內容」清單 ── */
 .mk-intro{max-width:62ch}
-/* 踩過的坑：表格（每條同樣四個欄位，方便橫向比較）；窄螢幕每一列疊成帶小標的區塊 */
-.mk-table{width:100%;border-collapse:collapse;margin-top:8px}
-.mk-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.mk-table tr{display:grid;gap:10px;padding:18px 0;border-top:1px solid var(--line)}
-.mk-table tbody tr:last-child{border-bottom:1px solid var(--line)}
-.mk-table th,.mk-table td{display:block;text-align:left;font-weight:400;color:var(--muted);line-height:1.7;font-size:var(--fs-small)}
-.mk-table th h3{font-size:var(--fs-body,16px);margin-bottom:4px}
-.mk-table th > span{display:block}
-.mk-table th .ex{margin-top:8px}
-.mk-table td::before{content:attr(data-label);display:block;margin-bottom:2px;font:400 var(--fs-label)/1.6 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-@media (min-width:1200px){
-  .mk-table thead{position:static;width:auto;height:auto;clip-path:none}
-  .mk-table thead tr{border-top:0;padding:0 0 10px}
-  .mk-table thead th{font:400 var(--fs-label)/1.6 var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
-  .mk-table tr{grid-template-columns:minmax(0,1.15fr) repeat(3,minmax(0,1fr));gap:24px}
-  .mk-table td::before{display:none}
-}
+/* ── 先看重點：五件事，每條一個標題＋一句話＋連到那一節 ── */
+.mk-takeaways{list-style:none;display:grid;border-top:1px solid var(--line)}
+.mk-takeaways li{display:grid;gap:6px;padding:18px 0;border-bottom:1px solid var(--line);max-width:68ch}
+.mk-takeaways h3{font-size:var(--fs-body,16px)}
+.mk-more{display:inline-flex;align-items:center;gap:6px;min-height:32px;justify-self:start;font:400 var(--fs-small)/1.4 var(--font-body);color:var(--accent-fg)}
+.mk-more i{font-size:14px;transition:transform var(--dur-fast) var(--ease-out)}
+.mk-more:hover i{transform:translateY(2px)}
+
+/* ── 可展開的一列（改版紀錄、踩過的坑）：標題一行，點開才看細節 ── */
+.mk-fold-tools{display:flex;justify-content:flex-end;margin-bottom:8px}
+.mk-fold summary{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-height:44px;cursor:pointer;list-style:none}
+.mk-fold summary::-webkit-details-marker{display:none}
+.mk-fold summary:focus-visible{outline:2px solid var(--accent-fg);outline-offset:4px}
+.mk-caret{flex:none;margin-top:3px;font-size:18px;color:var(--muted);transition:transform var(--dur-fast) var(--ease-out)}
+.mk-fold.is-open .mk-caret{transform:rotate(180deg)}
+.mk-fold summary:hover .mk-caret{color:var(--text)}
+.mk-fold-body{overflow:hidden}
+.mk-fold-inner{display:grid;gap:8px;padding:4px 0 8px}
+
+/* 踩過的坑：一條一列（標題＋問題一句），展開後橫向並排原因、處理、預防 */
+.mk-pf{list-style:none;border-top:1px solid var(--line)}
+.mk-pf > li{padding:12px 0;border-bottom:1px solid var(--line)}
+.mk-pf-head{display:grid;gap:4px;min-width:0}
+.mk-pf-head h3{font-size:var(--fs-body,16px)}
+.mk-pf-problem{color:var(--muted);font-size:var(--fs-small);line-height:1.6}
+.mk-pf-cols{display:grid;gap:14px;padding-top:8px}
+.mk-pf-cols dt{margin-bottom:2px;font:400 var(--fs-label)/1.6 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mk-pf-cols dd{color:var(--muted);line-height:1.7;font-size:var(--fs-small)}
+@media (min-width:1024px){.mk-pf-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
 .mk-guards{display:grid;gap:16px;padding-top:24px;border-top:1px solid var(--line)}
 .mk-guard-list{list-style:none;display:grid;gap:var(--grid-gap)}
 @media (min-width:834px){.mk-guard-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
