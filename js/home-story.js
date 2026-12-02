@@ -11,6 +11,7 @@ import { t, pick } from './i18n.js';
 import { WORKS, TOPICS } from './works.js';
 import { STATEMENT, METHOD, TOPICS_INTRO, LATEST, TOOLS } from './home-data.js';
 import { iconSlot, hydrateIcons, drawIcon, playMotion } from './icons.js';
+import { goLive, goStill } from './live-thumb.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const head = (title, id) => `<div class="story-head"><h2 id="${id}">${esc(pick(title))}</h2></div>`;
@@ -261,6 +262,13 @@ function initLatestCarousel(box) {
   const info = carousel.querySelector('.carousel-info');
   const idxEl = carousel.querySelector('.carousel-index');
   let current = -1;
+  // 滑鼠停在縮圖上 0.15 秒才放進真的練習（和作品頁的作品卡相同）；捲動中換張時也等停下來再載入
+  let hovering = false, liveTimer;
+  const liveSoon = () => { clearTimeout(liveTimer); liveTimer = setTimeout(() => { if (hovering) goLive(stage); }, 150); };
+  if (matchMedia('(hover: hover)').matches) {
+    stage.addEventListener('pointerenter', () => { hovering = true; liveSoon(); });
+    stage.addEventListener('pointerleave', () => { hovering = false; clearTimeout(liveTimer); goStill(stage); });
+  }
   const setCurrent = i => {
     if (i === current) return;
     current = i;
@@ -270,6 +278,11 @@ function initLatestCarousel(box) {
     carousel.querySelector('.carousel-summary').textContent = w.summary;
     carousel.querySelector('.carousel-open').href = w.href;
     stage.href = w.href;
+    // 縮圖滑過才播放：換到下一張時，正在播的練習換成新的那一個
+    stage.dataset.id = w.id;
+    const fit = WORKS.find(x => x.id === w.id)?.thumb;
+    if (fit) stage.dataset.fit = fit; else delete stage.dataset.fit;
+    if (hovering) { goStill(stage); liveSoon(); }
     gsap.fromTo(info.children, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: 'expo.out', overwrite: true });
   };
   setCurrent(0);
@@ -315,6 +328,9 @@ function initLatestCarousel(box) {
     trigger: sec, start: 'top top', end: () => `+=${slide() + innerHeight}`,
     pin: true, scrub: 0.6, invalidateOnRefresh: true,
     onRefresh: () => { measure(); },
+    // 捲出固定範圍：縮圖跟著離開畫面，正在播的練習拿掉（捲出畫面就不播）
+    onLeave: () => { hovering = false; goStill(stage); },
+    onLeaveBack: () => { hovering = false; goStill(stage); },
     onUpdate: self => render(toIndex(Math.min(1, self.progress * (slide() + innerHeight) / slide())))
   });
   // 鍵盤：Tab 到（畫面上藏起來的）卡片連結時，輪播捲到那一張

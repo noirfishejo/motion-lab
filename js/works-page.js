@@ -10,10 +10,8 @@ import { initCursor, initTooltips, magnetic, slidingIndicator, toast, afterSettl
 import { addClearButton, addSuggestions, renderEmpty, stopEmpty } from './search.js';
 import { getFavorites, isFavorite, toggleFavorite, exportZip } from './favorites.js';
 import { initSideNav } from './side-nav.js';
+import { goLive, goStill } from './live-thumb.js';
 
-// 縮圖構圖用的常數（見下方 fitThumb）。要放在所有 await 之前，否則縮圖載入時還讀不到
-const THUMB_VIEW = { w: 960, h: 600 };
-const FIT_W = 0.82, FIT_H = 0.72;
 let moveFilterLine = () => {}; // 篩選列的滑動底線（renderFilters 建立）
 // 篩選與排序的狀態（放在最上面：檔案一載入就會用到）
 let currentTopic = 'all';
@@ -146,43 +144,7 @@ function syncTabStop(container, selector, isCurrent) {
   items.forEach(b => { b.tabIndex = b === (focused || stop) ? 0 : -1; });
 }
 
-// ── 縮圖構圖 ─────────────────────────────────────
-// 作品用 THUMB_VIEW 的大小渲染，再量出「主要內容」的範圍，
-// 縮放到卡片的 FIT_W × FIT_H 安全框裡並置中。每張縮圖的留白比例因此一致。
-// 主要內容預設是 <main> 的直接子元素；作品資料裡的 thumb 可以指定別的選擇器。
-// （THUMB_VIEW、FIT_W、FIT_H 放在檔案最上面：縮圖在等字體載入時就會開始量尺寸）
-function fitThumb(thumb) {
-  const frame = thumb.querySelector('iframe');
-  const W = thumb.clientWidth, H = thumb.clientHeight;
-  const base = W / THUMB_VIEW.w;
-  let k = base, tx = 0, ty = 0;
-  try {
-    const doc = frame.contentDocument, win = frame.contentWindow;
-    const els = thumb.dataset.fit ? doc.querySelectorAll(thumb.dataset.fit) : (doc.querySelector('main') || doc.body).children;
-    let l = Infinity, tp = Infinity, r = -Infinity, b = -Infinity;
-    for (const el of els) {
-      const cs = win.getComputedStyle(el);
-      if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') continue; // 跳過裝飾層、飛行物
-      const rc = el.getBoundingClientRect();
-      if (!rc.width || !rc.height) continue;
-      l = Math.min(l, rc.left); tp = Math.min(tp, rc.top); r = Math.max(r, rc.right); b = Math.max(b, rc.bottom);
-    }
-    // 主要內容超出練習畫面的下緣（例如「功能步驟捲動說明」這類長的捲動練習）：
-    // 先把練習捲到內容開頭再重新量，不然框到的是畫面外、沒有畫出來的部分（和 tools/capture.html 截靜態縮圖的做法相同）
-    if (b > THUMB_VIEW.h && !thumb.dataset.scrolled) {
-      thumb.dataset.scrolled = '1';
-      win.scrollTo(0, win.scrollY + tp - 24);
-      win.ScrollTrigger?.update();
-      return fitThumb(thumb);
-    }
-    if (r > l && b > tp) {
-      k = Math.min(W * FIT_W / (r - l), H * FIT_H / (b - tp), base * 2); // 最多放大 2 倍，避免小圖示被放得過大
-      tx = W / 2 - (l + r) / 2 * k;
-      ty = H / 2 - (tp + b) / 2 * k;
-    }
-  } catch {}
-  frame.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
-}
+// 縮圖滑過才播放真的練習：構圖、載入、移走都在 js/live-thumb.js（首頁輪播也用同一份）
 
 // 目前的配色（縮圖分深色／亮色兩張）
 // （寫成 function：檔案上面一載入就會呼叫 renderCards，function 才不會有「還沒定義」的問題）
@@ -213,37 +175,9 @@ function renderCards() {
     </div>`).join('');
 
   const thumbs = [...grid.querySelectorAll('.thumb')];
-  const ro = new ResizeObserver(entries => entries.forEach(({ target }) => target.querySelector('iframe') && fitThumb(target)));
-
-  // 放進真的練習（iframe）：載入完成、構圖算好之後才淡入，蓋在圖片上面
-  const goLive = thumb => {
-    if (thumb.querySelector('iframe')) return;
-    const frame = document.createElement('iframe');
-    delete thumb.dataset.scrolled; // 新的 iframe 從頂端開始，要重新判斷要不要捲
-    frame.src = `works/${thumb.dataset.id}/index.html`;
-    frame.tabIndex = -1;
-    frame.title = '';
-    frame.setAttribute('aria-hidden', 'true');
-    thumb.insertBefore(frame, thumb.querySelector('.thumb-go'));
-    frame.addEventListener('load', () => {
-      fitThumb(thumb);
-      frame.contentDocument?.fonts?.ready.then(() => fitThumb(thumb)); // 字體載入後尺寸會變，再算一次
-      thumb.classList.add('is-live');
-    });
-    ro.observe(thumb);
-  };
-  // 移走：先淡出，再把 iframe 整個拿掉（釋放記憶體）
-  const goStill = thumb => {
-    const frame = thumb.querySelector('iframe');
-    if (!frame || thumb.dataset.noImage) return;
-    thumb.classList.remove('is-live');
-    ro.unobserve(thumb);
-    setTimeout(() => { if (!thumb.classList.contains('is-live')) frame.remove(); }, 350);
-  };
-
   thumbs.forEach(thumb => {
     // 還沒有縮圖（例如剛新增、還沒跑 make_thumbs.py）：直接用真的練習當縮圖
-    thumb.querySelector('.thumb-img').addEventListener('error', () => { thumb.dataset.noImage = '1'; goLive(thumb); }, { once: true });
+    thumb.querySelector('.thumb-img').addEventListener('error', () => { thumb.dataset.noImage = '1'; goLive(thumb, thumb.querySelector('.thumb-go')); }, { once: true });
   });
 
   // 只有滑鼠（可以「停在上面」）的裝置才在滑過時播放；停 0.15 秒才開始，滑過去不會一直載入
@@ -251,7 +185,7 @@ function renderCards() {
     grid.querySelectorAll('.work-item').forEach(card => {
       const thumb = card.querySelector('.thumb');
       let timer;
-      card.addEventListener('pointerenter', () => { timer = setTimeout(() => goLive(thumb), 150); });
+      card.addEventListener('pointerenter', () => { timer = setTimeout(() => goLive(thumb, thumb.querySelector('.thumb-go')), 150); });
       card.addEventListener('pointerleave', () => { clearTimeout(timer); goStill(thumb); });
     });
   }

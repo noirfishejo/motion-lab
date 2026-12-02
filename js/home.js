@@ -10,6 +10,7 @@ import { renderStory, initStoryMotion } from './home-story.js';
 import { initHeroSpec } from './hero-spec.js';
 
 let heroSpec = null; // 開場的聚光燈（js/hero-spec.js）
+let cueShown = false; // 捲動提示出現過了（見最下面的 initScrollCue；要放在 await 之前宣告）
 
 // GSAP 從 CDN 載入；載入失敗時內容照樣顯示，只是沒有動畫
 const hasGsap = !!(window.gsap && window.ScrollTrigger && window.SplitText);
@@ -46,6 +47,7 @@ if (hasGsap) {
 } else {
   document.documentElement.classList.remove('intro'); // 沒有動畫：直接顯示開場
   document.querySelector('.site-header').revealNav?.();
+  initScrollCue();
   initStoryMotion(); // 沒有 GSAP 時只會把圖示換成 SVG
 }
 scrollToHash();
@@ -86,7 +88,11 @@ function initMotion() {
     if (innerWidth < 600) gsap.from('.site-header .logo', { opacity: 0, duration: 0.6, ease: 'power1.out' });
     document.documentElement.classList.remove('intro');
     if (!location.hash && resumeY === null) heroSpec?.sweep(); // 開場播完：光圈掃過標題一次，提示這裡藏了東西
+    initScrollCue(); // 右下角的捲動提示
   };
+
+  // 減少動態：沒有開場動畫，捲動提示直接出現（不跳動）
+  mm.add('(prefers-reduced-motion: reduce)', () => { initScrollCue(); });
 
   // ① 所有尺寸：開場（自動播放，約 2.5 秒）
   mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -168,4 +174,36 @@ function initMotion() {
     return () => logoText.revert();
   });
 
+}
+
+// ── 捲動提示：開場播完後，右下角一個只有細線的小箭頭上下輕輕移動 ───────
+// 只是提示「下面還有內容」：不能點、讀屏不唸（aria-hidden），一開始捲動就淡出、這次造訪不再出現
+// 已經不在頂端（從別頁帶 #hash 回來、切換語言回到原位、開場還沒播完就往下捲）時不出現
+function initScrollCue() {
+  if (cueShown) return;
+  cueShown = true;
+  if (location.hash || resumeY !== null || window.scrollY > 4) return;
+  const cue = document.createElement('div');
+  cue.className = 'scroll-cue';
+  cue.setAttribute('aria-hidden', 'true');
+  cue.innerHTML = '<i class="ph-light ph-arrow-down"></i>';
+  document.body.append(cue);
+
+  const still = reduceMotion() || !window.gsap;
+  let loop;
+  if (still) {
+    cue.style.opacity = 1;
+  } else {
+    gsap.fromTo(cue, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out' });
+    // 上下輕輕移動：sine 來回（yoyo），幅度小、慢，不搶開場的注意力
+    loop = gsap.to(cue.firstElementChild, { y: 6, duration: 0.9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 0.4 });
+  }
+  const hide = () => {
+    if (window.scrollY <= 4) return;
+    window.removeEventListener('scroll', hide);
+    const done = () => { loop?.kill(); cue.remove(); };
+    if (still) done();
+    else gsap.to(cue, { opacity: 0, y: 8, duration: 0.4, ease: 'power2.out', overwrite: true, onComplete: done });
+  };
+  window.addEventListener('scroll', hide, { passive: true });
 }
