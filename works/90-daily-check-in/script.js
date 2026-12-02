@@ -43,8 +43,9 @@ function checkIn() {
   }
 
   const tl = gsap.timeline();
-  // 1. 蓋章：勾從 1.6 倍蓋下來（back.out 有一點點過頭，像真的蓋章），格子縮一下再彈回
-  tl.fromTo(day.querySelector('.day-stamp'), { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(2.5)' })
+  // 1. 金幣換成勾：金幣縮掉，勾從 1.6 倍蓋下來（back.out 有一點點過頭，像真的蓋章），格子縮一下再彈回
+  tl.fromTo(day.querySelector('.day-coin'), { scale: 1, opacity: 1 }, { scale: 0.4, opacity: 0, duration: 0.2, ease: 'power2.in' })
+    .fromTo(day.querySelector('.day-check'), { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(2.5)' }, 0.12)
     .fromTo(day, { scale: 0.94 }, { scale: 1, duration: 0.5, ease: 'expo.out' }, 0)
     // 2. 進度條補上一格
     .to(fill, { scaleX: (TODAY + 1) / 7, duration: 0.6, ease: 'expo.out' }, 0.1);
@@ -86,7 +87,7 @@ function reset() {
   day.classList.add('is-today');
   day.classList.remove('is-claimed');
   day.setAttribute('aria-current', 'date');
-  gsap.set([day, day.querySelector('.day-stamp')], { clearProps: 'all' });
+  gsap.set([day, day.querySelector('.day-coin'), day.querySelector('.day-check')], { clearProps: 'all' });
   btn.removeAttribute('aria-disabled');
   btn.querySelector('span').textContent = `Check in · +${REWARD}`;
   streakText.textContent = `${TODAY}-day streak`;

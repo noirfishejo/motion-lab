@@ -81,7 +81,8 @@ function initTimePicker(root, options = {}) {
     gsap.killTweensOf(c.el);
     if (!animate || reduce) { c.el.scrollTop = i * ITEM; paintCol(c); return; }
     c.el.style.scrollSnapType = 'none';
-    gsap.to(c.el, { scrollTop: i * ITEM, duration: 0.4, ease: 'expo.out', onUpdate: () => paintCol(c), onComplete: () => { c.el.style.scrollSnapType = ''; } });
+    c.target = i;
+    gsap.to(c.el, { scrollTop: i * ITEM, duration: 0.4, ease: 'expo.out', onUpdate: () => paintCol(c), onComplete: () => { c.el.style.scrollSnapType = ''; c.target = null; } });
   }
 
   function writeField(animate) {
@@ -124,6 +125,24 @@ function initTimePicker(root, options = {}) {
   // ── 事件 ──
   const onField = () => (isOpen ? close() : open());
   const onScroll = e => { const c = cols.find(x => x.el === e.target); if (c) paintCol(c); };
+  // 滑鼠滾輪、觸控板：攔下來自己捲，每一格都用補間滑過去（原生的滾輪一格跳很多、又被 snap 拉回來，看起來會頓）
+  // 滑鼠滾輪一個刻度（deltaY 大）＝一格；觸控板的小幅連續捲動先累積，滿一格才走一格；手指滑照常用原生捲動
+  const onWheel = e => {
+    const c = cols.find(x => x.el.contains(e.target));
+    if (!c) return;
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;   // 有些滑鼠回報「行」，換成 px
+    c.target ??= c.index;
+    if (Math.abs(dy) >= 50) c.target += Math.sign(dy) * Math.min(3, Math.max(1, Math.round(Math.abs(dy) / 100)));   // 轉得快（一次很大的量）可以一次走 2～3 格
+    else {
+      c.acc = (c.acc || 0) + dy;
+      if (Math.abs(c.acc) < ITEM * 0.6) return;
+      c.target += Math.sign(c.acc);
+      c.acc = 0;
+    }
+    c.target = gsap.utils.clamp(0, c.items.length - 1, c.target);
+    scrollToIdx(c, c.target);
+  };
   const onColClick = e => {
     const item = e.target.closest('.k-tp-item');
     if (!item) return;
@@ -148,6 +167,7 @@ function initTimePicker(root, options = {}) {
   field.addEventListener('click', onField);
   wheels.addEventListener('scroll', onScroll, { capture: true, passive: true });
   wheels.addEventListener('click', onColClick);
+  wheels.addEventListener('wheel', onWheel, { passive: false });
   pop.addEventListener('keydown', onKey);
   pop.addEventListener('click', onPopClick);
   document.addEventListener('pointerdown', onOutside);
@@ -162,6 +182,7 @@ function initTimePicker(root, options = {}) {
       field.removeEventListener('click', onField);
       wheels.removeEventListener('scroll', onScroll, { capture: true });
       wheels.removeEventListener('click', onColClick);
+      wheels.removeEventListener('wheel', onWheel);
       pop.removeEventListener('keydown', onKey);
       pop.removeEventListener('click', onPopClick);
       document.removeEventListener('pointerdown', onOutside);
