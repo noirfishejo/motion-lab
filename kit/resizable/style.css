@@ -1,0 +1,20 @@
+.k-rs { width: min(620px, 100%); height: 240px; display: flex; border: 1px solid var(--line-strong); background: var(--surface); }
+/* 左欄寬度由程式寫進 flex-basis（%），右欄吃剩下的；min-width: 0 讓內容可以縮到很窄（收合時是 0） */
+.k-rs-pane { min-width: 0; overflow: hidden; padding: 14px; }
+.k-rs-side { flex: 0 0 35%; }
+.k-rs-main { flex: 1 1 0; }
+.k-rs.is-collapsed .k-rs-side { padding-inline: 0; }
+.k-rs-label { margin-bottom: 10px; font: 400 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.k-rs-side ul { list-style: none; display: grid; gap: 2px; }
+.k-rs-side li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.k-rs-side li.is-current { background: var(--surface-2); color: var(--text); }
+.k-rs-side i { font-size: 16px; }
+.k-rs-main pre { font: 400 12px/1.7 var(--font-mono); color: var(--muted); white-space: pre; }
+
+/* 分隔線：畫面上 1px，可以抓的範圍 12px（左右各多 6px，不會擠到內容）；滑過或拖曳時中間的把手長出來 */
+.k-rs-handle { position: relative; flex: none; width: 1px; margin: 0 -6px; padding: 0 6px; box-sizing: content-box; background: var(--line-strong); background-clip: content-box; cursor: col-resize; touch-action: none; z-index: 1; }
+.k-rs-grip { position: absolute; left: 50%; top: 50%; width: 4px; height: 24px; margin: -12px 0 0 -2px; background: var(--line-strong); transition: height var(--dur-fast), margin var(--dur-fast), background-color var(--dur-fast); }
+.k-rs-handle:hover .k-rs-grip, .k-rs.is-dragging .k-rs-grip, .k-rs-handle:focus-visible .k-rs-grip { height: 40px; margin-top: -20px; background: var(--accent-fg); }
+.k-rs-handle:focus-visible { outline: none; }
+.k-rs.is-dragging { cursor: col-resize; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .k-rs-grip { transition: none; } }

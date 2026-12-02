@@ -1,0 +1,86 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-hover: #2B45F0; /* 實心按鈕滑過 */
+  --accent-fg: #6E83FF;
+  --success: #4CC38A;
+  --danger: #FF7A7A;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --success: #0B7354;
+  --danger: #C0262D;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+.tag { font: 400 12px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+.app { width: min(100%, 600px); margin: 0 auto; padding: clamp(20px, 8vh, 56px) 16px 24px; }
+.head { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.head h1 { margin-top: 8px; font: 500 clamp(22px, 5vw, 30px)/1.1 "Poppins", sans-serif; letter-spacing: -.02em; }
+
+.btn {
+  height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line-strong); background: none; font-size: 14px; cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.btn:hover, .btn[aria-expanded="true"] { border-color: var(--text); }
+.btn i { font-size: 18px; }
+.btn-solid { border-color: var(--accent); background: var(--accent); color: #fff; }
+.btn:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+.app.wide { width: min(100%, 720px); }
+.lead { margin-top: 16px; max-width: 52ch; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.status { margin-top: 12px; min-height: 1.5em; font: 400 12px/1.5 "JetBrains Mono", monospace; color: var(--muted); }
+
+.split { margin-top: 20px; height: 260px; display: flex; border: 1px solid var(--line-strong); background: var(--surface); }
+/* 左欄寬度由程式寫進 flex-basis（%），右欄吃剩下的；min-width: 0 讓內容可以縮到 0（收合） */
+.pane { min-width: 0; overflow: hidden; padding: 14px; }
+.side { flex: 0 0 32%; }
+.main { flex: 1 1 0; }
+.split.is-collapsed .side { padding-inline: 0; }
+.pane-label { margin-bottom: 10px; font: 400 11px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.side ul { list-style: none; display: grid; gap: 2px; }
+.side li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.side li.is-current { background: var(--surface-2); color: var(--text); }
+.side i { font-size: 16px; }
+.main pre { font: 400 12px/1.7 "JetBrains Mono", monospace; color: var(--muted); white-space: pre; }
+
+/* 分隔線：畫面上 1px，可以抓的範圍 13px；滑過、拖曳、聚焦時中間的把手長出來、變強調色 */
+.handle { position: relative; flex: none; width: 1px; margin: 0 -6px; padding: 0 6px; box-sizing: content-box; background: var(--line-strong); background-clip: content-box; cursor: col-resize; touch-action: none; z-index: 1; outline: none; }
+.grip { position: absolute; left: 50%; top: 50%; width: 4px; height: 24px; margin: -12px 0 0 -2px; background: var(--line-strong); }
+.handle:hover .grip, .split.is-dragging .grip, .handle:focus-visible .grip { background: var(--accent-fg); }
+.split.is-dragging { cursor: col-resize; user-select: none; }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Resizable panels</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app wide">
+    <header class="head">
+      <div>
+        <p class="tag">Editor</p>
+        <h1>Drag the divider</h1>
+      </div>
+    </header>
+    <p class="lead">Drag the line between the panes. Release it very narrow and the file list folds away. With the divider focused: ← → resize, Enter folds or unfolds, double-click resets.</p>
+    <!-- 兩欄：左邊檔案列表、右邊編輯區；中間的分隔線可以拖、可以用鍵盤 -->
+    <div class="split" data-split>
+      <aside class="pane side" id="files" data-pane aria-label="Files">
+        <p class="pane-label">Files</p>
+        <ul>
+          <li><i class="ph-light ph-folder" aria-hidden="true"></i>components</li>
+          <li><i class="ph-light ph-file-css" aria-hidden="true"></i>tokens.css</li>
+          <li class="is-current"><i class="ph-light ph-file-js" aria-hidden="true"></i>motion.js</li>
+          <li><i class="ph-light ph-file-html" aria-hidden="true"></i>index.html</li>
+        </ul>
+      </aside>
+      <div class="handle" data-handle aria-label="Resize file list"><span class="grip" aria-hidden="true"></span></div>
+      <section class="pane main" data-pane aria-label="Editor">
+        <p class="pane-label">motion.js</p>
+        <pre><code>gsap.to('.card', {
+  y: 0,
+  duration: 0.6,
+  ease: 'expo.out'
+});</code></pre>
+      </section>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

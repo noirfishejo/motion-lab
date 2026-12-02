@@ -684,6 +684,31 @@ export const KIT = [
     }
   },
   {
+    id: 'resizable', height: 320,
+    topic: 'pointer',
+    name: L('分割面板', 'Resizable panels'),
+    text: L('拖中間的分隔線調整兩欄寬度：拖曳時緊跟游標，拖到很窄放手就收合；鍵盤、雙擊回到預設比例都有補間。', 'Drag the divider to resize two panes: it sticks to the pointer, collapses if released very narrow, and keyboard steps or a double-click reset tween into place.'),
+    from: ['87-resizable', '54-before-after'],
+    rules: {
+      use: [
+        L('側欄＋主內容、清單＋細節這類「兩邊都要看」的版面，讓使用者自己決定比例。', 'Two-pane layouts people read side by side — sidebar and main, list and detail — where they pick the split.'),
+        L('設最小、最大寬度；側欄可以收合時，拖到很窄或按 Enter 收起來。', 'Set a minimum and maximum; if the side can collapse, dragging very narrow or pressing Enter folds it.')
+      ],
+      avoid: [
+        L('拖曳時不要加補間：分隔線會落後游標，感覺黏不住；補間只用在放手後、鍵盤和雙擊。', 'Don’t tween while dragging — the divider lags the pointer; tween only after release, on keys and on double-click.'),
+        L('分隔線不要只有 1px 能抓：可以抓的範圍至少 12px，滑過時把手長出來提示「可以拖」。', 'Don’t make the grab area 1px: give it at least 12px and grow a grip on hover to say “draggable”.')
+      ],
+      motion: [
+        L('放手彈回範圍、鍵盤一步 5%、Enter 收合展開、雙擊回預設：都是 0.35 秒 expo 快出補間同一個百分比。', 'Release snap-back, 5% key steps, Enter collapse/expand and double-click reset all tween the same percentage in 0.35s expo out.'),
+        L('拖到比最小寬度還窄時給阻力（開根號），讓人感覺到「再拖就會收起來」。', 'Below the minimum, resistance (a square-root curve) signals “keep going and it folds”.')
+      ],
+      a11y: [
+        L('分隔線 role="separator"、aria-orientation="vertical"、aria-valuenow／min／max、tabindex 0，有可讀的名稱。', 'The divider is role="separator" with aria-orientation="vertical", aria-valuenow/min/max, tabindex 0 and an accessible name.'),
+        L('←／→ 調整、Home／End 到最窄最寬、Enter 收合或展開；聚焦時把手變成強調色。', '←/→ adjust, Home/End jump to the limits, Enter collapses or expands; the grip turns accent on focus.')
+      ]
+    }
+  },
+  {
     id: 'carousel', height: 400, plugins: ['Draggable', 'InertiaPlugin'],
     name: L('拖曳輪播', 'Drag carousel'),
     text: L('拖曳卡片，放開後依甩動速度繼續滑，停下時吸附到最近的一張；可以切換成無縫循環。', 'Drag the cards and they glide on with your flick, snapping to the nearest one; switch on a seamless loop when you need it.'),
