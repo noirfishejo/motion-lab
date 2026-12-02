@@ -7,7 +7,8 @@ import { initI18n, t, pick, list, lang } from './i18n.js';
 import { WORKS, TOPICS, searchText } from './works.js';
 import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
-import { initCursor, initTooltips, magnetic, slidingIndicator, toast, copyText, afterSettle } from './interactions.js';
+import { initCursor, initTooltips, magnetic, slidingIndicator, toast, copyButton, afterSettle } from './interactions.js';
+let copyCtl = null; // 「複製 JS」那顆的元件（js/interactions.js 的 copyButton）：載入前先直接改 span；放在最上面，下面的 await 之前就會用到
 import { initSideNav, cameFromSideNav } from './side-nav.js';
 import { isFavorite, toggleFavorite, stripDemo } from './favorites.js';
 
@@ -500,30 +501,22 @@ function setupTabs() {
 // 「複製 JS」：按鈕文字跟著目前的分頁改變
 function labelCopy() {
   const btn = document.getElementById('copyBtn');
-  btn.querySelector('span').textContent = t('work.copy', { lang: LANG_NAMES[current] });
+  const text = t('work.copy', { lang: LANG_NAMES[current] });
+  if (copyCtl) copyCtl.setLabel(text); else btn.querySelector('span').textContent = text;
   btn.dataset.tip = t('work.copyHint', { lang: LANG_NAMES[current] });
 }
 
 // ── 複製（複製的是「目前編輯後」的內容） ─────────
 function setupCopy() {
-  // 結果用 Toast 通知顯示（練習 14），讀屏軟體另外由 #status 唸出
+  // 結果在按鈕上原地顯示（元件包的複製按鈕：圖示捲成勾、文字換成「已複製」），讀屏由元件的 role="status" 唸出
   // 兩顆按鈕的差別寫在按鈕上：「複製 JS」只複製目前分頁；「複製完整頁面」是三個檔案合成一個可以直接打開的 HTML
-  const bind = (btn, getText, what) => {
-    btn.addEventListener('click', async () => {
-      const msg = t('work.copiedStatus', { what: what() });
-      try {
-        const text = getText();
-        if (!text.trim()) throw new Error('empty'); // 程式碼沒讀到時不要假裝複製成功
-        await copyText(text);
-        toast(msg); // 通知本身是 role="status"，讀屏會唸出來
-      }
-      catch { toast(t('work.copyFailed'), 'error'); }
-    });
-  };
-  // 複製時拿掉自動示範（只有 JS 有）
-  bind(document.getElementById('copyBtn'), () => { const v = values()[current] ?? ''; return current === 'js' ? stripDemo(v) : v; }, () => LANG_NAMES[current]);
-  bind(document.getElementById('copyAllBtn'), () => buildHtml({ withBase: false, forCopy: true }), () => t('work.copiedAll'));
   labelCopy();
+  // 複製時拿掉自動示範（只有 JS 有）
+  copyButton(document.getElementById('copyBtn'), {
+    getText: () => { const v = values()[current] ?? ''; return current === 'js' ? stripDemo(v) : v; },
+    what: () => LANG_NAMES[current]
+  }).then(ctl => { copyCtl = ctl; labelCopy(); });
+  copyButton(document.getElementById('copyAllBtn'), { getText: () => buildHtml({ withBase: false, forCopy: true }), what: () => t('work.copiedAll') });
 }
 
 // ── 複製分享連結 ──────────────────────────────────
@@ -531,14 +524,15 @@ function setupCopy() {
 // 在本機或區網開啟時，複製正式網站的網址（貼到社群才抓得到）
 const SITE = 'https://noirfishejo.github.io/motion-lab/';
 function setupShare() {
-  document.getElementById('shareBtn').addEventListener('click', async () => {
-    const base = location.hostname.endsWith('github.io') ? new URL('./', location.href).href : SITE;
-    const url = `${base}share/${work.id}/${lang === 'en' ? 'en/' : ''}`;
-    // 通知裡直接放這個練習的分享圖：貼到社群時會看到的就是這張
-    const image = `works/${work.id}/${lang === 'en' ? 'og-en' : 'og'}.jpg`;
-    try { await copyText(url); toast(t('work.shareCopied'), 'success', { image, detail: url.replace(/^https?:\/\//, '') }); }
-    catch { toast(t('work.copyFailed'), 'error'); }
+  // 按鈕上原地變勾；成功時另外跳一則附分享圖的通知（讓人看到貼到社群時的樣子，不只是「複製好了」）
+  copyButton(document.getElementById('shareBtn'), {
+    getText: shareUrl, announce: false, // Toast 本身是 role="status"，不要唸兩次
+    onCopy: (ok, url) => { if (ok) toast(t('work.shareCopied'), 'success', { image: `works/${work.id}/${lang === 'en' ? 'og-en' : 'og'}.jpg`, detail: url.replace(/^https?:\/\//, '') }); }
   });
+  function shareUrl() {
+    const base = location.hostname.endsWith('github.io') ? new URL('./', location.href).href : SITE;
+    return `${base}share/${work.id}/${lang === 'en' ? 'en/' : ''}`;
+  }
 }
 
 // ── 電腦、寬平板：預覽面板整個放進視窗 ──

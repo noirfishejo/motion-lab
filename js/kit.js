@@ -10,7 +10,7 @@ import { initI18n, t, pick, lang as uiLang } from './i18n.js';
 import { WORKS } from './works.js';
 import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
-import { initCursor, initTooltips, magnetic, slidingIndicator, toast, copyText, afterSettle } from './interactions.js';
+import { initCursor, initTooltips, magnetic, slidingIndicator, copyButton, afterSettle } from './interactions.js';
 import { initSideNav, cameFromSideNav } from './side-nav.js';
 import { KIT, RULE_KINDS, CATEGORIES, INTERACTIONS } from './kit-data.js';
 
@@ -105,16 +105,6 @@ function highlight(root = document) {
   });
 }
 
-// ── 共用：複製（結果用 Toast，通知本身是 role="status"，讀屏會唸出來） ─────────
-async function copy(getText, what) {
-  try {
-    const text = await getText();
-    if (!text.trim()) throw new Error('empty');
-    await copyText(text);
-    const msg = t('work.copiedStatus', { what });
-    toast(msg);
-  } catch { toast(t('work.copyFailed'), 'error'); }
-}
 const copyTokensBtn = () => `<button class="btn btn-ghost btn-sm" type="button" data-copy-tokens><i class="ph-light ph-copy" aria-hidden="true"></i><span>${esc(t('kit.copyTokens'))}</span></button>`;
 
 // ── 側欄：「開始」（總覽）＋依分類分組的元件（只列英文名稱；在兩個分類的元件兩邊都出現） ─────────
@@ -135,7 +125,7 @@ initSideNav({
 const view = document.getElementById('kitView');
 if (current) renderComponent(current); else { renderOverview(); highlight(view); }
 initTooltips(); // 畫面產生之後才掃 data-tip
-document.addEventListener('click', e => { if (e.target.closest('[data-copy-tokens]')) copy(() => tokensP, t('kit.copiedTokens')); });
+document.querySelectorAll('[data-copy-tokens]').forEach(b => copyButton(b, { getText: () => tokensP, what: () => t('kit.copiedTokens') }));
 reveal();
 
 // ═══ 總覽 ═══════════════════════════════════════
@@ -269,7 +259,8 @@ function renderComponent(k) {
     docs ??= Object.fromEntries(Object.keys(FILES).map(l => [l, CodeMirror.Doc(code[l], MODES[l])]));
     editor.swapDoc(docs[lang]);
   };
-  const label = () => { copyBtn.querySelector('span').textContent = t('work.copy', { lang: LANG_NAMES[lang] }); };
+  let copyCtl = null; // 「複製 JS」的元件（載入前先直接改 span）
+  const label = () => { const text = t('work.copy', { lang: LANG_NAMES[lang] }); if (copyCtl) copyCtl.setLabel(text); else copyBtn.querySelector('span').textContent = text; };
   const moveLine = slidingIndicator(view.querySelector('.code-tabs'), b => b.getAttribute('aria-selected') === 'true', 16);
   const select = tab => {
     tabs.forEach(b => { const on = b === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
@@ -285,8 +276,9 @@ function renderComponent(k) {
   });
   label(); show();
 
-  copyBtn.addEventListener('click', () => copy(async () => (await codeP)[lang], LANG_NAMES[lang]));
-  document.getElementById('copyAllBtn').addEventListener('click', () => copy(async () => buildPage(k, await codeP, await tokensP, { forCopy: true }), t('kit.copiedAll')));
+  // 複製結果在按鈕上原地顯示（元件包的複製按鈕）
+  copyButton(copyBtn, { getText: async () => (await codeP)[lang], what: () => LANG_NAMES[lang] }).then(ctl => { copyCtl = ctl; label(); });
+  copyButton(document.getElementById('copyAllBtn'), { getText: async () => buildPage(k, await codeP, await tokensP, { forCopy: true }), what: () => t('kit.copiedAll') });
 
   // ── 用法（參考 shadcn/ui：只放引入時需要的東西）：1 引入檔案 2 放上 HTML 3 自動初始化／自己呼叫 ──
   codeP.then(code => {
@@ -322,10 +314,7 @@ function renderComponent(k) {
           <button class="btn btn-ghost btn-sm btn-icon kit-snippet-copy" type="button" data-snippet="${i}" aria-label="${esc(t('kit.copySnippet'))}" data-tip="${esc(t('kit.copySnippet'))}"><i class="ph-light ph-copy" aria-hidden="true"></i></button>
         </div></li>`).join('');
     highlight(usage);
-    usage.addEventListener('click', e => {
-      const b = e.target.closest('[data-snippet]');
-      if (b) copy(() => steps[b.dataset.snippet].code, t('kit.snippet'));
-    });
+    usage.querySelectorAll('[data-snippet]').forEach(b => copyButton(b, { getText: () => steps[b.dataset.snippet].code, what: () => t('kit.snippet') }));
   });
 
   // ── 原始碼：預設收合（大部分人只要上面的用法）；打開時高度補間，CodeMirror 打開後才量得到尺寸 ──

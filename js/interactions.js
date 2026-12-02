@@ -34,7 +34,7 @@ export function initCursor() {
 
   const setState = target => {
     const native = !!target.closest('iframe, .CodeMirror, input, textarea, select, .preview-frame');
-    const card = !native && !!target.closest('.work-card');
+    const card = !native && !!target.closest('.work-card, .carousel-stage'); // 作品卡、首頁輪播的縮圖：實心方塊＋眼睛
     const link = !native && !card && !!target.closest('a, button, [role="tab"], [role="switch"], [role="option"], label, summary');
     root.classList.toggle('cursor-native', native);
     el.classList.toggle('is-hidden', native);
@@ -182,6 +182,30 @@ export async function copyText(text) {
   const ok = document.execCommand('copy');
   area.remove();
   if (!ok) throw new Error('copy failed');
+}
+
+// ── 複製按鈕（作品頁、元件包、Ease 實驗室共用）：直接用元件包的 kit/copy-button ─────────
+// 按下後圖示（和文字）往上捲成勾、停 1.6 秒再捲回來，結果在按鈕上原地顯示，不另外跳 Toast
+// btn：原本的 .btn（裡面是 <i> 圖示＋<span> 文字，或只有圖示）；getText 可以回傳 Promise
+// what()：讀屏唸「已複製 ○○」用（announce: false：成功時另外有 Toast 會唸，這裡就不唸）；回傳 { setLabel(text) }，例如「複製 JS」跟著分頁換字
+export function copyButton(btn, { getText, what = () => '', onCopy, announce = true } = {}) {
+  const span = btn.querySelector('span');
+  btn.classList.add('copy-btn');
+  const icon = (btn.querySelector('i')?.className.match(/ph-(?!light\b)([\w-]+)/) || [])[1] || 'copy';
+  const fallback = { setLabel: text => { if (span) span.textContent = text; } };
+  if (!window.gsap) { // 沒有 GSAP（CDN 載入失敗）：照舊用 Toast
+    btn.addEventListener('click', async () => {
+      try { const s = await getText(); if (!s.trim()) throw new Error('empty'); await copyText(s); toast(t('work.copiedStatus', { what: what() })); onCopy?.(true); }
+      catch { toast(t('work.copyFailed'), 'error'); onCopy?.(false); }
+    });
+    return Promise.resolve(fallback);
+  }
+  return loadKit('copy-button').then(() => window.initCopyButton(btn, {
+    getText, icon, label: span?.textContent || undefined,
+    doneLabel: t('copy.done'), failLabel: t('copy.failed'),
+    doneMessage: announce ? () => t('work.copiedStatus', { what: what() }) : '', failMessage: t('work.copyFailed'),
+    onCopy
+  })).catch(() => fallback);
 }
 
 // ── 頁面進場（動態規範、Ease 實驗室）：和作品頁相同的做法 ─────────

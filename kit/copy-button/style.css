@@ -19,14 +19,13 @@
 /* 三個圖示、三種文字各自疊在同一格（overflow hidden 當遮罩），換狀態時舊的往上離開、新的從下面進來 */
 .k-copy-icons { position: relative; display: block; width: 20px; height: 20px; overflow: hidden; font-size: 20px; }
 .k-copy-icons i { position: absolute; inset: 0; display: grid; place-items: center; }
-.k-copy [data-k-state="done"] { color: var(--success); }
+.k-copy-icons [data-k-state="done"] { color: var(--success); }
 .k-copy-icons [data-k-state="fail"] { color: var(--danger); }
 .k-copy-faces { display: grid; overflow: hidden; }
 .k-copy-faces span { grid-area: 1 / 1; white-space: nowrap; } /* 同一格：按鈕寬度取最寬的文字，換字時不會跳 */
-.k-copy-faces span[data-k-state="done"] { color: var(--text); }
 .k-copy-icons i:not([data-k-state="idle"]), .k-copy-faces span:not([data-k-state="idle"]) { opacity: 0; }
 
-/* 成功時往外擴散的一圈外框 */
+/* 成功時往外擴散的一圈外框（按鈕要是 position: relative） */
 .k-copy-ring { position: absolute; inset: 6px; border: 1px solid var(--success); opacity: 0; pointer-events: none; }
 
 /* 讀屏用的結果（畫面上看不到） */
