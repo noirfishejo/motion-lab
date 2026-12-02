@@ -55,8 +55,8 @@ body {
 .photo { display: grid; gap: 8px; }
 .photo figcaption { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--muted); }
 /* 圖片框：固定比例，載入前後大小都不變（版面不會跳） */
-.art { aspect-ratio: 4 / 5; overflow: hidden; background: var(--accent); } /* 底色和圖片相同：模糊時邊緣不會透出白邊 */
+.art { aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface-2); } /* 底色和圖片相同：模糊時邊緣不會透出白邊 */
 /* 假圖片：和網站一致的克萊因藍底，中間一個白色 Phosphor 圖示
    模糊和放大做在裡面這層（.art-img），外框 .art 負責裁掉模糊外溢的邊緣 */
-.art-img { width: 100%; height: 100%; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.art-img { width: 100%; height: 100%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
 .art-img i { font-size: clamp(56px, 10vw, 88px); }

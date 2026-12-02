@@ -22,6 +22,7 @@ function initModal(root, options = {}) {
   if (title) { title.id ||= `${uid}-title`; dialog.setAttribute('aria-labelledby', title.id); }
   if (text) { text.id ||= `${uid}-text`; dialog.setAttribute('aria-describedby', text.id); }
   triggers.forEach(t => { t.setAttribute('aria-haspopup', 'dialog'); t.setAttribute('aria-expanded', 'false'); });
+  dialog.setAttribute('data-lenis-prevent', ''); // 頁面用 Lenis 平滑捲動時，讓面板裡的內容照常能捲（Lenis 預設會攔下整頁的滾輪）
 
   // 斷點只在這裡決定，CSS 看 .is-sheet：兩邊不會對不上
   const narrow = opts.sheet > 0 ? matchMedia(`(max-width: ${opts.sheet - 0.02}px)`) : null;

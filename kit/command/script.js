@@ -37,6 +37,16 @@ function initCommand(root, options = {}) {
   input.setAttribute('aria-expanded', 'true');
   input.setAttribute('aria-autocomplete', 'list');
   triggers.forEach(t => { t.setAttribute('aria-haspopup', 'dialog'); t.setAttribute('aria-expanded', 'false'); });
+  // 滾輪只捲面板裡的列表，不捲後面的頁面：
+  // · 頁面用 Lenis 這類平滑捲動時，它會攔下整頁的滾輪事件（連面板裡的列表都捲不動）；data-lenis-prevent 讓它放過這一塊
+  // · 打開時鎖住 <html> 的捲動（showModal 只擋點擊和焦點，不會擋捲動）
+  dialog.setAttribute('data-lenis-prevent', '');
+  let savedOverflow = '';
+  const lockScroll = on => {
+    const html = document.documentElement;
+    if (on) { savedOverflow = html.style.overflow; html.style.overflow = 'hidden'; }
+    else html.style.overflow = savedOverflow;
+  };
 
   // 高亮底色：整個列表只有一塊
   const hl = document.createElement('span');
@@ -128,7 +138,7 @@ function initCommand(root, options = {}) {
     tl?.kill();
     closing = false;
     opener = from;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) { dialog.showModal(); lockScroll(true); }
     input.value = '';
     filter();
     input.focus();
@@ -152,6 +162,7 @@ function initCommand(root, options = {}) {
     const done = () => {
       closing = false;
       dialog.close();
+      lockScroll(false);
       gsap.set([panel, scrim], { clearProps: 'all' });
       opener?.focus?.({ preventScroll: true });
     };
@@ -188,7 +199,7 @@ function initCommand(root, options = {}) {
   };
   const onDialogClick = e => { if (e.target.closest('[data-k-close]')) close(); };
   const onCancel = e => { e.preventDefault(); close(); }; // Esc：先攔下來，播完離場再關
-  const onNativeClose = () => { if (closing) return; tl?.kill(); triggers.forEach(t => t.setAttribute('aria-expanded', 'false')); gsap.set([panel, scrim], { clearProps: 'all' }); };
+  const onNativeClose = () => { lockScroll(false); if (closing) return; tl?.kill(); triggers.forEach(t => t.setAttribute('aria-expanded', 'false')); gsap.set([panel, scrim], { clearProps: 'all' }); };
   const onTrigger = e => open(e.currentTarget);
   const onHotkey = e => {
     if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) { e.preventDefault(); toggle(); }

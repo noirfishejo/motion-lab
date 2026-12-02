@@ -76,7 +76,7 @@ body {
 .feature { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 64px); padding: 10vh clamp(16px, 5vw, 64px); }
 @media (max-width: 560px) { .feature { grid-template-columns: minmax(0, 1fr); } }
 .media { aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface); }
-.media-inner { height: 140%; display: grid; place-items: center; background: var(--accent); color: #fff; font: 500 clamp(56px, 12vw, 120px)/1 "Poppins", sans-serif; }
+.media-inner { height: 140%; display: grid; place-items: center; background: var(--surface-2); color: var(--text); font: 500 clamp(56px, 12vw, 120px)/1 "Poppins", sans-serif; }
 .copy { display: grid; gap: 12px; }
 .copy h2 { font: 500 clamp(22px, 3.4vw, 32px)/1.15 "Poppins", sans-serif; letter-spacing: -0.02em; }
 .copy p { font-size: 15px; line-height: 1.6; color: var(--muted); }

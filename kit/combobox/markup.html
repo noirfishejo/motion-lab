@@ -1,0 +1,27 @@
+<!-- data-k-combobox：載入後自動初始化；id、aria-controls、aria-activedescendant 由程式補上，一頁放好幾個也不會衝突
+     選項是 [role="option"]（data-value 是送出的值，沒寫就用文字；data-keywords 是看不到但搜得到的關鍵字）
+     打字篩選；↑／↓ 移動、Enter 選取、Esc 先清掉打的字再關閉；選中的那一項有勾。下面的 <input type="hidden"> 會跟著更新，表單照常送出 -->
+<div class="k-combo" data-k-combobox>
+  <label class="k-combo-label" for="country">Country</label>
+  <div class="k-combo-field">
+    <i class="ph-light ph-globe-hemisphere-west" aria-hidden="true"></i>
+    <input class="k-combo-input" id="country" type="text" placeholder="Search countries…" autocomplete="off" spellcheck="false">
+    <button class="k-combo-toggle" type="button" tabindex="-1" aria-label="Show countries"><i class="ph-light ph-caret-down" aria-hidden="true"></i></button>
+    <!-- 選單放在輸入框這一格裡：往下或往上開都以輸入框為基準 -->
+    <div class="k-combo-menu" hidden>
+      <ul class="k-combo-list" aria-label="Countries">
+        <li role="option" data-value="AU" data-keywords="australia">Australia</li>
+        <li role="option" data-value="CA">Canada</li>
+        <li role="option" data-value="FR" data-keywords="france">France</li>
+        <li role="option" data-value="DE" data-keywords="deutschland">Germany</li>
+        <li role="option" data-value="JP" data-keywords="nippon">Japan</li>
+        <li role="option" data-value="KR" data-keywords="korea">South Korea</li>
+        <li role="option" data-value="TW" data-keywords="taiwan 台灣">Taiwan</li>
+        <li role="option" data-value="GB" data-keywords="uk britain england">United Kingdom</li>
+        <li role="option" data-value="US" data-keywords="usa america">United States</li>
+      </ul>
+      <p class="k-combo-empty" hidden>No match for “<span></span>”</p>
+    </div>
+  </div>
+  <input type="hidden" name="country">
+</div>

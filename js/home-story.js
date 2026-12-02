@@ -200,7 +200,16 @@ export async function initStoryMotion() {
   const layers = [...box.querySelectorAll('.story-section')];
   layers.forEach((sec, i) => {
     const next = layers[i + 1];
-    if (!next) return;
+    if (!next) {
+      // 最後一段（做練習時一起整理出來的）：捲到頂也固定住，標題和卡片一起停在原位，由頁尾從下面蓋上來
+      // （不固定的話，頁面還會再往上捲一個頁尾的高度，卡片上緣會被頁首切掉）
+      ScrollTrigger.create({
+        trigger: sec,
+        start: () => (sec.offsetHeight <= innerHeight ? 'top top' : 'bottom bottom'),
+        end: 'max', pin: true, pinSpacing: false, invalidateOnRefresh: true
+      });
+      return;
+    }
     if (!sec.classList.contains('story-latest')) ScrollTrigger.create({
       trigger: sec,
       // 比畫面矮的段落：頂端到畫面頂端就停住；比畫面高的：讀到底才停住

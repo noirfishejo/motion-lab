@@ -282,6 +282,33 @@ export const KIT = [
     }
   },
   {
+    id: 'combobox', height: 640,
+    topic: 'forms',
+    name: L('可搜尋的下拉選單', 'Combobox'),
+    text: L('打字即篩選，打的字在選項裡標出來；一塊高亮底色跟著 ↑／↓ 滑動，選中的那一項有勾。選項很多的下拉選單用它。', 'Filters as you type and marks the match in each option; one highlight glides with ↑/↓ and the chosen option gets a check. Use it when a dropdown has too many options.'),
+    from: ['81-combobox', '24-dropdown'],
+    rules: {
+      use: [
+        L('選項多到要捲（大約 8 個以上）、使用者知道自己要找什麼：國家、時區、成員、標籤。', 'Long lists (roughly 8+) where people know what they want: countries, time zones, members, tags.'),
+        L('只有幾個選項就用一般的下拉選單或分段控制，不需要打字。', 'With only a few options, use a plain dropdown or segmented control — no typing needed.'),
+        L('選項可以帶看不到的關鍵字（例如「台灣」也找得到 Taiwan），搜不到時說出「找不到什麼」。', 'Give options hidden keywords (so “台灣” finds Taiwan) and echo the query when nothing matches.')
+      ],
+      avoid: [
+        L('不要讓打一半的字變成值：離開輸入框、按 Esc 都還原成已選的那一項。', 'Don’t let half-typed text become the value — blur and Esc restore the chosen option.'),
+        L('不要用底色標出打的字：會和高亮底色打架，用字色和字重就好。', 'Don’t highlight the match with a background; it fights the row highlight — use text colour and weight.')
+      ],
+      motion: [
+        L('打開 0.35 秒 expo 快出（scaleY 0.96 → 1、往下 6px 淡入），箭頭轉 180°；關閉 0.15 秒 power2.in。', 'Opens in 0.35s expo out (scaleY 0.96 → 1, 6px drop), caret turns 180°; closes in 0.15s power2.in.'),
+        L('高亮底色 quickTo 0.3 秒 expo 快出滑動；打字換結果時直接跳到第一個，不滑。', 'The highlight glides with quickTo in 0.3s expo out; when typing changes the results it jumps to the first one.'),
+        L('選定時輸入框的字往上浮 4px 進來（0.35 秒），表示「填好了」。', 'On choose, the input text rises 4px into place (0.35s) to signal it’s filled.')
+      ],
+      a11y: [
+        L('輸入框 role="combobox"＋aria-expanded、aria-controls，列表 role="listbox"，目前這一項用 aria-activedescendant：焦點一直在輸入框。', 'The input is role="combobox" with aria-expanded and aria-controls, the list role="listbox", and aria-activedescendant marks the current option so focus stays in the input.'),
+        L('↓ 打開、↑／↓ 移動、Enter 選取、Esc 先還原再關閉、Tab 關閉後照常往下；注音選字的 Enter（isComposing）不算選取。', '↓ opens, ↑/↓ move, Enter chooses, Esc restores then closes, Tab closes and moves on; an IME Enter (isComposing) doesn’t choose.')
+      ]
+    }
+  },
+  {
     id: 'command', height: 480,
     topic: 'overlays',
     name: L('指令面板', 'Command palette'),

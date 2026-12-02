@@ -1,0 +1,70 @@
+{
+  "title": {
+    "zh-TW": "下拉選單輸入即篩選、選中打勾",
+    "en": "Searchable select with live filter and check"
+  },
+  "short": {
+    "zh-TW": "可搜尋下拉",
+    "en": "Combobox"
+  },
+  "summary": {
+    "zh-TW": "國家欄位是可以打字的下拉選單：打字即篩選，打的字在選項裡標出來；一塊高亮底色跟著 ↑／↓ 和滑鼠滑動，Enter 選定後勾跟著搬到那一項。打一半按 Esc 或離開欄位會還原成已選的值。示範會打開選單、往下移、打「an」篩選，再選 Japan。",
+    "en": "The country field is a dropdown you can type into: it filters as you type and marks the match in each option, one highlight glides with ↑/↓ and the pointer, and Enter moves the check to the chosen option. Esc or leaving the field mid-typing restores the chosen value. The demo opens it, moves down, types “an” and picks Japan."
+  },
+  "topic": "forms",
+  "tech": "Tween",
+  "tags": [
+    "quickTo",
+    "role=\"combobox\"",
+    "aria-activedescendant",
+    "<mark>",
+    "collision flip"
+  ],
+  "date": "2026-12-02",
+  "thumb": ".card",
+  "thumbAt": 2.6,
+  "useCases": [
+    "saas",
+    "ecommerce",
+    "app"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "notes": [
+    {
+      "code": "list.prepend(hl) · gsap.quickTo(hl, 'y', { ease: 'expo.out' })",
+      "text": {
+        "zh-TW": "高亮底色整個列表只有一塊，放在會捲動的列表裡面，捲動時跟著選項一起動；quickTo 每次只改目標值，連按方向鍵也是同一個補間在追。和「指令面板」同一套寫法。",
+        "en": "There’s one highlight for the whole list, placed inside the scrolling list so it moves with the options; quickTo only updates its target, so holding an arrow key keeps one tween chasing. Same approach as the command palette."
+      }
+    },
+    {
+      "code": "text.append(label.slice(0, i), mark, label.slice(i + q.length))",
+      "text": {
+        "zh-TW": "打的字用 <mark> 標出來（字色和字重，不用底色，免得和高亮底色打架）。文字一定要先包進一個 span：選項是 flex，<mark> 和文字直接放進去會變成不同的 flex 項目，中間被 gap 拆成「Un ited」。用 textContent 組，不會被當成 HTML。",
+        "en": "The typed text is marked with <mark> (colour and weight, not a background that would fight the highlight). Wrap it in a span first: options are flex, so a bare <mark> and text nodes become separate flex items and the gap splits “Un ited”. Built with text nodes, so nothing is parsed as HTML."
+      }
+    },
+    {
+      "code": "if (restore) input.value = chosen?.dataset.label ?? ''",
+      "text": {
+        "zh-TW": "打一半就離開欄位、按 Esc，都還原成已選的那一項，不讓半個字變成答案。Esc 分兩段：有打字先還原（選單留著），再按一次才關。輸入框聚焦時全選，直接打字就是重新搜尋。",
+        "en": "Leaving the field or pressing Esc mid-typing restores the chosen option, so half a word never becomes the answer. Esc works in two steps: first restore (menu stays), then close. Focusing the input selects all, so typing starts a fresh search."
+      }
+    },
+    {
+      "code": "[menu, toggle].forEach(el => el.addEventListener('pointerdown', e => e.preventDefault()))",
+      "text": {
+        "zh-TW": "按在選單上時，輸入框會先 blur 把選單關掉，click 就收不到了。在 pointerdown 擋掉預設行為，焦點留在輸入框，點選項才選得到；也因為焦點一直在輸入框，讀屏靠 aria-activedescendant 知道目前在哪一項。",
+        "en": "Pressing on the menu would blur the input and close the menu before the click lands. Preventing pointerdown’s default keeps focus in the input so the click reaches the option — and since focus never leaves, screen readers follow aria-activedescendant."
+      }
+    },
+    {
+      "code": "up = r.bottom > innerHeight - 8 && f.top - r.height - 6 > 8",
+      "text": {
+        "zh-TW": "下面放不下、上面放得下才往上開，長出的方向（transform-origin、y 的起點）也跟著翻。選單放在輸入框那一格裡（position: relative），往下或往上都以輸入框為基準，不會被標籤那一行推開。",
+        "en": "It opens upward only when the bottom doesn’t fit and the top does, flipping the growth direction (transform-origin and starting y) too. The menu lives inside the input’s box (position: relative), so up or down it anchors to the input, not the label row."
+      }
+    }
+  ]
+}

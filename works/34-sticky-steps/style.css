@@ -64,8 +64,8 @@ body { display: block; }
 
 /* 左邊：用 CSS 的 sticky 固定在畫面中間（不需要 GSAP 的 pin），GSAP 只負責「換畫面」 */
 .media { position: sticky; top: 15vh; align-self: start; height: 70vh; display: grid; grid-template-rows: 1fr auto; gap: 16px; }
-.screen { position: relative; background: var(--accent); overflow: hidden; }
-.visual { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; color: #fff; }
+.screen { position: relative; background: var(--surface-2); overflow: hidden; }
+.visual { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; color: var(--muted); }
 .visual i { font-size: clamp(64px, 10vw, 112px); }
 .visual span { font: 400 13px/1 "JetBrains Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; }
 .dots { display: flex; gap: 6px; }
