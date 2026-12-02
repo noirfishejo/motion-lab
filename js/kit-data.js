@@ -673,7 +673,7 @@ export const KIT = [
       ],
       avoid: [
         L('不要用 mix-blend-mode: difference 代替：顏色會變成算出來的反色，不是設計好的 --accent-ink，亮色模式更明顯。', 'Don’t fake it with mix-blend-mode: difference — you get a computed inverse instead of the designed --accent-ink, worst in light mode.'),
-        L('不要套在可以捲動的容器本身（疊上去的那份只有看得到的大小）；也不要讓兩層的版面靠 button 預設置中，版面寫在 class 上。', 'Don’t put it on a scrolling container (the copy only covers the visible box), and don’t rely on default button centring — put the layout on the class so both layers line up.')
+        L('不要讓兩層的版面靠 button 預設置中，版面寫在 class 上；頁面找按鈕時不要只用 tag 或 class（會找到複製的那份），用 role、aria、data-* 找。', 'Don’t rely on default button centring — put the layout on the class so both layers line up; and find buttons by role, aria or data-* rather than tag or class alone, or you’ll pick up the copy.')
       ],
       motion: [
         L('補間的是露出範圍左右兩邊的 px（CSS 變數），clip-path 由 calc 算；跟隨選中 0.5 秒 expo 快出，滑過擦進來 0.45 秒 expo 快出、擦出去 0.36 秒 power2.in，方向都是由左往右。', 'Tween the left and right edges in px as CSS variables and let calc build the clip-path: following 0.5s expo out, hover wipe in 0.45s expo out and out 0.36s power2.in, always left to right.'),

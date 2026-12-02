@@ -10,7 +10,8 @@
 // 用法：initTextInvert(root, { mode, target, inset, value })；有 data-k-text-invert 的會自動初始化
 // data-mode="follow|progress|hover"、data-target（follow 的選中條件）、data-inset（底色上下內縮 px）、data-value（progress 的 0～100）
 // 回傳 { update(animate), setValue(v, { duration }), wipeIn(), wipeOut(), refresh(), destroy() }
-// 限制：元素本身不能是可以捲動的容器（疊上去的那份只有元素看得到的大小）
+// 疊上去的那份在元素裡面、class 一樣，但沒有 id、role、aria-*、data-*；頁面要找按鈕時用這些屬性找（例如 button[data-topic]），
+// 只用 tag 或 class（.chip）會連複製的那份一起找到。可以左右捲動的容器也可以用（例如手機上的篩選列）
 function initTextInvert(root, options = {}) {
   const opts = {
     mode: root.dataset.mode || 'follow',
@@ -37,18 +38,21 @@ function initTextInvert(root, options = {}) {
     // 複製出來的不能和原本的打架：拿掉 id、name、for（radio 同名會搶走選中）、自動初始化的屬性
     holder.querySelectorAll('[id], [name], [for], [tabindex], input, button, a').forEach(el => {
       el.removeAttribute('id'); el.removeAttribute('name'); el.removeAttribute('for');
-      if (el.matches('input, button')) el.disabled = true;
+      // 不設 disabled（會套到 :disabled 的樣式、版面變得不一樣）：整份是 inert，點不到也 Tab 不到；沒有 name 也不會跟著表單送出
       el.setAttribute('tabindex', '-1');
     });
-    holder.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => { if (a.name.startsWith('data-k-')) el.removeAttribute(a.name); }));
+    // role、aria-*、data-* 也拿掉：頁面上用 [role="tab"]、[data-…] 找按鈕時才不會找到複製的那份
+    holder.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => { if (a.name === 'role' || /^(aria|data)-/.test(a.name)) el.removeAttribute(a.name); }));
     ink.replaceChildren(holder);
     if (!ink.isConnected) root.append(ink);
     layout();
     observe();
   }
   // 和元素的外框完全疊在一起：absolute 是從框線裡面算，所以往外移一個框線寬
+  // 可以左右捲動的容器（例如手機上的篩選列）：疊上去的那份寬度是整排內容的寬度，跟著內容一起捲
   function layout() {
-    Object.assign(ink.style, { top: `${-root.clientTop}px`, left: `${-root.clientLeft}px`, width: `${root.offsetWidth}px`, height: `${root.offsetHeight}px` });
+    const width = Math.max(root.offsetWidth, root.scrollWidth + root.offsetWidth - root.clientWidth);
+    Object.assign(ink.style, { top: `${-root.clientTop}px`, left: `${-root.clientLeft}px`, width: `${width}px`, height: `${root.offsetHeight}px` });
   }
   let queued = false;
   const observer = new MutationObserver(records => {
@@ -80,7 +84,8 @@ function initTextInvert(root, options = {}) {
     if (item?.matches('input')) item = item.closest('label') || item.parentElement;
     if (!item) return moveTo(state.l, state.l, { animate });
     const box = root.getBoundingClientRect(), rect = item.getBoundingClientRect();
-    moveTo(rect.left - box.left, rect.right - box.left, { animate });
+    const x = root.scrollLeft - box.left; // 可以捲動時，位置從內容的最左邊算
+    moveTo(rect.left + x, rect.right + x, { animate });
   }
 
   // progress：0～100；duration 0 就直接設（呼叫的人自己補間時用這個）

@@ -64,7 +64,7 @@ function renderFilters() {
     <button type="button" role="radio" class="manage-filter-btn" data-filter="${f}" aria-checked="${f === filter}">
       <span>${t(`manage.filter.${f}`)}</span><sup><span class="visually-hidden">, </span><span data-count></span></sup>
     </button>`).join('');
-  const move = slidingIndicator(filterBox, b => b.getAttribute('aria-checked') === 'true');
+  const move = slidingIndicator(filterBox, 8);
   filterBox.addEventListener('click', e => {
     const btn = e.target.closest('[data-filter]');
     if (!btn) return;

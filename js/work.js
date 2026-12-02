@@ -487,7 +487,7 @@ function setupTabs() {
     editor.setOption('screenReaderLabel', t('work.editorLabel', { lang: tab.dataset.lang.toUpperCase() }));
     labelCopy();
   };
-  const moveLine = slidingIndicator(document.querySelector('.code-tabs'), b => b.getAttribute('aria-selected') === 'true');
+  const moveLine = slidingIndicator(document.querySelector('.code-tabs'), 10);
   document.getElementById('codeToggle').addEventListener('click', () => requestAnimationFrame(() => moveLine(false))); // 展開後才量得到位置
   tabs.forEach(b => b.addEventListener('click', () => { select(b); moveLine(); }));
   document.querySelector('.code-tabs').addEventListener('keydown', e => {
