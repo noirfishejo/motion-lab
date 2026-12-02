@@ -7,7 +7,7 @@
 import { initI18n, t, pick } from './i18n.js';
 import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
-import { initCursor, initTooltips, magnetic, toast, copyText, pageReveal } from './interactions.js';
+import { initCursor, initTooltips, magnetic, copyButton, pageReveal } from './interactions.js';
 import { EASES as GUIDE_EASES } from './guide-data.js';
 
 const L = (zh, en) => ({ 'zh-TW': zh, en });
@@ -234,15 +234,10 @@ function renderCode() {
   $('codeCss').textContent = `transition: transform ${state.duration}s ${timing};`;
   $('cssNote').textContent = note;
 }
-document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
-  const what = btn.dataset.copy === 'codeGsap' ? 'GSAP' : 'CSS';
-  try {
-    await copyText($(btn.dataset.copy).textContent);
-    toast(t('lab.copied', { what }));
-    $('status').textContent = t('lab.copied', { what });
-  } catch {
-    toast(t('lab.copyFailed'), 'error');
-  }
+// 複製：結果在按鈕上原地顯示（元件包的複製按鈕，讀屏由元件的 role="status" 唸出）
+document.querySelectorAll('[data-copy]').forEach(btn => copyButton(btn, {
+  getText: () => $(btn.dataset.copy).textContent,
+  what: () => (btn.dataset.copy === 'codeGsap' ? 'GSAP' : 'CSS')
 }));
 
 // ── 全部更新 ───────────────────────────────────

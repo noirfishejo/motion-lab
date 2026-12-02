@@ -12,6 +12,7 @@ import { WORKS, TOPICS } from './works.js';
 import { STATEMENT, METHOD, TOPICS_INTRO, LATEST, TOOLS } from './home-data.js';
 import { iconSlot, hydrateIcons, drawIcon, playMotion } from './icons.js';
 import { goLive, goStill } from './live-thumb.js';
+import { scrollToY } from './smooth.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const head = (title, id) => `<div class="story-head"><h2 id="${id}">${esc(pick(title))}</h2></div>`;
@@ -238,14 +239,14 @@ function initLatestCarousel(box) {
   const carousel = document.createElement('div');
   carousel.className = 'carousel';
   carousel.innerHTML = `
-    <div class="carousel-titles" aria-hidden="true"><div class="carousel-track">${list.map((w, i) => `<a class="carousel-title" href="${w.href}" tabindex="-1" data-i="${i}">${esc(w.name)}</a>`).join('')}</div></div>
+    <div class="carousel-titles" aria-hidden="true"><div class="carousel-track">${list.map((w, i) => `<button class="carousel-title" type="button" tabindex="-1" data-i="${i}">${esc(w.name)}</button>`).join('')}</div></div>
     <div class="carousel-body">
       <div class="carousel-info">
         <span class="carousel-tech"></span>
         <p class="carousel-summary"></p>
         <a class="carousel-open" href=""><span>${esc(pick(LATEST.open))}</span><i class="ph-light ph-arrow-right" aria-hidden="true"></i></a>
       </div>
-      <a class="carousel-stage" href="" tabindex="-1" aria-hidden="true">${list.map((w, i) => `<img src="${w.img}" data-id="${w.id}" alt="" width="1200" height="750" style="z-index:${i}">`).join('')}</a>
+      <a class="carousel-stage" href="" tabindex="-1" aria-hidden="true">${list.map((w, i) => `<img src="${w.img}" data-id="${w.id}" alt="" width="1200" height="750" style="z-index:${i}">`).join('')}<span class="carousel-go" aria-hidden="true"><i class="ph-light ph-arrow-up-right"></i></span></a>
       <p class="carousel-count"><span class="carousel-index">01</span> / ${String(N).padStart(2, '0')}</p>
     </div>`;
   grid.hidden = true; // 原本的卡片格留著給讀屏和鍵盤（連結都在），畫面上換成輪播
@@ -264,7 +265,7 @@ function initLatestCarousel(box) {
   let current = -1;
   // 滑鼠停在縮圖上 0.15 秒才放進真的練習（和作品頁的作品卡相同）；捲動中換張時也等停下來再載入
   let hovering = false, liveTimer;
-  const liveSoon = () => { clearTimeout(liveTimer); liveTimer = setTimeout(() => { if (hovering) goLive(stage); }, 150); };
+  const liveSoon = () => { clearTimeout(liveTimer); liveTimer = setTimeout(() => { if (hovering) goLive(stage, stage.querySelector('.carousel-go')); }, 150); };
   if (matchMedia('(hover: hover)').matches) {
     stage.addEventListener('pointerenter', () => { hovering = true; liveSoon(); });
     stage.addEventListener('pointerleave', () => { hovering = false; clearTimeout(liveTimer); goStill(stage); });
@@ -278,6 +279,7 @@ function initLatestCarousel(box) {
     carousel.querySelector('.carousel-summary').textContent = w.summary;
     carousel.querySelector('.carousel-open').href = w.href;
     stage.href = w.href;
+    imgs.forEach((img, j) => img.classList.toggle('is-current', j === i)); // 播放練習時只有目前這張淡出，其他的直接藏起來（見 home.css）
     // 縮圖滑過才播放：換到下一張時，正在播的練習換成新的那一個
     stage.dataset.id = w.id;
     const fit = WORKS.find(x => x.id === w.id)?.thumb;
@@ -332,6 +334,13 @@ function initLatestCarousel(box) {
     onLeave: () => { hovering = false; goStill(stage); },
     onLeaveBack: () => { hovering = false; goStill(stage); },
     onUpdate: self => render(toIndex(Math.min(1, self.progress * (slide() + innerHeight) / slide())))
+  });
+  // 點上面的大字名稱：留在首頁，捲到那一張（不是換頁；要進作品頁點縮圖或「看這個練習」）
+  // 第 i 張停住的位置＝固定開始的地方＋橫向推進的 (i + 0.5) / N（和下面鍵盤的算法相同）
+  track.addEventListener('click', e => {
+    const b = e.target.closest('.carousel-title');
+    if (!b) return;
+    scrollToY(st.start + slide() * (+b.dataset.i + 0.5) / N);
   });
   // 鍵盤：Tab 到（畫面上藏起來的）卡片連結時，輪播捲到那一張
   // 卡片本身藏起來了（寬度 0），焦點框看不到 → 改在輪播的縮圖上畫焦點框，鍵盤使用者才知道焦點在哪

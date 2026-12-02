@@ -2,9 +2,11 @@
 // 成功時按鈕往外擴散一圈外框；放在 .k-copy-row 裡時，那一列掃過一層淡底色（告訴使用者「複製的是這一段」）
 // 剪貼簿被擋下（不是 https、iframe 沒權限）時改成警告圖示＋「Failed」並左右搖一下，不假裝成功
 //
-// 用法：initCopyButton(button, { text, target, label, doneLabel, failLabel, icon, hold, onCopy })；有 data-k-copy-button 的會自動初始化
+// 用法：initCopyButton(button, { text, target, getText, label, doneLabel, failLabel, icon, hold, onCopy })；有 data-k-copy-button 的會自動初始化
 // data-copy-text、data-copy-target、data-label、data-done-label、data-fail-label、data-icon、data-hold 對應上面的選項
-// 回傳 { copy(), show(ok), destroy() }；onCopy(ok, text) 在每次複製後呼叫
+// getText：要複製的內容由函式決定（可以回傳 Promise，例如要先讀檔、或複製「目前分頁」的程式碼）
+// doneMessage／failMessage：讀屏唸的結果（字串或函式；預設「Copied to clipboard」）
+// 回傳 { copy(), show(ok), setLabel(text), destroy() }；onCopy(ok, text) 在每次複製後呼叫
 let kCopyLive = null;
 function initCopyButton(root, options = {}) {
   const d = root.dataset;
@@ -13,6 +15,9 @@ function initCopyButton(root, options = {}) {
     doneLabel: d.doneLabel || 'Copied', failLabel: d.failLabel || 'Failed',
     icon: d.icon || 'copy', hold: d.hold ? +d.hold : 1.6, ...options
   };
+  // 讀屏唸的結果（可以是字串或函式）
+  opts.doneMessage ??= `${opts.doneLabel} to clipboard`;
+  opts.failMessage ??= 'Couldn’t copy — select the text and copy it manually';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const original = root.innerHTML;
 
@@ -50,7 +55,8 @@ function initCopyButton(root, options = {}) {
   function show(ok) {
     const next = ok ? 'done' : 'fail';
     kCopyLive.textContent = '';
-    kCopyLive.textContent = ok ? `${opts.doneLabel} to clipboard` : 'Couldn’t copy — select the text and copy it manually';
+    const msg = ok ? opts.doneMessage : opts.failMessage;
+    kCopyLive.textContent = typeof msg === 'function' ? msg() : msg;
     clearTimeout(timer);
     if (state === next) { if (!reduce) gsap.fromTo(parts(next)[0], { scale: 0.6 }, { scale: 1, duration: 0.45, ease: 'expo.out' }); }
     else swap(next);
@@ -68,7 +74,8 @@ function initCopyButton(root, options = {}) {
     timer = setTimeout(() => swap('idle'), opts.hold * 1000); // 減少動態也要停：讓人看清楚，不是動畫
   }
 
-  const textOf = () => {
+  const textOf = async () => {
+    if (opts.getText) return String((await opts.getText()) ?? '');
     if (opts.text != null) return String(opts.text);
     const el = opts.target && document.querySelector(opts.target);
     return el ? ('value' in el && el.value !== undefined && el.tagName !== 'BUTTON' ? el.value : el.textContent).trim() : '';
@@ -87,16 +94,20 @@ function initCopyButton(root, options = {}) {
     }
   }
   async function copy() {
-    const text = textOf();
-    const ok = !!text && await write(text);
+    let text = '';
+    try { text = await textOf(); } catch {}
+    const ok = !!text.trim() && await write(text); // 沒讀到內容時不要假裝複製成功
     show(ok);
     opts.onCopy?.(ok, text);
     return ok;
   }
 
   root.addEventListener('click', copy);
+  // 換閒置時的文字（例如「複製 JS」跟著分頁變成「複製 CSS」）
+  const setLabel = text => { const face = root.querySelector('.k-copy-faces [data-k-state="idle"]'); if (face) face.textContent = text; };
+
   return {
-    copy, show,
+    copy, show, setLabel,
     destroy() {
       root.removeEventListener('click', copy);
       clearTimeout(timer);
