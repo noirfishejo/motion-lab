@@ -90,7 +90,7 @@ function renderFilters() {
       ${t(topic === 'all' ? 'home.filter.all' : `topic.${topic}`)}<sup><span class="visually-hidden">, </span>${count(topic)}</sup>
     </button>`).join('');
   // 選中的分類下方：一條會滑動的底線（練習 15）
-  moveFilterLine = slidingIndicator(nav, b => b.getAttribute('aria-pressed') === 'true');
+  moveFilterLine = slidingIndicator(nav, 8);
   // 搜尋：停止輸入 0.2 秒後才篩選，打字時卡片不會一直閃
   let timer;
   const search = document.getElementById('workSearch');
@@ -103,8 +103,8 @@ function renderFilters() {
     if (btn) applyFilter(btn.dataset.topic);
   });
   // 鍵盤：整排只佔一個 Tab 位置，←／→（Home／End）換到旁邊的分類並直接套用；滑鼠照常點
-  arrowKeys(nav, 'button', btn => { btn.focus(); applyFilter(btn.dataset.topic); });
-  syncTabStop(nav, 'button', b => b.getAttribute('aria-pressed') === 'true');
+  arrowKeys(nav, 'button[data-topic]', btn => { btn.focus(); applyFilter(btn.dataset.topic); });
+  syncTabStop(nav, 'button[data-topic]', b => b.getAttribute('aria-pressed') === 'true');
 
   // 篩選列放不下時（手機）：邊緣漸隱，提示還可以往旁邊滑
   const edges = () => {
@@ -447,8 +447,8 @@ function sortCards(grid = document.getElementById('workGrid')) {
 // animate: false＝直接換成結果（例如從首頁的分類入口進來，頁面一打開就是那個分類）
 function applyFilter(topic = currentTopic, { animate = true } = {}) {
   currentTopic = topic;
-  document.querySelectorAll('.filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === topic));
-  syncTabStop(document.querySelector('.filters'), 'button', b => b.dataset.topic === topic);
+  document.querySelectorAll('.filters button[data-topic]').forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === topic));
+  syncTabStop(document.querySelector('.filters'), 'button[data-topic]', b => b.dataset.topic === topic);
   moveFilterLine();
   const query = document.getElementById('workSearch').value;
   const cards = [...document.querySelectorAll('.work-item')];

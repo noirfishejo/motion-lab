@@ -50,7 +50,7 @@ description: Motion Lab 專屬的錯誤清單（假圖片底色、首頁段落�
 - 縮圖工具（tools/capture.html）依 `meta.thumb` 元素的外框放大，absolute／fixed 的元素不算；之後才打開的浮層（對話框、固定在角落的通知、下拉面板）會被切掉或根本不在畫面裡 → 用 `"thumb": "body"`（框整個畫面），或在容器下方留空間。`thumbAt` 最多約 4 秒。產生後一定要用 Read 打開縮圖看一次。
 - 練習裡示範不呼叫 `focus()`（會搶走作品頁的焦點），`<dialog>.showModal()` 也會搶焦點，示範要用一般的 div 浮層。
 
-## 7. 篩選列、程式碼分頁的滑動底色（interactions.js 的 slidingIndicator）
-- 每顆按鈕裡多了一份 aria-hidden 的 `.ink-text`（局部反白的上層），所以 **`button.textContent` 會變成兩份文字**：要讀按鈕名稱用 `data-*` 或第一個子節點，不要用 textContent。
-- 按鈕內容一改（數字、語言），MutationObserver 會自動重做上層；按鈕要是 `:scope > button`、內距左右對稱（上層是置中疊上去的，不對稱會錯位）。
-- 新的一排要用時，在那一排的 CSS 設 `--ink-y`（底色上下內縮），不要再加 `.slide-line`。
+## 7. 篩選列、程式碼分頁的滑動底色（kit/text-invert，interactions.js 的 slidingIndicator 載入）
+- 元件在容器裡放一份複製的內容（class、tag 都一樣，但沒有 id、role、aria-*、data-*）：**找按鈕要用 `button[data-topic]`、`[role="tab"]`、`.kit-chip[data-ix]` 這類條件**，只用 `button` 或 `.kit-chip` 會連複製的那份一起找到（鍵盤移動會亂掉）。
+- 按鈕內容一改（數字、語言），元件會自動重做複製的那份；兩層的版面要寫在 class 上，左右內距對稱。
+- 新的一排要用：`slidingIndicator(container, 上下內縮px)`，選中條件是 aria-pressed／aria-selected／aria-checked="true"。改元件就是改網站。
