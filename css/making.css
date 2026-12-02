@@ -96,14 +96,23 @@
 
 /* ── 參考與延伸、踩過的坑：共用的「小標＋內容」清單 ── */
 .mk-intro{max-width:62ch}
-.mk-pits{list-style:none;display:grid;gap:var(--grid-gap);margin-top:8px}
-@media (min-width:1200px){.mk-pits{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.mk-pits > li{display:grid;align-content:start;gap:12px;padding:20px;border:1px solid var(--line);background:var(--surface)}
-.mk-pits dl{display:grid;gap:10px}
-.mk-pits dl > div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px}
-.mk-pits dt{font:400 var(--fs-label)/1.9 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.mk-pits dd{color:var(--muted);line-height:1.7}
-.mk-pits .ex{margin-top:0}
+/* 踩過的坑：表格（每條同樣四個欄位，方便橫向比較）；窄螢幕每一列疊成帶小標的區塊 */
+.mk-table{width:100%;border-collapse:collapse;margin-top:8px}
+.mk-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mk-table tr{display:grid;gap:10px;padding:18px 0;border-top:1px solid var(--line)}
+.mk-table tbody tr:last-child{border-bottom:1px solid var(--line)}
+.mk-table th,.mk-table td{display:block;text-align:left;font-weight:400;color:var(--muted);line-height:1.7;font-size:var(--fs-small)}
+.mk-table th h3{font-size:var(--fs-body,16px);margin-bottom:4px}
+.mk-table th > span{display:block}
+.mk-table th .ex{margin-top:8px}
+.mk-table td::before{content:attr(data-label);display:block;margin-bottom:2px;font:400 var(--fs-label)/1.6 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+@media (min-width:1200px){
+  .mk-table thead{position:static;width:auto;height:auto;clip-path:none}
+  .mk-table thead tr{border-top:0;padding:0 0 10px}
+  .mk-table thead th{font:400 var(--fs-label)/1.6 var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
+  .mk-table tr{grid-template-columns:minmax(0,1.15fr) repeat(3,minmax(0,1fr));gap:24px}
+  .mk-table td::before{display:none}
+}
 .mk-guards{display:grid;gap:16px;padding-top:24px;border-top:1px solid var(--line)}
 .mk-guard-list{list-style:none;display:grid;gap:var(--grid-gap)}
 @media (min-width:834px){.mk-guard-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -112,5 +121,5 @@
 .mk-guard-list span{color:var(--muted);line-height:1.7;font-size:var(--fs-small)}
 .mk-refs dl > div{grid-template-columns:44px minmax(0,1fr)}
 /* 小標放在內容上方：英文的 PREVENTION 比 44px 欄寬長，並排會疊字 */
-.mk-pits dl > div,.mk-refs dl > div{grid-template-columns:minmax(0,1fr);gap:2px}
-.mk-pits dt,.mk-refs dt{line-height:1.6}
+.mk-refs dl > div{grid-template-columns:minmax(0,1fr);gap:2px}
+.mk-refs dt{line-height:1.6}
