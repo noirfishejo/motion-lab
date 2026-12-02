@@ -794,11 +794,11 @@ export const INTERACTIONS = ['click', 'hover', 'drag', 'scroll', 'type', 'keyboa
 const META = {
   button: { cats: ['actions'], ix: ['click', 'hover'], aka: 'cta action' },
   switch: { cats: ['selection', 'inputs'], ix: ['click', 'keyboard'], aka: 'toggle' },
-  tabs: { cats: ['navigation'], ix: ['click', 'keyboard'], aka: 'tab bar' },
+  tabs: { cats: ['navigation', 'layout'], ix: ['click', 'keyboard'], aka: 'tab bar tab list tab panel pills underline tabs' },
   tooltip: { cats: ['overlays', 'feedback'], ix: ['hover', 'keyboard'], aka: 'hint title' },
   toast: { cats: ['feedback'], ix: ['click'], aka: 'snackbar notification' },
   'toast-stack': { cats: ['feedback'], ix: ['hover', 'drag'], aka: 'sonner notifications' },
-  accordion: { cats: ['layout'], ix: ['click', 'keyboard'], aka: 'collapse disclosure expand' },
+  accordion: { cats: ['layout', 'navigation'], ix: ['click', 'keyboard'], aka: 'collapse collapsible disclosure expand faq details summary' },
   stepper: { cats: ['navigation', 'inputs'], ix: ['click'], aka: 'steps wizard checkout progress' },
   field: { cats: ['inputs'], ix: ['type'], aka: 'text field input floating label' },
   modal: { cats: ['overlays'], ix: ['click', 'keyboard'], aka: 'dialog popup lightbox' },
