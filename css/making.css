@@ -26,8 +26,11 @@
 .mk-refs{list-style:none;display:grid;gap:var(--grid-gap)}
 @media (min-width:834px){.mk-refs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mk-refs > li{display:grid;align-content:start;gap:14px;padding:20px;border:1px solid var(--line);background:var(--surface)}
-.mk-site{display:inline-flex;align-items:center;gap:6px;min-height:24px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:text-decoration-color var(--dur-fast)}
-.mk-site i{font-size:14px;color:var(--muted)}
+/* 網址很長（koleksiyondesign.com）時可以斷行，不撐破很窄的卡片 */
+.mk-site{display:inline;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:text-decoration-color var(--dur-fast)}
+.mk-site i{margin-left:6px;font-size:14px;color:var(--muted);vertical-align:-1px}
+.mk-refs > li{min-width:0}
+@media (max-width:419px){.mk-refs > li{padding:16px}}
 .mk-site:hover{text-decoration-color:var(--accent-fg)}
 .mk-refs dl{display:grid;gap:10px}
 .mk-refs dl > div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px}
@@ -95,13 +98,16 @@
 
 /* ── 參考與延伸、踩過的坑：共用的「小標＋內容」清單 ── */
 .mk-intro{max-width:62ch}
-/* ── 先看重點：五件事，每條一個標題＋一句話＋連到那一節 ── */
+/* ── 先看重點：五條一行的重點，整列連到對應章節（右邊寫章節名稱） ── */
 .mk-takeaways{list-style:none;display:grid;border-top:1px solid var(--line)}
-.mk-takeaways li{display:grid;gap:6px;padding:18px 0;border-bottom:1px solid var(--line);max-width:68ch}
-.mk-takeaways h3{font-size:var(--fs-body,16px)}
-.mk-more{display:inline-flex;align-items:center;gap:6px;min-height:32px;justify-self:start;font:400 var(--fs-small)/1.4 var(--font-body);color:var(--accent-fg)}
-.mk-more i{font-size:14px;transition:transform var(--dur-fast) var(--ease-out)}
-.mk-more:hover i{transform:translateY(2px)}
+.mk-takeaways li{border-bottom:1px solid var(--line)}
+.mk-takeaways a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:10px 0;color:var(--text);transition:color var(--dur-fast)}
+.mk-take-title{font:500 var(--fs-body,16px)/1.4 var(--font-body)}
+.mk-take-to{display:inline-flex;align-items:center;gap:6px;flex:none;font:400 12px/1.4 var(--font-mono);color:var(--muted);transition:color var(--dur-fast)}
+.mk-take-to i{font-size:14px;transition:transform var(--dur-fast) var(--ease-out)}
+.mk-takeaways a:hover .mk-take-to,.mk-takeaways a:focus-visible .mk-take-to{color:var(--accent-fg)}
+.mk-takeaways a:hover .mk-take-to i{transform:translateY(2px)}
+@media (max-width:419px){.mk-take-to span{display:none}} /* 很窄時只留箭頭 */
 
 /* ── 可展開的一列（改版紀錄、踩過的坑）：標題一行，點開才看細節 ── */
 .mk-fold-tools{display:flex;justify-content:flex-end;margin-bottom:8px}
