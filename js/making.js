@@ -62,13 +62,12 @@ const fold = (head, body) => `
 const foldAll = () => `<div class="mk-fold-tools"><button class="btn btn-ghost btn-sm" type="button" data-fold-all></button></div>`;
 
 const RENDER = {
-  takeaways: () => `
+  takeaways: () => {
+    const name = id => esc(pick(SECTIONS.find(s => s.id === id).title));
+    return `
     <ul class="mk-takeaways">${TAKEAWAYS.map(k => `
-      <li>
-        <h3>${esc(pick(k.title))}</h3>
-        <p>${esc(pick(k.text))}</p>
-        <a class="mk-more" href="#${k.to}" data-jump="${k.to}">${t('making.seeMore')}<i class="ph-light ph-arrow-down" aria-hidden="true"></i></a>
-      </li>`).join('')}</ul>`,
+      <li><a href="#${k.to}" data-jump="${k.to}"><span class="mk-take-title">${esc(pick(k.title))}</span><span class="mk-take-to"><span>${name(k.to)}</span><i class="ph-light ph-arrow-down" aria-hidden="true"></i></span></a></li>`).join('')}</ul>`;
+  },
 
   start: () => `
     <div class="mk-start">
