@@ -98,20 +98,6 @@
 
 /* ── 參考與延伸、踩過的坑：共用的「小標＋內容」清單 ── */
 .mk-intro{max-width:62ch}
-/* ── 重點摘要：每條一行，前面是所屬區塊的標題，整列連到該區塊 ──
-   寬的時候「區塊｜重點｜箭頭」三欄對齊；很窄時區塊名稱疊在重點上方 */
-.mk-takeaways{list-style:none;display:grid;border-top:1px solid var(--line)}
-.mk-takeaways li{border-bottom:1px solid var(--line)}
-.mk-takeaways a{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"sec arrow" "title arrow";align-items:center;column-gap:16px;row-gap:2px;min-height:52px;padding:10px 0;color:var(--text)}
-.mk-take-sec{grid-area:sec;font:400 12px/1.4 var(--font-mono);color:var(--muted);transition:color var(--dur-fast)}
-.mk-take-title{grid-area:title;font:500 var(--fs-body,16px)/1.4 var(--font-body)}
-.mk-take-arrow{grid-area:arrow;font-size:14px;color:var(--muted);transition:color var(--dur-fast),transform var(--dur-fast) var(--ease-out)}
-.mk-takeaways a:hover .mk-take-sec,.mk-takeaways a:hover .mk-take-arrow,.mk-takeaways a:focus-visible .mk-take-arrow{color:var(--accent-fg)}
-.mk-takeaways a:hover .mk-take-arrow{transform:translateY(2px)}
-@media (min-width:600px){
-  .mk-takeaways a{grid-template-columns:14em minmax(0,1fr) auto;grid-template-areas:"sec title arrow"}
-}
-
 /* ── 可展開的一列（改版紀錄、踩過的坑）：標題一行，點開才看細節 ── */
 .mk-fold-tools{display:flex;justify-content:flex-end;margin-bottom:8px}
 .mk-fold summary{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-height:44px;cursor:pointer;list-style:none}

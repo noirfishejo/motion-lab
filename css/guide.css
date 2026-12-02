@@ -15,22 +15,53 @@
 .guide-section{gap:24px;scroll-margin-top:calc(var(--header-h) + 16px)}
 .guide-section h2{display:flex;align-items:baseline;gap:14px;font:500 var(--fs-h2)/1.15 var(--font-display);letter-spacing:-.02em}
 /* 標題右邊留位置給「全部播放」（手機只有圖示，所以留少一點） */
-.guide-section h2{padding-right:56px}
-@media (min-width:600px){.guide-section h2{padding-right:120px}}
+.guide-section h2{padding-right:110px}
+.guide-section.has-play h2{padding-right:150px}
+@media (min-width:600px){.guide-section h2{padding-right:130px}.guide-section.has-play h2{padding-right:250px}}
 .guide-section{position:relative}
-.guide-section h3{font:500 var(--fs-h3)/1.35 var(--font-display);letter-spacing:-.01em}
+.guide-section h3{font:500 var(--fs-h3)/1.35 var(--font-display);letter-spacing:-.01em;color:var(--text)}
 .guide-section p,.guide-section li{color:var(--muted);line-height:1.7}
 .row-text p{max-width:62ch}
 code{font:400 .9em/1 var(--font-mono);color:var(--accent-fg)}
 h3 code{font-size:.82em;line-height:1.4}
 .note{font-size:var(--fs-small)}
 /* 「全部播放」放在節標題的同一列右邊（手機只有圖示） */
-.section-tools{position:absolute;top:20px;right:20px}
+.section-tools{position:absolute;top:20px;right:20px;display:flex;gap:4px}
 @media (max-width:599px){.section-tools{top:9px;right:16px}} /* 手機：和標題（約 30px 高）垂直置中 */
 @media (min-width:1024px){.section-tools{top:28px;right:32px}}
 /* 左右兩欄（依序出現、減少動態）：寬的時候說明在左、示範在右 */
 .split{display:grid;gap:24px;align-items:start}
 @media (min-width:1200px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+
+/* ── 重點摘要（動態規範、製作紀錄共用）：每條一行，前面是所屬區塊的標題，整列連到該區塊 ──
+   寬的時候「區塊｜重點｜箭頭」三欄對齊；很窄時區塊名稱疊在重點上方 */
+.takeaways{list-style:none;display:grid;border-top:1px solid var(--line)}
+.takeaways li{border-bottom:1px solid var(--line)}
+.takeaways a{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"sec arrow" "title arrow";align-items:center;column-gap:16px;row-gap:2px;min-height:52px;padding:10px 0;color:var(--text)}
+.take-sec{grid-area:sec;font:400 12px/1.4 var(--font-mono);color:var(--muted);transition:color var(--dur-fast)}
+.take-title{grid-area:title;font:500 var(--fs-body,16px)/1.4 var(--font-body)}
+.take-arrow{grid-area:arrow;font-size:14px;color:var(--muted);transition:color var(--dur-fast),transform var(--dur-fast) var(--ease-out)}
+.takeaways a:hover .take-sec,.takeaways a:hover .take-arrow,.takeaways a:focus-visible .take-arrow{color:var(--accent-fg)}
+.takeaways a:hover .take-arrow{transform:translateY(2px)}
+@media (min-width:600px){
+  .takeaways a{grid-template-columns:14em minmax(0,1fr) auto;grid-template-areas:"sec title arrow"}
+}
+
+/* 動態規範的重點摘要面板：標題用小標，摘要裡的數值不換成程式碼色 */
+.guide-summary{gap:12px}
+.guide-summary .label{font-size:var(--fs-label)}
+.take-title code{color:inherit;font-size:.92em}
+
+/* ── 每條規則：短語預設顯示，完整說明（.more）按「看說明」才打開 ── */
+.brief{color:var(--text)}
+.guide-section p.brief,.guide-section .rules .brief{color:var(--text)}
+.more{overflow:hidden}
+.more-inner{padding-top:6px}
+.more-inner > p{font-size:var(--fs-small)}
+.more-inner > .ex:first-child{margin-top:4px}
+.more-toggle i{transition:transform var(--dur-fast) var(--ease-out)}
+.more-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.more-toggle i{transition:none}}
 
 /* 相關練習 */
 .ex{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px;font-size:var(--fs-small)}
