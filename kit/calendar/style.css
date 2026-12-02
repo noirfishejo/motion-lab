@@ -11,13 +11,13 @@
 /* 月份的窗口：換月時兩個月疊在一起左右滑，切掉超出的部分；高度由程式補間 */
 .k-cal-viewport { position: relative; overflow: hidden; }
 .k-cal-cell { position: relative; height: 40px; display: grid; place-items: center; }
-/* 範圍的底色：每一格一段，連起來是一條；新加進來的那幾格由程式依序 scaleX 延伸 */
-.k-cal-band { position: absolute; inset: 4px 0; background: color-mix(in srgb, var(--accent-fg) 18%, transparent); opacity: 0; pointer-events: none; }
-.k-cal-cell.is-in .k-cal-band { opacity: 1; }
-.k-cal-cell.is-preview .k-cal-band { background: color-mix(in srgb, var(--accent-fg) 10%, transparent); }
-.k-cal-cell.is-edge-start .k-cal-band { opacity: 1; left: 50%; }   /* 開始那天：底色只接右半邊 */
-.k-cal-cell.is-edge-end .k-cal-band { opacity: 1; right: 50%; }    /* 結束那天：只接左半邊 */
-.k-cal-cell.is-edge-start.is-edge-end .k-cal-band { opacity: 0; }
+/* 範圍的底色：每一週一條，位置和寬度由程式每一格更新（兩端用同一個數值補間，跨週也連續）
+   顏色用不透明的混色：半透明的話，兩條在格線邊界上差 1px 重疊時那一小段會變深 */
+.k-cal-grid { position: relative; }
+.k-cal-bands { position: absolute; inset: 0; pointer-events: none; }
+.k-cal-bands span { position: absolute; left: 0; top: 0; width: 0; background: color-mix(in srgb, var(--accent-fg) 18%, var(--surface)); }
+.k-cal-bands.is-preview span { background: color-mix(in srgb, var(--accent-fg) 10%, var(--surface)); }
+.k-cal-row { position: relative; z-index: 1; }   /* 日期按鈕疊在底色上面 */
 
 .k-cal-day { position: relative; width: 36px; height: 36px; display: grid; place-items: center; font: 400 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); transition: background-color var(--dur-fast); }
 .k-cal-day:hover { background: var(--surface-2); }

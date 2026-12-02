@@ -310,7 +310,7 @@ export const KIT = [
     id: 'calendar', height: 460,
     topic: 'forms',
     name: L('日期選擇器', 'Calendar'),
-    text: L('換月份時整個月份左右滑、高度補間；選範圍時中間的底色從開始那一側依序延伸，還沒選結束前滑過就先預覽。', 'Months slide sideways with the height tweening; when picking a range, the band fills in from the start side, previewing on hover before you pick the end.'),
+    text: L('換月份時整個月份左右滑、高度補間；選範圍時中間的底色從開始那一側一路畫過去，還沒選結束前滑過就先預覽。', 'Months slide sideways with the height tweening; when picking a range, the band draws itself from the start side, previewing on hover before you pick the end.'),
     from: ['88-calendar', '29-segmented-control'],
     rules: {
       use: [
@@ -323,7 +323,7 @@ export const KIT = [
       ],
       motion: [
         L('換月：舊的往反方向、新的從移動方向滑進來（0.45 秒 expo 快出），外框高度一起補間；月份名稱上下捲。', 'Month change: the old month slides out, the new slides in from the direction of travel (0.45s expo out) while the frame height tweens and the title rolls.'),
-        L('範圍：新加進來的格子底色 scaleX 0 → 1，從開始那一側每格錯開 0.02 秒；選中那天的方塊從 0.8 倍彈出來（0.35 秒）。', 'Range: newly included cells grow scaleX 0 → 1 from the start side, staggered 0.02s; the picked day pops from 0.8 (0.35s).')
+        L('範圍：每週一條底色，兩端用同一個數值補間（0.4 秒 expo 快出），跨週也連續，像一支筆一路畫過去；不透明的混色，邊界不會變深。選中那天的方塊從 0.8 倍彈出來（0.35 秒）。', 'Range: one band per week with both ends tweened as a single value (0.4s expo out), continuous across weeks like one pen stroke; an opaque mix so boundaries never darken. The picked day pops from 0.8 (0.35s).')
       ],
       a11y: [
         L('role="grid"＋每週一個 row；只有焦點那天 tabindex 0（roving tabindex），每天的按鈕有完整的日期名稱。', 'role="grid" with a row per week; only the focused day has tabindex 0 (roving tabindex), and each day button carries the full date as its name.'),
@@ -387,7 +387,7 @@ export const KIT = [
     id: 'nav-menu', height: 360,
     topic: 'overlays',
     name: L('導覽選單', 'Navigation menu'),
-    text: L('頂部選單的項目共用一個下拉面板：換項目時面板滑過去、寬高補間成新內容的大小，內容依方向左右交換。', 'Top-nav items share one dropdown panel: switching items slides it over and tweens its size to the new content, swapping content in the direction you moved.'),
+    text: L('頂部選單的項目共用一個下拉面板：換項目時面板滑過去、寬高補間成新內容的大小，舊內容直接消失、新內容從移動方向滑進來。', 'Top-nav items share one dropdown panel: switching items slides it over and tweens its size to the new content, swapping content in the direction you moved.'),
     from: ['86-nav-menu', '40-menu-expand'],
     rules: {
       use: [
@@ -400,7 +400,7 @@ export const KIT = [
       ],
       motion: [
         L('第一次打開往下 6px 淡入（0.3 秒 expo 快出）；換項目時面板的 x、寬、高 0.4 秒 expo 快出補間。', 'First open fades in from 6px above (0.3s expo out); switching tweens the panel’s x, width and height in 0.4s expo out.'),
-        L('內容交換：舊的往反方向 40px 淡出（0.2 秒 power2.in），新的從移動方向 40px 進來（0.4 秒 expo 快出）。', 'Content swap: the old slides 40px the other way and fades (0.2s power2.in) while the new enters 40px from the direction of travel (0.4s expo out).'),
+        L('內容交換：舊的直接消失（淡出會和新內容疊成殘影），新的從移動方向 40px 進來（0.4 秒 expo 快出）。', 'Content swap: the old disappears at once (a fade would ghost over the new), and the new enters 40px from the direction of travel (0.4s expo out).'),
         L('滑過第一次停 0.12 秒才開，開著時換項目立刻換；離開整個選單 0.2 秒才收。', 'Hover waits 0.12s on first open, switches instantly while open, and closes 0.2s after leaving the whole menu.')
       ],
       a11y: [
