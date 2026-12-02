@@ -6,12 +6,32 @@
 const L = (zh, en) => ({ 'zh-TW': zh, en });
 
 export const SECTIONS = [
+  { id: 'takeaways', title: L('先看重點', 'Key takeaways') },
   { id: 'start', title: L('起點', 'Starting point') },
   { id: 'refs', title: L('參考與延伸', 'References & variations') },
   { id: 'system', title: L('設計系統', 'Design system') },
   { id: 'changes', title: L('改版紀錄', 'Change log') },
   { id: 'pitfalls', title: L('踩過的坑', 'Problems & prevention') },
   { id: 'process', title: L('用程式碼做設計', 'Designing in code') }
+];
+
+// 先看重點：給學習者的五件事，每一條連到頁面裡對應的那一節（to＝節的 id）
+export const TAKEAWAYS = [
+  { title: L('先定動態的規則，再做效果', 'Set the motion rules first, then build effects'),
+    text: L('全站只用一條 ease（expo.out）和一組時長，每個練習都從這裡出發。規則定了，之後新增東西就不必每次重新決定。', 'The whole site uses one ease (expo.out) and one set of durations, and every practice starts from them. With the rules fixed, nothing new has to be decided from scratch.'),
+    to: 'system' },
+  { title: L('動畫出問題，多半不在 GSAP', 'When an animation breaks, it is usually not GSAP'),
+    text: L('磁吸失效、進場看起來直接跳到終點、固定段落變空白，原因都是瀏覽器的細節：CSS transition 疊在 transform 上、卡住的第一個畫格、外層的 transform。', 'A dead magnet effect, an entrance that jumps to its end, a blank pinned section: each came from a browser detail such as a CSS transition on transform, a stalled first frame, or a transform on an ancestor.'),
+    to: 'pitfalls' },
+  { title: L('減少動態是設計條件，不是補丁', 'Reduced motion is a design constraint, not a patch'),
+    text: L('3D 轉角度的捲動讓使用者頭暈，所以整個移除，改用遮罩、視差和覆蓋；每個效果也都有減少動態的版本。', 'Scrolling with 3D tilt made a user dizzy, so it was removed and replaced with masks, parallax and covering. Every effect also has a reduced-motion version.'),
+    to: 'changes' },
+  { title: L('同樣的錯只犯一次', 'Make each mistake only once'),
+    text: L('每個問題都寫成「規則、原因、檢查方式」，再配上靜態檢查和驗收流程；開工前讀、完成後自查。', 'Each problem is written as rule, cause and check, backed by static checks and a review routine: read before starting, self-check afterwards.'),
+    to: 'pitfalls' },
+  { title: L('練習、元件、網站', 'Practice, component, site'),
+    text: L('效果先做成練習驗證，值得重複使用才整理成元件，最後讓網站自己用；改元件就是改網站。', 'An effect is verified as a practice, packaged as a component once it proves reusable, then used by the site itself, so changing the component changes the site.'),
+    to: 'process' }
 ];
 
 export const START = [
@@ -104,7 +124,10 @@ export const CHANGES = [
   { date: '2026-12-02',
     title: L('網站直接使用元件包的元件', 'The site now runs on its own kit'),
     why: L('提示框、Toast、複製按鈕與篩選列的滑動底色都載入元件包的同一份實作。程式碼與規範各只維護一份，修改元件即同步修改網站，也等於持續驗證元件的可用性。', 'Tooltips, toasts, copy buttons and the filter bar’s sliding highlight all load the kit’s implementation. Code and spec are each maintained once, changing a component updates the site, and the site continuously validates the components.'),
-    ex: ['94-text-invert', '91-copy-button'] }
+    ex: ['94-text-invert', '91-copy-button'] },
+  { date: '2026-12-02',
+    title: L('製作紀錄改成「先看重點、細節收合」', 'Making-of page: key takeaways first, details folded'),
+    why: L('這一頁的讀者是想學做法的人，全部展開的長文容易讓人讀不完。現在最上面先列五個重點並連到對應章節，改版紀錄與踩過的坑每條預設只顯示標題，點開才看原因與處理，也可以整區全部展開。', 'The readers are people who want to learn the method, and a fully expanded long page is hard to finish. The page now opens with five takeaways linked to their sections; each change and pitfall shows only its title until opened, and a section can also be expanded all at once.') }
 ];
 
 // 踩過的坑：問題／原因／處理／預防（對應 .claude/skills 的錯誤清單）
