@@ -1,0 +1,76 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-ink: #FFFFFF;
+  --accent-fg: #6E83FF;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+
+.app { width: min(100%, 520px); padding: 32px 16px; }
+.editor { background: var(--surface); border: 1px solid var(--line); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; border-bottom: 1px solid var(--line); }
+
+/* ── 切換按鈕組 ──
+   按鈕之間留 1px 縫，縫的顏色就是組的底色（--line），看起來是分隔線
+   選中的底色（.tg-fill）畫在每顆按鈕裡；相鄰兩顆都選中時，縫上的「橋」（.tg-bridge）也塗滿，連成一塊 */
+.tg { display: flex; gap: 1px; background: var(--line); border: 1px solid var(--line-strong); }
+.tg-item {
+  position: relative; width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; background: var(--bg); color: var(--muted); font-size: 20px; cursor: pointer;
+} /* 文字顏色不加 transition：狀態色要當下到位（縮圖工具也不會推進 CSS transition） */
+@media (hover: hover) { .tg-item:hover { color: var(--text); } }
+.tg-item[aria-pressed="true"] { color: var(--accent-ink); }
+.tg-item i { position: relative; z-index: 1; }
+.tg-item:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; z-index: 2; }
+.tg-fill { position: absolute; inset: 0; background: var(--accent); transform: scaleY(0); pointer-events: none; }
+.tg-bridge { position: absolute; left: -2px; top: 0; bottom: 0; width: 3px; /* 比縫寬，左右各蓋進底色一點：縮放時邊緣反鋸齒不會露出細縫 */ background: var(--accent); transform: scaleY(0); pointer-events: none; }
+
+/* 預覽的文字：套用工具列的設定 */
+.doc { display: grid; gap: 12px; padding: 24px 20px 28px; }
+.doc-title { display: flex; justify-content: flex-start; font: 500 clamp(22px, 6vw, 28px)/1.2 "Poppins", sans-serif; letter-spacing: -.01em; }
+.doc-title span { display: inline-block; }
+.doc-text { max-width: 44ch; color: var(--muted); line-height: 1.7; font-size: 15px; }
+.doc[data-align="center"] .doc-title { justify-content: center; }
+.doc[data-align="right"] .doc-title { justify-content: flex-end; }
+.doc[data-align="center"] .doc-text { text-align: center; justify-self: center; }
+.doc[data-align="right"] .doc-text { text-align: right; justify-self: end; }
+.doc.is-bold > * { font-weight: 600; }
+.doc.is-italic > * { font-style: italic; }

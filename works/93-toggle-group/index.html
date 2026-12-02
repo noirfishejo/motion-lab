@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Toggle group text toolbar</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="editor" aria-label="Editor">
+      <!-- 工具列：整排只佔一個 Tab 位置，←／→ 在按鈕之間移動（WAI-ARIA toolbar） -->
+      <div class="toolbar" role="toolbar" aria-label="Text formatting" aria-controls="doc">
+        <!-- 多選：每顆各自開關；相鄰都選中時底色連成一塊 -->
+        <div class="tg" role="group" aria-label="Style" data-type="multiple"><button class="tg-item" type="button" value="bold" aria-pressed="false" aria-label="Bold" aria-keyshortcuts="Meta+B"><i class="ph-light ph-text-b" aria-hidden="true"></i></button><button class="tg-item" type="button" value="italic" aria-pressed="false" aria-label="Italic" aria-keyshortcuts="Meta+I"><i class="ph-light ph-text-italic" aria-hidden="true"></i></button><button class="tg-item" type="button" value="underline" aria-pressed="false" aria-label="Underline" aria-keyshortcuts="Meta+U"><i class="ph-light ph-text-underline" aria-hidden="true"></i></button><button class="tg-item" type="button" value="strike" aria-pressed="false" aria-label="Strikethrough"><i class="ph-light ph-text-strikethrough" aria-hidden="true"></i></button></div>
+        <!-- 單選：一定有一顆選中 -->
+        <div class="tg" role="group" aria-label="Alignment" data-type="single"><button class="tg-item" type="button" value="left" aria-pressed="true" aria-label="Align left"><i class="ph-light ph-text-align-left" aria-hidden="true"></i></button><button class="tg-item" type="button" value="center" aria-pressed="false" aria-label="Align center"><i class="ph-light ph-text-align-center" aria-hidden="true"></i></button><button class="tg-item" type="button" value="right" aria-pressed="false" aria-label="Align right"><i class="ph-light ph-text-align-right" aria-hidden="true"></i></button></div>
+      </div>
+      <div class="doc" id="doc" data-align="left">
+        <h1 class="doc-title"><span>Motion notes</span></h1>
+        <p class="doc-text">Good motion explains what changed. Keep it short, start fast and let it settle — then get out of the way.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- GSAP 核心。需要外掛時，在下面多加一行，例如：
+       <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script> -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

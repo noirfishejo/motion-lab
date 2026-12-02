@@ -1,0 +1,67 @@
+{
+  "title": {
+    "zh-TW": "複製按鈕成功變勾",
+    "en": "Copy button success check"
+  },
+  "short": {
+    "zh-TW": "複製按鈕",
+    "en": "Copy button"
+  },
+  "summary": {
+    "zh-TW": "按下複製：圖示往上捲成綠色的勾、文字換成「Copied」，被複製的那段文字上掃過一層淡底色，1.6 秒後自己捲回來；剪貼簿被擋下時改成警告並搖一下。示範會依序複製指令和分享連結。",
+    "en": "Press copy and the icon rolls up into a green check while the label becomes “Copied”; a soft highlight sweeps over the copied text, and after 1.6s it rolls back. If the clipboard is blocked it shows a warning and shakes. The demo copies the command, then the share link."
+  },
+  "topic": "feedback",
+  "tech": "Tween",
+  "tags": [
+    "yPercent",
+    "navigator.clipboard",
+    "role=\"status\""
+  ],
+  "date": "2026-12-02",
+  "useCases": [
+    "saas",
+    "content",
+    "app"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "thumbAt": 2.1,
+  "notes": [
+    {
+      "code": "yPercent: -100 → yPercent: 0",
+      "text": {
+        "zh-TW": "三個圖示（和三種文字）疊在同一格，外框 overflow hidden 當遮罩：舊的往上離開、新的從下面進來，像換了一張卡。離場 0.2 秒 power2.in、進場 0.45 秒 expo.out，離場一定要比進場快。",
+        "en": "The three icons (and three labels) share one cell clipped by overflow hidden: the old one leaves upward while the new one rises in, like flipping a card. Exit is 0.2s power2.in, entry 0.45s expo.out — exits should always be faster."
+      }
+    },
+    {
+      "code": ".face { grid-area: 1 / 1 }",
+      "text": {
+        "zh-TW": "Copy link／Copied／Failed 放在 grid 的同一格，按鈕寬度自動取最寬的那個。換字時按鈕不會變寬變窄，旁邊的網址也不會被擠動。",
+        "en": "Copy link, Copied and Failed sit in the same grid cell, so the button is always as wide as the longest. The width never jumps when the label changes, and the URL beside it stays put."
+      }
+    },
+    {
+      "code": "navigator.clipboard.writeText() → execCommand('copy')",
+      "text": {
+        "zh-TW": "先用 Clipboard API，失敗（不是 https、iframe 沒權限）再退回隱藏 textarea＋execCommand。兩個都失敗才顯示 Failed，並提示改用 ⌘C，不要假裝成功。",
+        "en": "Try the Clipboard API first, and fall back to a hidden textarea with execCommand when it fails (no https, no iframe permission). Only show Failed when both fail — with a ⌘C hint — and never fake success."
+      }
+    },
+    {
+      "code": "flash: scaleX 0 → 1, opacity → 0",
+      "text": {
+        "zh-TW": "被複製的文字上從左到右掃過一層 16% 的強調色，再淡掉。勾告訴你「成功了」，底色告訴你「複製的是這一段」。",
+        "en": "A 16% accent layer sweeps left to right over the copied text, then fades. The check says it worked; the sweep says what was copied."
+      }
+    },
+    {
+      "code": "role=\"status\"",
+      "text": {
+        "zh-TW": "畫面上的勾讀屏看不到，結果另外寫進 role=\"status\" 唸出來。停留 1.6 秒在減少動態時也保留：那是讓人看清楚，不是動畫。",
+        "en": "Screen readers can’t see the check, so the result is written into role=\"status\". The 1.6s hold stays even with reduced motion — it’s for reading, not animation."
+      }
+    }
+  ]
+}

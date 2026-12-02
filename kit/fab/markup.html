@@ -1,0 +1,27 @@
+<!-- data-k-fab：載入後自動初始化；裡面是主按鈕 .k-fab-btn（圖示＋文字），有 .k-fab-menu 就是「快速選單」
+     平常固定在畫面右下角（position: fixed）；放在 .k-fab-frame 裡時改成貼齊那個框（這個示範的手機畫面）
+     data-collapse="#notes"：捲動那個容器（或 window）往下時收成只有圖示，往上再展開；data-collapse="none" 不收
+     data-inert="#notes"：選單打開時把被遮住的內容設成 inert
+     選了一項會發出 k-fab-select 事件（detail.value） -->
+<div class="k-fab-frame">
+  <ul class="k-fab-notes" id="notes" tabindex="0" aria-label="Notes">
+      <li><span class="k-fab-thumb" aria-hidden="true"><i class="ph-light ph-image"></i></span><span><b>Moodboard for launch</b><small>Today · 3 photos</small></span></li>
+      <li><span class="k-fab-thumb" aria-hidden="true"><i class="ph-light ph-list-checks"></i></span><span><b>Ship checklist</b><small>Today · 4 of 7 done</small></span></li>
+      <li><span class="k-fab-thumb" aria-hidden="true"><i class="ph-light ph-microphone"></i></span><span><b>Standup recap</b><small>Yesterday · 1:42</small></span></li>
+      <li><span class="k-fab-thumb" aria-hidden="true"><i class="ph-light ph-note"></i></span><span><b>Copy for hero section</b><small>Yesterday</small></span></li>
+      <li><span class="k-fab-thumb" aria-hidden="true"><i class="ph-light ph-image"></i></span><span><b>Office plants</b><small>Mon · 6 photos</small></span></li>
+      <li><span class="k-fab-thumb" aria-hidden="true"><i class="ph-light ph-list-checks"></i></span><span><b>Groceries</b><small>Mon · 2 of 9 done</small></span></li>
+      <li><span class="k-fab-thumb" aria-hidden="true"><i class="ph-light ph-note"></i></span><span><b>Reading list</b><small>Fri</small></span></li>
+  </ul>
+  <div class="k-fab" data-k-fab data-collapse="#notes" data-inert="#notes">
+    <ul class="k-fab-menu" aria-label="Create">
+      <li><button type="button" value="voice"><span>Voice memo</span><i class="ph-light ph-microphone" aria-hidden="true"></i></button></li>
+      <li><button type="button" value="checklist"><span>Checklist</span><i class="ph-light ph-list-checks" aria-hidden="true"></i></button></li>
+      <li><button type="button" value="photo"><span>Photo</span><i class="ph-light ph-image" aria-hidden="true"></i></button></li>
+    </ul>
+    <button class="k-fab-btn" type="button" aria-label="New note">
+      <i class="ph-light ph-plus" aria-hidden="true"></i>
+      <span class="k-fab-label" aria-hidden="true">New note</span>
+    </button>
+  </div>
+</div>

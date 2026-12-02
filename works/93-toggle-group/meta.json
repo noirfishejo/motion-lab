@@ -1,0 +1,69 @@
+{
+  "title": {
+    "zh-TW": "切換按鈕組文字工具列",
+    "en": "Toggle group text toolbar"
+  },
+  "short": {
+    "zh-TW": "切換按鈕組",
+    "en": "Toggle group"
+  },
+  "summary": {
+    "zh-TW": "編輯器工具列：粗體、斜體、底線、刪除線可以各自開關，藍色底色從中線往上下長出，相鄰都選中時連成一塊；對齊三選一，標題用 Flip 滑到新位置。←／→ 在按鈕間移動，⌘B／⌘I／⌘U 也能切換。示範會依序打開幾顆、換成置中。",
+    "en": "An editor toolbar: bold, italic, underline and strikethrough toggle independently, the blue fill grows out from the middle, and neighbours that are both on join into one block; alignment is pick-one and the title slides to its new place with Flip. ←/→ move along the toolbar and ⌘B/⌘I/⌘U toggle too. The demo switches a few on and centres the text."
+  },
+  "topic": "forms",
+  "tech": "Tween",
+  "tags": [
+    "scaleY",
+    "Flip",
+    "aria-pressed",
+    "role=\"toolbar\""
+  ],
+  "date": "2026-12-02",
+  "useCases": [
+    "saas",
+    "app",
+    "content"
+  ],
+  "cost": "light",
+  "costNote": "transform",
+  "thumbAt": 3.0,
+  "thumb": ".editor",
+  "notes": [
+    {
+      "code": "gap: 1px + .tg-bridge",
+      "text": {
+        "zh-TW": "按鈕之間留 1px 縫，縫露出組的底色當分隔線。每顆按鈕左邊有一條 1px 的「橋」，左右兩顆都選中時橋也塗滿，底色就連成一塊；不用量位置、不用合併元素。",
+        "en": "A 1px gap between buttons shows the group background as a divider. Each button has a 1px “bridge” on its left that fills when both neighbours are on, so the fills join into one block — no measuring, no merging elements."
+      }
+    },
+    {
+      "code": "scaleY: 0 → 1（expo.out）／→ 0（power2.in）",
+      "text": {
+        "zh-TW": "底色從中線往上下長出 0.4 秒，收起 0.15 秒。只動 scaleY，而且只補間「狀態有變」的那幾顆，不會整排一起重播。",
+        "en": "The fill grows out from the middle in 0.4s and shrinks in 0.15s. Only scaleY moves, and only the buttons whose state changed are animated — the rest of the row stays still."
+      }
+    },
+    {
+      "code": "Flip.getState(title) → Flip.from(state)",
+      "text": {
+        "zh-TW": "對齊改的是 justify-content，CSS 沒辦法補間。先記住標題的位置、換對齊、再用 Flip 從舊位置滑過去。內文是多行文字沒辦法滑，只淡入一下。",
+        "en": "Alignment changes justify-content, which CSS can’t tween. Record the title’s position, switch alignment, then Flip slides it from the old spot. Multi-line body text can’t slide, so it just fades in."
+      }
+    },
+    {
+      "code": "aria-pressed",
+      "text": {
+        "zh-TW": "多選和單選都用 aria-pressed 的按鈕，讀屏唸「粗體，已按下」。單選已經選中的再按不會取消，一定有一種對齊。狀態色當下就換，不經過 CSS transition。",
+        "en": "Both modes use aria-pressed buttons, announced as “Bold, pressed”. In single mode pressing the current one doesn’t clear it — there’s always an alignment. State colours switch immediately, never via a CSS transition."
+      }
+    },
+    {
+      "code": "role=\"toolbar\" + tabIndex 0 / -1",
+      "text": {
+        "zh-TW": "整排工具列只佔一個 Tab 位置（roving tabindex），←／→、Home／End 在按鈕之間移動，Tab 一次就離開，不用按七次。",
+        "en": "The whole toolbar is one Tab stop (roving tabindex): ←/→ and Home/End move between buttons, and one Tab leaves it instead of seven."
+      }
+    }
+  ]
+}

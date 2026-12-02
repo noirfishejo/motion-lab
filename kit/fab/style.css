@@ -1,0 +1,32 @@
+/* ── 示範用的手機畫面（你的專案不需要）：FAB 和遮罩改成貼齊這個框 ── */
+.k-fab-frame { position: relative; width: min(100%, 360px); height: 400px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+.k-fab-frame .k-fab, .k-fab-frame .k-fab-scrim { position: absolute; }
+.k-fab-notes { height: 100%; overflow-y: auto; list-style: none; padding-bottom: 96px; scrollbar-width: none; }
+.k-fab-notes li { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.k-fab-notes b { display: block; font-weight: 400; }
+.k-fab-notes small { font-size: 12px; color: var(--muted); }
+.k-fab-thumb { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-size: 18px; }
+.k-fab-notes:focus-visible { outline-offset: -2px; }
+
+/* ── FAB ── */
+.k-fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30; display: grid; justify-items: end; gap: 12px; }
+.k-fab-btn {
+  height: 56px; min-width: 56px; padding: 0 18px; display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap;
+  background: var(--accent); color: var(--accent-ink); transition: background-color var(--dur-fast);
+}
+@media (hover: hover) { .k-fab-btn:hover { background: var(--accent-hover); } }
+.k-fab-btn:focus-visible { outline-offset: 3px; }
+.k-fab-btn > i { flex: none; font-size: 22px; }
+.k-fab-label { font-size: 15px; }
+
+/* 快速選單：文字標籤＋小方塊按鈕，對齊主按鈕的中線 */
+.k-fab-menu { list-style: none; display: grid; justify-items: end; gap: 10px; padding-right: 6px; }
+.k-fab-menu button { display: flex; align-items: center; gap: 12px; }
+.k-fab-menu span { padding: 6px 10px; font-size: 13px; background: var(--surface); border: 1px solid var(--line-strong); }
+.k-fab-menu i { width: 44px; height: 44px; display: grid; place-items: center; font-size: 20px; background: var(--surface); border: 1px solid var(--line-strong); transition: border-color var(--dur-fast); }
+@media (hover: hover) { .k-fab-menu button:hover i { border-color: var(--text); } }
+.k-fab-menu button:focus-visible { outline: none; }
+.k-fab-menu button:focus-visible i { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+/* 遮罩（程式產生）：蓋住後面的內容，按一下關閉 */
+.k-fab-scrim { position: fixed; inset: 0; z-index: 29; background: color-mix(in srgb, var(--bg) 75%, transparent); }

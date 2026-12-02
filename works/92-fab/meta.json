@@ -1,0 +1,69 @@
+{
+  "title": {
+    "zh-TW": "浮動操作按鈕展開快速選單",
+    "en": "Floating action button speed dial"
+  },
+  "short": {
+    "zh-TW": "浮動按鈕 FAB",
+    "en": "Floating button"
+  },
+  "summary": {
+    "zh-TW": "右下角的「＋ New note」：往下捲清單時收成只有圖示的方塊，往上捲再展開；按下去＋轉成 ×、背後蓋上遮罩，三個動作從按鈕往上依序升起。Esc、點遮罩都能關。示範會捲動清單、打開再關上。",
+    "en": "A “+ New note” button in the corner: it shrinks to an icon as you scroll the list down and expands again on the way up. Press it and the + turns into ×, a scrim covers the list and three actions rise from the button one by one. Esc or the scrim closes it. The demo scrolls, opens and closes."
+  },
+  "topic": "overlays",
+  "tech": "Tween",
+  "tags": [
+    "stagger",
+    "rotation",
+    "aria-expanded",
+    "inert"
+  ],
+  "date": "2026-12-02",
+  "useCases": [
+    "app",
+    "saas",
+    "content"
+  ],
+  "cost": "light",
+  "costNote": "layout",
+  "thumbAt": 2.5,
+  "thumb": ".phone",
+  "notes": [
+    {
+      "code": "items.slice().reverse()",
+      "text": {
+        "zh-TW": "選單項目在 HTML 裡是上到下，但要從按鈕往上長：倒過來再 stagger，離 FAB 最近的先出現，看起來像從按鈕裡一個一個推出來。",
+        "en": "The items are top-to-bottom in the HTML, but they should grow out of the button: reverse them before staggering so the nearest one appears first, as if pushed out of the button."
+      }
+    },
+    {
+      "code": "rotation: 45",
+      "text": {
+        "zh-TW": "＋轉 45 度就是 ×，同一個圖示、不用換圖：使用者看得出「再按一次就關」。打開用 expo.out 0.5 秒，關閉 0.16 秒 power2.in，離場比進場快。",
+        "en": "Rotating + by 45° makes an × — same icon, no swap — so people can tell pressing again closes it. Open is 0.5s expo.out, close 0.16s power2.in: exits are faster."
+      }
+    },
+    {
+      "code": "setCompact(dy > 0 && y > 24)",
+      "text": {
+        "zh-TW": "往下捲代表在看內容，按鈕收成方塊讓出位置；往上捲代表可能要動作，再展開。小於 4px 的晃動不算，觸控板的慣性尾巴不會讓它一直抖。",
+        "en": "Scrolling down means reading, so the button shrinks out of the way; scrolling up suggests intent, so it expands. Moves under 4px are ignored so trackpad momentum doesn’t make it flicker."
+      }
+    },
+    {
+      "code": "width: narrow ↔ wide",
+      "text": {
+        "zh-TW": "收合是補間按鈕寬度（兩個寬度先量好，字體載入後再量一次）。只有這一顆會改版面，成本很低；文字收起時先淡掉、展開時等寬度長出來才出現，不會被切一半。",
+        "en": "Collapsing tweens the button width between two measured sizes (re-measured after fonts load). Only this one element affects layout, so it stays cheap; the label fades out first on collapse and appears after the width grows on expand, so it’s never cut in half."
+      }
+    },
+    {
+      "code": "list.inert = true",
+      "text": {
+        "zh-TW": "選單打開時，被遮罩蓋住的清單設成 inert，Tab 不會走進去；FAB 有 aria-expanded，Esc 關閉後焦點回到按鈕，↑／↓ 在項目間移動。",
+        "en": "While open, the covered list is inert so Tab can’t enter it; the FAB carries aria-expanded, Esc closes and returns focus to it, and ↑/↓ move between items."
+      }
+    }
+  ]
+}

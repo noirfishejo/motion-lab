@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Copy button success check</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="card" aria-labelledby="title">
+      <p class="tag">Install</p>
+      <h1 id="title">Add GSAP to your project</h1>
+
+      <!-- 只有圖示的複製按鈕：三個圖示（複製、勾、警告）疊在同一格，換狀態時往上捲 -->
+      <div class="row cmd">
+        <span class="flash" aria-hidden="true"></span>
+        <code class="row-text"><span class="prompt" aria-hidden="true">$</span> npm install gsap</code>
+        <button class="copy copy-icon" type="button" data-copy="npm install gsap" aria-label="Copy command">
+          <span class="icons" aria-hidden="true">
+            <i class="ph-light ph-copy icon icon-idle"></i>
+            <i class="ph-light ph-check icon icon-done"></i>
+            <i class="ph-light ph-warning icon icon-fail"></i>
+          </span>
+        </button>
+      </div>
+
+      <p class="label">Share this page</p>
+      <!-- 有文字的複製按鈕：三種文字也疊在同一格，寬度取最寬的，換字時按鈕不會變寬變窄 -->
+      <div class="row share">
+        <span class="flash" aria-hidden="true"></span>
+        <span class="row-text url">motionlab.dev/kit/copy-button</span>
+        <button class="copy copy-text" type="button" data-copy="https://motionlab.dev/kit/copy-button">
+          <span class="icons" aria-hidden="true">
+            <i class="ph-light ph-link icon icon-idle"></i>
+            <i class="ph-light ph-check icon icon-done"></i>
+            <i class="ph-light ph-warning icon icon-fail"></i>
+          </span>
+          <span class="faces">
+            <span class="face face-idle">Copy link</span>
+            <span class="face face-done" aria-hidden="true">Copied</span>
+            <span class="face face-fail" aria-hidden="true">Failed</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- 畫面上的勾讀屏看不到：結果另外寫在這裡唸出來 -->
+      <p class="status" role="status"></p>
+    </section>
+  </main>
+
+  <!-- GSAP 核心。需要外掛時，在下面多加一行，例如：
+       <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script> -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
