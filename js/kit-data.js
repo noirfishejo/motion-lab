@@ -37,6 +37,54 @@ export const KIT = [
     }
   },
   {
+    id: 'copy-button', height: 220,
+    name: L('複製按鈕', 'Copy button'),
+    text: L('按下複製：圖示往上捲成綠色的勾、文字換成 Copied，被複製的那一列掃過淡底色；剪貼簿被擋下時顯示 Failed 並搖一下。', 'Press copy and the icon rolls into a green check while the label becomes Copied, with a soft sweep over the copied row; if the clipboard is blocked it says Failed and shakes.'),
+    from: ['91-copy-button'],
+    rules: {
+      use: [
+        L('程式碼、指令、分享連結、邀請碼、API key 這類「拿去貼在別的地方」的短文字。', 'Short text people paste elsewhere: code, commands, share links, invite codes, API keys.'),
+        L('按鈕緊貼在被複製的文字旁邊（同一列），使用者才知道複製的是哪一段。', 'Put the button right next to the text it copies, in the same row, so it’s clear what gets copied.')
+      ],
+      avoid: [
+        L('失敗時不要假裝成功：顯示 Failed，並提示手動選取、⌘C。', 'Never fake success: show Failed and suggest selecting the text and pressing ⌘C.'),
+        L('不要讓按鈕在換字時變寬變窄：三種文字疊在同一格，寬度取最寬的。', 'Don’t let the width jump when the label changes: stack all three labels in one cell sized to the widest.')
+      ],
+      motion: [
+        L('舊圖示／文字往上離開 0.2 秒 power2.in，新的從下面進來 0.45 秒 expo 快出；按鈕按下縮成 0.92 再彈回。', 'The old icon/label leaves upward in 0.2s power2.in and the new one rises in 0.45s expo out; the button dips to 0.92 and springs back.'),
+        L('成功的樣子停 1.6 秒再捲回來；減少動態時直接換、但一樣停 1.6 秒（停留是讓人看清楚，不是動畫）。', 'The success state holds for 1.6s before rolling back; with reduced motion it swaps instantly but still holds 1.6s — the hold is for reading, not motion.')
+      ],
+      a11y: [
+        L('結果寫進整頁共用的 role="status"，讀屏唸出「Copied to clipboard」；只有圖示的按鈕要寫 aria-label。', 'The result goes into a shared role="status" so it’s announced; icon-only buttons need an aria-label.'),
+        L('先用 Clipboard API，失敗才退回 execCommand；退回時焦點會被搬走，複製完還給按鈕。', 'Try the Clipboard API first and fall back to execCommand; the fallback moves focus, so it’s handed back to the button afterwards.')
+      ]
+    }
+  },
+  {
+    id: 'fab', height: 440,
+    name: L('浮動操作按鈕', 'Floating action button'),
+    text: L('固定在右下角的主要動作：往下捲收成只有圖示、往上捲展開；可以加快速選單，按下去＋轉成 ×、項目從按鈕往上依序升起。', 'The main action pinned to the corner: it shrinks to an icon as you scroll down and expands on the way up; add a speed dial and the + turns into × while items rise from the button one by one.'),
+    from: ['92-fab'],
+    rules: {
+      use: [
+        L('一個畫面只有一個最主要、而且常用的動作（新增筆記、寫信、建立）。', 'One primary, frequent action per screen — new note, compose, create.'),
+        L('快速選單放 2～5 個同類的「新增」動作；更多就改用一般選單或頁面。', 'A speed dial holds 2–5 related create actions; beyond that use a regular menu or page.')
+      ],
+      avoid: [
+        L('不要放刪除、設定這類次要或危險的動作；也不要一頁放兩顆 FAB。', 'Don’t use it for secondary or destructive actions like delete or settings, and never two FABs on one screen.'),
+        L('不要擋住內容：清單底部留出按鈕的高度，捲動時收成只有圖示。', 'Don’t cover content: pad the bottom of lists by the button height and shrink it while scrolling.')
+      ],
+      motion: [
+        L('打開：＋轉 45 度、項目從按鈕往上 stagger 0.05 秒升起（0.5 秒 expo 快出）；關閉 0.16 秒 power2.in。', 'Open: the + rotates 45° and items rise from the button with a 0.05s stagger (0.5s expo out); close in 0.16s power2.in.'),
+        L('收合是補間按鈕寬度（兩個值先量好）0.45 秒；文字先淡掉再收，展開時等寬度長出來才出現。', 'Collapsing tweens the measured width over 0.45s; the label fades before shrinking and only appears once the width has grown.')
+      ],
+      a11y: [
+        L('主按鈕有 aria-haspopup="menu"、aria-expanded；打開時改名為「Close menu」，被遮住的內容設成 inert（data-inert）。', 'The button has aria-haspopup="menu" and aria-expanded, is renamed “Close menu” while open, and covered content becomes inert (data-inert).'),
+        L('鍵盤打開時焦點到最近的項目，↑／↓ 移動，Esc 關閉並把焦點還給主按鈕。', 'Opening by keyboard focuses the nearest item, ↑/↓ move, and Esc closes and returns focus to the button.')
+      ]
+    }
+  },
+  {
     id: 'switch',
     name: L('開關', 'Switch'),
     text: L('設定的開／關：滑塊被拉過去時先伸長再縮回，狀態一眼看得出來。', 'On/off settings: the thumb stretches as it’s pulled across, so the state reads at a glance.'),
@@ -590,6 +638,30 @@ export const KIT = [
     }
   },
   {
+    id: 'toggle-group', height: 220,
+    name: L('切換按鈕組', 'Toggle group'),
+    text: L('一排可以按下／放開的按鈕：多選時每顆各自開關、相鄰選中的底色連成一塊；單選時一次一顆。', 'A row of buttons that press in and out: in multiple mode each toggles on its own and neighbouring fills join into one block; in single mode one at a time.'),
+    from: ['93-toggle-group'],
+    rules: {
+      use: [
+        L('工具列上可以同時開著的設定：粗體、斜體、底線；或可以疊加的篩選條件。', 'Toolbar settings that can be on together — bold, italic, underline — or stackable filters.'),
+        L('單選版用在「只有圖示」的少數選項（對齊方式）；有文字、會換整區內容的用分段控制。', 'Use single mode for a few icon-only options like alignment; for text labels that swap content, use a segmented control.')
+      ],
+      avoid: [
+        L('不要拿來做開／關一個設定：單一開關用 Switch。', 'Don’t use it for a single on/off setting — that’s a switch.'),
+        L('只有圖示時一定要有 aria-label 和提示文字，不要讓人猜。', 'Icon-only buttons always need an aria-label and a tooltip; don’t make people guess.')
+      ],
+      motion: [
+        L('底色從中線往上下長出 0.4 秒 expo 快出，收起 0.15 秒 power2.in；只補間狀態有變的那幾顆。', 'Fills grow from the middle in 0.4s expo out and shrink in 0.15s power2.in; only the buttons that changed animate.'),
+        L('相鄰都選中時，1px 的縫上的「橋」也塗滿；狀態色當下就換，不經過 CSS transition。', 'When neighbours are both on, the 1px bridge between them fills too; state colours switch instantly, never through a CSS transition.')
+      ],
+      a11y: [
+        L('每顆是 aria-pressed 的按鈕，讀屏唸「Bold, pressed」；整組 role="group" 加 aria-label。', 'Each is an aria-pressed button announced as “Bold, pressed”; the set is role="group" with an aria-label.'),
+        L('整組只佔一個 Tab 位置（roving tabindex），←／→、Home／End 在按鈕之間移動，空白鍵、Enter 切換。', 'The group is a single Tab stop (roving tabindex): ←/→ and Home/End move, Space and Enter toggle.')
+      ]
+    }
+  },
+  {
     id: 'slider', height: 220,
     name: L('範圍滑桿', 'Range slider'),
     text: L('拖曳、點軌道或用鍵盤調整數值；數值標籤掛在把手上，拖得快會往反方向傾斜，放開對齊到最近的一格。', 'Drag, click the track or use the keyboard; the value label rides the thumb, tilts against fast drags and snaps to the nearest step on release.'),
@@ -793,6 +865,8 @@ export const CATEGORIES = ['actions', 'inputs', 'selection', 'navigation', 'over
 export const INTERACTIONS = ['click', 'hover', 'drag', 'scroll', 'type', 'keyboard'];
 const META = {
   button: { cats: ['actions'], ix: ['click', 'hover'], aka: 'cta action' },
+  'copy-button': { cats: ['actions', 'feedback'], ix: ['click', 'keyboard'], aka: 'copy to clipboard clipboard copied' },
+  fab: { cats: ['actions', 'overlays'], ix: ['click', 'scroll', 'keyboard'], aka: 'floating action button speed dial extended fab' },
   switch: { cats: ['selection', 'inputs'], ix: ['click', 'keyboard'], aka: 'toggle' },
   tabs: { cats: ['navigation', 'layout'], ix: ['click', 'keyboard'], aka: 'tab bar tab list tab panel pills underline tabs' },
   tooltip: { cats: ['overlays', 'feedback'], ix: ['hover', 'keyboard'], aka: 'hint title' },
@@ -814,7 +888,8 @@ const META = {
   command: { cats: ['navigation', 'overlays'], ix: ['type', 'keyboard'], aka: 'command palette search cmdk spotlight' },
   'context-menu': { cats: ['overlays', 'actions'], ix: ['click', 'keyboard'], aka: 'right click menu' },
   checkbox: { cats: ['selection'], ix: ['click', 'keyboard'], aka: 'check tick' },
-  segmented: { cats: ['selection', 'navigation'], ix: ['click', 'keyboard'], aka: 'segmented control toggle group button group' },
+  segmented: { cats: ['selection', 'navigation'], ix: ['click', 'keyboard'], aka: 'segmented control button group radio buttons' },
+  'toggle-group': { cats: ['selection', 'actions'], ix: ['click', 'keyboard'], aka: 'toggle buttons toolbar formatting button group multi select' },
   slider: { cats: ['inputs'], ix: ['drag', 'keyboard'], aka: 'range' },
   'number-stepper': { cats: ['inputs'], ix: ['click', 'type', 'keyboard'], aka: 'quantity counter number input spinner' },
   otp: { cats: ['inputs'], ix: ['type'], aka: 'verification code pin input' },

@@ -1,0 +1,15 @@
+<!-- data-k-copy-button：載入後自動初始化，按鈕裡的圖示（和文字）由程式產生
+     data-copy-text="…"：要複製的文字；或 data-copy-target="#id"：複製那個元素的文字（輸入框複製 value）
+     data-label="Copy link"：有文字的按鈕（沒寫就是只有圖示，要自己寫 aria-label）
+     data-done-label／data-fail-label：成功、失敗的文字（預設 Copied／Failed）；data-icon：閒置時的 Phosphor 圖示（預設 copy）
+     放在 .k-copy-row 裡時，複製成功會在那一列上掃過一層淡底色 -->
+<div class="k-copy-demo">
+  <div class="k-copy-row">
+    <code class="k-copy-text"><span aria-hidden="true">$ </span>npm install gsap</code>
+    <button class="k-copy" type="button" data-k-copy-button data-copy-text="npm install gsap" aria-label="Copy command"></button>
+  </div>
+  <div class="k-copy-row">
+    <span class="k-copy-text k-copy-muted" id="share-url">https://motionlab.dev/kit</span>
+    <button class="k-copy" type="button" data-k-copy-button data-copy-target="#share-url" data-label="Copy link" data-icon="link"></button>
+  </div>
+</div>

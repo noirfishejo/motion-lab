@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Floating action button speed dial</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="phone" aria-labelledby="title">
+      <header class="bar"><h1 id="title">Notes</h1><span class="count">9 notes</span></header>
+      <!-- 捲動清單：往下捲 FAB 收成只有圖示，往上捲再展開 -->
+      <ul class="list" tabindex="0" aria-label="Notes">
+          <li class="note"><span class="note-thumb" aria-hidden="true"><i class="ph-light ph-image"></i></span><span class="note-body"><span class="note-title">Moodboard for launch</span><span class="note-meta">Today · 3 photos</span></span></li>
+          <li class="note"><span class="note-thumb" aria-hidden="true"><i class="ph-light ph-list-checks"></i></span><span class="note-body"><span class="note-title">Ship checklist</span><span class="note-meta">Today · 4 of 7 done</span></span></li>
+          <li class="note"><span class="note-thumb" aria-hidden="true"><i class="ph-light ph-microphone"></i></span><span class="note-body"><span class="note-title">Standup recap</span><span class="note-meta">Yesterday · 1:42</span></span></li>
+          <li class="note"><span class="note-thumb" aria-hidden="true"><i class="ph-light ph-note"></i></span><span class="note-body"><span class="note-title">Copy for hero section</span><span class="note-meta">Yesterday</span></span></li>
+          <li class="note"><span class="note-thumb" aria-hidden="true"><i class="ph-light ph-image"></i></span><span class="note-body"><span class="note-title">Office plants</span><span class="note-meta">Mon · 6 photos</span></span></li>
+          <li class="note"><span class="note-thumb" aria-hidden="true"><i class="ph-light ph-list-checks"></i></span><span class="note-body"><span class="note-title">Groceries</span><span class="note-meta">Mon · 2 of 9 done</span></span></li>
+          <li class="note"><span class="note-thumb" aria-hidden="true"><i class="ph-light ph-note"></i></span><span class="note-body"><span class="note-title">Ideas for the onboarding</span><span class="note-meta">Sun</span></span></li>
+          <li class="note"><span class="note-thumb" aria-hidden="true"><i class="ph-light ph-microphone"></i></span><span class="note-body"><span class="note-title">Interview notes</span><span class="note-meta">Sat · 12:05</span></span></li>
+          <li class="note"><span class="note-thumb" aria-hidden="true"><i class="ph-light ph-note"></i></span><span class="note-body"><span class="note-title">Reading list</span><span class="note-meta">Fri</span></span></li>
+      </ul>
+      <!-- 打開快速選單時蓋住清單（按一下關閉） -->
+      <div class="scrim" hidden></div>
+      <div class="fab-wrap">
+        <!-- 快速選單：從 FAB 往上依序升起，離 FAB 最近的先出現 -->
+        <ul class="dial" id="dial" role="menu" aria-label="Create" hidden>
+          <li role="none"><button class="dial-item" type="button" role="menuitem" data-kind="Voice memo"><span class="dial-label">Voice memo</span><span class="dial-icon"><i class="ph-light ph-microphone" aria-hidden="true"></i></span></button></li>
+          <li role="none"><button class="dial-item" type="button" role="menuitem" data-kind="Checklist"><span class="dial-label">Checklist</span><span class="dial-icon"><i class="ph-light ph-list-checks" aria-hidden="true"></i></span></button></li>
+          <li role="none"><button class="dial-item" type="button" role="menuitem" data-kind="Photo"><span class="dial-label">Photo</span><span class="dial-icon"><i class="ph-light ph-image" aria-hidden="true"></i></span></button></li>
+        </ul>
+        <button class="fab" type="button" aria-expanded="false" aria-controls="dial" aria-label="New note">
+          <i class="ph-light ph-plus fab-icon" aria-hidden="true"></i>
+          <span class="fab-label" aria-hidden="true">New note</span>
+        </button>
+      </div>
+    </section>
+    <p class="status" role="status"></p>
+  </main>
+
+  <!-- GSAP 核心。需要外掛時，在下面多加一行，例如：
+       <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script> -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

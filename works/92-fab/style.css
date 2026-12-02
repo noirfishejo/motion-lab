@@ -1,0 +1,88 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-hover: #2B45F0;
+  --accent-ink: #FFFFFF;
+  --accent-fg: #6E83FF;
+  --scrim: rgba(11, 13, 16, .72);
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --scrim: rgba(245, 245, 242, .78);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html, .list { scrollbar-width: none; }
+html::-webkit-scrollbar, .list::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+
+.app { width: min(100%, 380px); padding: 24px 16px; display: grid; gap: 12px; }
+/* 示範用的手機畫面：FAB 固定在這個框的右下角（position: absolute），清單在裡面捲動 */
+.phone { position: relative; height: min(560px, calc(100vh - 80px)); min-height: 420px; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.bar { display: flex; align-items: baseline; justify-content: space-between; padding: 20px 20px 14px; border-bottom: 1px solid var(--line); }
+.bar h1 { font: 500 22px/1.1 "Poppins", sans-serif; letter-spacing: -.01em; }
+.count { font: 400 12px/1 "JetBrains Mono", monospace; color: var(--muted); }
+
+.list { list-style: none; overflow-y: auto; padding: 4px 0 96px; outline: none; } /* 下方留空間：最後一則不會被 FAB 蓋住 */
+.list:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
+.note { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.note-thumb { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-size: 20px; }
+.note-body { display: grid; gap: 4px; min-width: 0; }
+.note-title { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note-meta { font-size: 12px; color: var(--muted); }
+
+.scrim { position: absolute; inset: 0; z-index: 1; background: var(--scrim); }
+
+/* ── FAB ── */
+.fab-wrap { position: absolute; right: 16px; bottom: 16px; z-index: 2; display: grid; justify-items: end; gap: 12px; }
+.fab {
+  height: 56px; min-width: 56px; padding: 0 18px; display: flex; align-items: center; gap: 10px; overflow: hidden;
+  border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; white-space: nowrap;
+  transition: background-color .2s;
+}
+@media (hover: hover) { .fab:hover { background: var(--accent-hover); } }
+.fab:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 3px; }
+.fab-icon { flex: none; font-size: 22px; }
+.fab-label { font-size: 15px; }
+
+/* 快速選單：每一項是「文字標籤＋小方塊按鈕」，對齊 FAB 的中線 */
+.dial { list-style: none; display: grid; justify-items: end; gap: 10px; padding-right: 6px; }
+.dial-item { display: flex; align-items: center; gap: 12px; border: 0; background: none; cursor: pointer; }
+.dial-label { padding: 6px 10px; font-size: 13px; background: var(--surface); border: 1px solid var(--line-strong); }
+.dial-icon { width: 44px; height: 44px; display: grid; place-items: center; font-size: 20px; background: var(--surface); border: 1px solid var(--line-strong); transition: border-color .2s; }
+@media (hover: hover) { .dial-item:hover .dial-icon { border-color: var(--text); } }
+.dial-item:focus-visible { outline: none; }
+.dial-item:focus-visible .dial-icon { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+
+.status { min-height: 1.4em; font-size: 13px; color: var(--muted); text-align: center; }

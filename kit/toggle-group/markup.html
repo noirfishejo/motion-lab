@@ -1,0 +1,22 @@
+<!-- data-k-toggle-group：載入後自動初始化；裡面是 <button value="…" aria-pressed="false|true">
+     data-type="multiple"（預設）：每顆各自開關，相鄰都選中時底色連成一塊
+     data-type="single"：一次只選一顆；再按已選中的那顆不會取消（data-allow-empty 可以取消）
+     整組只佔一個 Tab 位置，←／→（或 ↑／↓）、Home／End 移動；值改變時發出 k-toggle-change 事件（detail.value） -->
+<div class="k-tg-demo">
+  <div class="k-tg" role="group" aria-label="Text style" data-k-toggle-group data-type="multiple">
+    <button type="button" value="bold" aria-pressed="true" aria-label="Bold"><i class="ph-light ph-text-b" aria-hidden="true"></i></button>
+    <button type="button" value="italic" aria-pressed="false" aria-label="Italic"><i class="ph-light ph-text-italic" aria-hidden="true"></i></button>
+    <button type="button" value="underline" aria-pressed="false" aria-label="Underline"><i class="ph-light ph-text-underline" aria-hidden="true"></i></button>
+    <button type="button" value="strike" aria-pressed="false" aria-label="Strikethrough"><i class="ph-light ph-text-strikethrough" aria-hidden="true"></i></button>
+  </div>
+  <div class="k-tg" role="group" aria-label="Alignment" data-k-toggle-group data-type="single">
+    <button type="button" value="left" aria-pressed="true" aria-label="Align left"><i class="ph-light ph-text-align-left" aria-hidden="true"></i></button>
+    <button type="button" value="center" aria-pressed="false" aria-label="Align center"><i class="ph-light ph-text-align-center" aria-hidden="true"></i></button>
+    <button type="button" value="right" aria-pressed="false" aria-label="Align right"><i class="ph-light ph-text-align-right" aria-hidden="true"></i></button>
+  </div>
+  <div class="k-tg" role="group" aria-label="Filters" data-k-toggle-group data-type="multiple">
+    <button type="button" value="open" aria-pressed="true">Open</button>
+    <button type="button" value="draft" aria-pressed="true">Draft</button>
+    <button type="button" value="closed" aria-pressed="false">Closed</button>
+  </div>
+</div>

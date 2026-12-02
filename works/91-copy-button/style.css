@@ -1,0 +1,89 @@
+:root {
+  color-scheme: dark;   /* 告訴瀏覽器這是深色頁面：載入中的空白也會是深色，不會閃白 */
+  --bg: #0B0D10;
+  --surface: #14161A;
+  --surface-2: #1B1E23;
+  --line: #23262B;
+  --line-strong: #3B3E44;
+  --text: #F0F0F0;
+  --muted: #8F8C85;
+  --accent: #1733E5;
+  --accent-fg: #6E83FF;
+  --success: #4CC38A;
+  --danger: #FF7A7A;
+}
+
+/* 亮色模式：作品集切換成亮色時，<html> 會加上 data-theme="light"（見 index.html 開頭） */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECECE8;
+  --line: #E0E0DB;
+  --line-strong: #C4C4BE;
+  --text: #141518;
+  --muted: #62625D;
+  --accent-fg: #1733E5;
+  --success: #0B7354;
+  --danger: #C0262D;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; } /* 一定要藏起來：不然元素自己的 display（例如 grid）會蓋掉 hidden，一載入就閃一下 */
+.is-loading body { visibility: hidden; } /* 見 index.html 開頭：載入完成、動畫起點設好才顯示 */
+
+/* 隱藏捲軸（仍可捲動），放進作品頁預覽時比較乾淨 */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter Tight", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+
+.app { width: min(100%, 480px); padding: 32px 16px; }
+.card { display: grid; gap: 12px; padding: 24px; background: var(--surface); border: 1px solid var(--line); }
+.tag, .label { font: 400 12px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.card h1 { margin-bottom: 8px; font: 500 clamp(20px, 5vw, 24px)/1.2 "Poppins", sans-serif; letter-spacing: -.01em; }
+.label { margin-top: 12px; }
+
+/* 一列：要被複製的文字＋右邊的按鈕 */
+.row { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; padding-left: 14px; border: 1px solid var(--line-strong); background: var(--bg); overflow: hidden; }
+.row-text { position: relative; flex: 1; min-width: 0; font: 400 14px/1.4 "JetBrains Mono", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prompt { color: var(--muted); }
+.url { color: var(--muted); }
+/* 複製成功時，被複製的文字上掃過一層淡淡的底色：讓人知道「複製的是這一段」 */
+.flash { position: absolute; inset: 0; background: var(--accent-fg); opacity: 0; transform-origin: 0 50%; pointer-events: none; }
+
+/* ── 複製按鈕 ── */
+.copy {
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 46px; border: 0; border-left: 1px solid var(--line-strong); background: none; cursor: pointer;
+  transition: background-color .2s;
+}
+.copy-icon { width: 46px; }
+.copy-text { padding: 0 16px; font-size: 14px; }
+@media (hover: hover) { .copy:hover { background: var(--surface-2); } }
+.copy:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: -2px; }
+
+/* 三個圖示疊在同一格（overflow hidden 當遮罩），換狀態時舊的往上離開、新的從下面進來 */
+.icons { position: relative; display: block; width: 20px; height: 20px; overflow: hidden; font-size: 20px; }
+.icon { position: absolute; inset: 0; display: grid; place-items: center; }
+.icon-done { color: var(--success); }
+.icon-fail { color: var(--danger); }
+/* 三種文字疊在同一格（grid 同一個位置）：按鈕寬度取最寬的那個，換字時不會跳 */
+.faces { display: grid; overflow: hidden; }
+.face { grid-area: 1 / 1; white-space: nowrap; }
+/* 一開始只看得到「閒置」那一組；其他的由 script.js 放到下面待命 */
+.icon-done, .icon-fail, .face-done, .face-fail { opacity: 0; }
+
+/* 成功時從按鈕往外擴散的一圈外框（script.js 產生） */
+.ring { position: absolute; inset: 6px; border: 1px solid var(--success); opacity: 0; pointer-events: none; }
+
+.status { min-height: 1.4em; font-size: 13px; color: var(--muted); }
