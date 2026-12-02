@@ -133,13 +133,27 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
 .site-menu a:not([aria-current]){color:var(--muted)}
 .site-menu a[aria-current]{background:var(--text);color:var(--bg)}
 .site-menu a[aria-current] i{color:var(--bg)}
+/* 手機：語言、配色收在選單底部（頁首只留搜尋和選單）；600px 以上用頁首的按鈕，這一區不顯示 */
+.menu-settings{display:none}
+@media (max-width:599px){
+  .site-menu{max-height:calc(100dvh - var(--header-h));overflow-y:auto;overscroll-behavior:contain}
+  .menu-settings{display:grid;gap:12px;padding:16px var(--gutter) 24px;border-top:1px solid var(--line)}
+  .menu-setting{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .menu-setting-label{font:400 13px/1 var(--font-mono);letter-spacing:.04em;color:var(--muted)}
+  .menu-seg{display:inline-flex;border:1px solid var(--line-strong)}
+  .menu-seg button{min-width:88px;height:44px;padding:0 16px;font:400 14px/1 var(--font-body);color:var(--muted);background:transparent;transition:background-color var(--dur-fast),color var(--dur-fast)}
+  .menu-seg button + button{border-left:1px solid var(--line-strong)}
+  .menu-seg button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+  /* 語言、配色按鈕移進選單；程式仍會用到它們（轉交點擊），所以只是不顯示 */
+  .site-header .header-end #langToggle,.site-header .header-end #themeToggle{display:none}
+}
 @media (max-width:599px){
   .logo-text{display:none} /* 手機：logo 只留方塊 */
   .site-header .header-end .icon-toggle{width:48px}
   .site-nav{display:none}
   .menu-toggle{display:grid;color:var(--text)}
 }
-/* 很窄、又有滑鼠的視窗：右邊最多 6 顆按鈕（搜尋、管理、語言、游標、配色、選單）＋左邊側欄開關，改成 40px 寬才放得下（高度仍是整個頁首，可以點的範圍夠大） */
+/* 很窄的視窗：手機頁首只剩搜尋、（有滑鼠時的）游標、（localhost 的）管理和選單，語言、配色收進選單；這裡再縮成 40px 寬 */
 @media (max-width:419px){.site-header .header-end .icon-toggle{width:40px}}
 /* 寬度夠、但選單文字放不下時（例如較長的語系、右邊按鈕比較多）：header.js 在 <html> 加 nav-compact，改用漢堡選單
    尺規選單只是藏起來（visibility），仍然佔著位置：header.js 才量得到每一格的寬度，判斷什麼時候放得下、可以換回來 */
