@@ -111,6 +111,31 @@ export const KIT = [
     }
   },
   {
+    id: 'toast-stack', height: 360,
+    topic: 'feedback',
+    name: L('堆疊通知', 'Stacked toasts'),
+    text: L('通知疊成一疊、後面的往上露出一點；滑過整疊展開、計時暫停，往右拖或按 ✕ 關掉。', 'Toasts stack with the older ones peeking above; hover expands the stack and pauses timers, and you can swipe right or press ✕ to dismiss.'),
+    from: ['85-toast-stack', '14-toast'],
+    rules: {
+      use: [
+        L('短時間內可能連續出現好幾則（上傳多個檔案、批次操作）：疊起來不會佔滿畫面。', 'When several can arrive in a burst (multi-file uploads, batch actions): stacking keeps them from taking over the screen.'),
+        L('只有偶爾一則的就用一般的 Toast 通知。', 'If they only come one at a time, use the regular toast.')
+      ],
+      avoid: [
+        L('不要一直往上長出一整排：最多看得到 3 層，超過 5 則最舊的先離開。', 'Don’t grow an ever-taller column: show at most three layers and drop the oldest past five.'),
+        L('不要只能用滑鼠展開：鍵盤 Tab 進去也要展開，後面那幾則收合時用 inert 跳過。', 'Don’t make expanding mouse-only: tabbing in expands it too, and collapsed back layers are inert.')
+      ],
+      motion: [
+        L('收合：每往後一層往上 10px、縮小 5%，transform-origin 在上緣；展開：排成一列、間距 10px；都用 0.4 秒 expo 快出補間到新位置。', 'Collapsed: each layer back moves up 10px and shrinks 5% from the top edge; expanded: a column with 10px gaps; both tween to their spot in 0.4s expo out.'),
+        L('新的從下方滑上來淡入；關掉的往右滑出 60px 淡掉（0.25 秒 power2.in），其他的同時補位。', 'New ones slide up and fade in; dismissed ones slide 60px right and fade (0.25s power2.in) while the rest close the gap.')
+      ],
+      a11y: [
+        L('列表是 role="status"（aria-live="polite"）：讀屏會唸出新的通知，不搶焦點。', 'The list is role="status" (polite), so new toasts are announced without stealing focus.'),
+        L('展開時（滑過或聚焦）暫停所有計時：還在讀的不會被收走；每則都有關閉鈕。', 'Expanding (hover or focus) pauses every timer so nothing disappears mid-read; each toast has a close button.')
+      ]
+    }
+  },
+  {
     id: 'toast',
     name: L('Toast 通知', 'Toast'),
     text: L('從右下角滑入、新的把舊的往上推，停一下自動消失；滑過時暫停。', 'Slides in bottom-right, pushes older ones up, dismisses itself — and pauses while hovered.'),

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 跟著作品集的亮／暗模式（單獨打開這個檔案時維持深色） -->
+  <script>try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch (e) {}</script>
+  <!-- 載入完成前先藏起來：GSAP 把元素放到動畫「起點」之前，瀏覽器會先畫出最終畫面，看起來就像閃一下
+       等頁面和字體都載入、起點設好之後（再等兩格畫面），才顯示；3 秒後無論如何都顯示 -->
+  <script>
+    (function () {
+      var root = document.documentElement, show = function () { root.classList.remove('is-loading'); };
+      root.classList.add('is-loading');
+      Promise.all([new Promise(function (r) { addEventListener('load', r); }), document.fonts.ready])
+        .then(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <title>Stacked toasts</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <div>
+        <p class="tag">Assets</p>
+        <h1>Spring campaign</h1>
+      </div>
+    </header>
+    <p class="lead">Fire a few in a row: they stack instead of filling the screen. Hover the stack (or tab into it) to expand it — timers pause while it’s open. Swipe one right or press ✕ to dismiss.</p>
+    <div class="actions">
+      <button class="btn btn-solid" type="button" id="uploadBtn"><i class="ph-light ph-upload-simple" aria-hidden="true"></i>Upload 3 files</button>
+      <button class="btn" type="button" data-type="info"><i class="ph-light ph-chat-circle" aria-hidden="true"></i>Comment</button>
+      <button class="btn" type="button" data-type="error"><i class="ph-light ph-warning-circle" aria-hidden="true"></i>Fail</button>
+    </div>
+  </main>
+  <!-- role="status"：讀屏會唸出新的通知，不搶焦點 -->
+  <ol class="toasts" id="toasts" role="status" aria-live="polite"></ol>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
