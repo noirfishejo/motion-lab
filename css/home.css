@@ -67,6 +67,9 @@
 
 /* ═══ 介紹段落（js/home-story.js）：開場之後，參考 gsap.com 首頁的節奏 ═══ */
 /* 不透明底色＋疊在開場上面：往下捲時像布幕一樣蓋過固定住的開場 */
+/* 捲動提示（js/home.js 的 initScrollCue）：開場播完才出現；只有細線箭頭，沒有底色塊；不能點、不擋游標 */
+.scroll-cue{position:fixed;right:var(--gutter);bottom:calc(var(--gutter) + env(safe-area-inset-bottom));z-index:40;display:grid;place-items:center;width:32px;height:40px;color:var(--accent-fg);font-size:24px;pointer-events:none;opacity:0}
+.scroll-cue i{display:block}
 #story{position:relative;z-index:1;background:var(--bg)}
 #story{--story-top:calc(var(--header-h) + 32px);--story-gap:clamp(20px,4vh,48px)} /* 每段標題到頁首、標題到內容的距離：和「最近做的練習」同一組數值 */
 .story-section{position:relative;padding:var(--story-top) var(--gutter) var(--section-gap);display:grid;align-content:start;gap:var(--story-gap);background:var(--bg);border-top:1px solid var(--line)} /* 不透明＋上緣一條線：下一段蓋上來時看得出是一層一層疊上去 */
@@ -164,6 +167,13 @@
 .carousel.has-focus .carousel-stage{outline:2px solid var(--accent-fg);outline-offset:4px} /* 鍵盤 Tab 到藏起來的卡片連結時（見 home-story.js） */
 .carousel-stage{position:relative;display:block;width:min(100%,640px);max-height:100%;aspect-ratio:16/10;border:1px solid var(--line);overflow:hidden;will-change:transform}
 .carousel-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 滑鼠停在縮圖上：放進真的練習（js/live-thumb.js，和作品頁的作品卡同一份），載入好才淡入；離開或換下一張就回到縮圖 */
+.carousel-stage{background:var(--stage)}
+.carousel-stage iframe{position:absolute;top:0;left:0;z-index:20;width:960px;height:600px;max-width:none;border:0;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .3s}
+.carousel-stage.is-live iframe{opacity:1}
+.carousel-stage iframe.is-leaving{opacity:0}
+.carousel-stage img{transition:opacity .3s}
+.carousel-stage.is-live img{opacity:0}
 .carousel-count{position:absolute;right:0;bottom:0;font:400 12px/1 var(--font-mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .carousel-index{color:var(--text)}
 /* 手機、窄平板、直拿的平板：上下排；固定住的區塊只有一個螢幕高，所以每一塊的高度都要跟著螢幕高度縮，不能被擠壓或重疊

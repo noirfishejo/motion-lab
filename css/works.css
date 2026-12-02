@@ -141,13 +141,14 @@
 }
 /* 縮圖平常是靜態圖片（tools/make_thumbs.py 產生，構圖規則和下面的 fitThumb 相同） */
 .thumb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .3s}
-/* 滑鼠移上去才放進真的練習（iframe）：960×600 渲染，再由 home.js 的 fitThumb() 縮放置中；載入好才淡入 */
+/* 滑鼠移上去才放進真的練習（iframe）：960×600 渲染，再由 js/live-thumb.js 的 fitThumb() 縮放置中；載入好才淡入 */
 .thumb iframe{
   position:absolute;top:0;left:0;width:960px;height:600px;max-width:none;border:0;
   transform-origin:0 0;transform:scale(.4);pointer-events:none;
   opacity:0;transition:opacity .3s;
 }
 .thumb.is-live iframe{opacity:1}
+.thumb iframe.is-leaving{opacity:0} /* 換掉的舊 iframe 先淡出再拿掉（js/live-thumb.js） */
 /* 練習淡入時圖片同時淡出：內容很寬的練習（例如橫向時間軸）縮小後蓋不滿卡片，不淡出的話四周會露出底下的截圖 */
 .thumb.is-live .thumb-img{opacity:0}
 .thumb-go{
