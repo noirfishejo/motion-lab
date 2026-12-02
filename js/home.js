@@ -94,7 +94,7 @@ function initMotion() {
   // 減少動態：沒有開場動畫，捲動提示直接出現（不跳動）
   mm.add('(prefers-reduced-motion: reduce)', () => { initScrollCue(); });
 
-  // ① 所有尺寸：開場（自動播放，約 2.5 秒）
+  // ① 所有尺寸：開場（自動播放，約 3 秒）
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     const split = SplitText.create(title, { type: 'chars', mask: 'chars' });
     titleChars = split.chars;
@@ -107,11 +107,13 @@ function initMotion() {
     gsap.set(split.chars, { yPercent: 110 });
     gsap.set('.hero-pin', { visibility: 'visible' }); // 初始狀態設好了才顯示（見 index.html 的 intro class）
 
+    // 時間安排：副標題是首頁最大的文字（LCP），要在 2.5 秒內出現，所以不等字拉完，而是跟著字開始後不久就浮出來
+    // （原本方塊轉 2.2 秒、字拉完才出副標題，約 3.0 秒才出現）
     intro = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.15 })
-      .to(square, { scale: 1.8, rotation: 0, duration: 1.1 })                 // 在中央旋轉放大
-      .to(square, { scale: 1, x: 0, duration: 1.1, ease: 'expo.inOut' })      // 滑回標題左邊
-      .to(split.chars, { yPercent: 0, duration: 1.2, stagger: 0.035 }, '-=0.45') // 把字一個一個「拉」出來
-      .from('.hero-sub, .hero-hint', { opacity: 0, y: 16, duration: 0.8, stagger: 0.1 }, '-=0.6')            // 副標題在字快拉完時出現
+      .to(square, { scale: 1.8, rotation: 0, duration: 0.9 })                 // 在中央旋轉放大
+      .to(square, { scale: 1, x: 0, duration: 0.9, ease: 'expo.inOut' })      // 滑回標題左邊
+      .to(split.chars, { yPercent: 0, duration: 1.2, stagger: 0.035 }, '-=0.35') // 把字一個一個「拉」出來
+      .from('.hero-sub, .hero-hint', { opacity: 0, y: 16, duration: 0.8, stagger: 0.1 }, '<0.5')            // 字開始拉出來後 0.5 秒，副標題跟著浮出
       .add(showRest, '-=0.3');                                                   // 開場收尾時，其他內容才出現
 
     // 從作品頁回到 #works：不等開場，直接顯示
