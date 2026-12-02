@@ -12,7 +12,7 @@ import { initHeader } from './header.js';
 import { initSmooth } from './smooth.js';
 import { initCursor, initTooltips, magnetic, slidingIndicator, copyButton, afterSettle } from './interactions.js';
 import { initSideNav, cameFromSideNav } from './side-nav.js';
-import { KIT, RULE_KINDS, CATEGORIES, INTERACTIONS } from './kit-data.js';
+import { KIT, RULE_KINDS, BRIEF, CATEGORIES, INTERACTIONS } from './kit-data.js';
 
 await initI18n();
 initHeader();
@@ -204,6 +204,24 @@ function renderComponent(k) {
       <iframe class="kit-frame" title="${esc(t('kit.previewLabel', { name }))}" style="height:${heightOf(k)}px"></iframe>
       <button class="btn btn-ghost btn-sm btn-icon kit-reset" type="button" aria-label="${esc(t('kit.reset'))}" data-tip="${esc(t('kit.reset'))}"><i class="ph-light ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
     </div>
+    <section class="kit-rules" aria-labelledby="rules-title">
+      <div class="kit-rules-head">
+        <h2 class="label" id="rules-title">${esc(t('kit.rules'))}</h2>
+        <button class="btn btn-ghost btn-sm" type="button" id="rulesAll">${esc(t('making.expandAll'))}</button>
+      </div>
+      <ul class="kit-rule-list">${RULE_KINDS.map(kind => `
+        <li class="kit-rule" data-kind="${kind}">
+          <button class="kit-rule-toggle" type="button" aria-expanded="false" aria-controls="rule-${kind}">
+            <span class="kit-rule-kind label">${esc(t(`kit.rule.${kind}`))}</span>
+            <span class="kit-rule-brief">${rich(pick(BRIEF[k.id]?.[kind] || k.rules[kind][0]))}</span>
+            <i class="ph-light ph-caret-down" aria-hidden="true"></i>
+          </button>
+          <div class="kit-rule-body" id="rule-${kind}" hidden>
+            <ul>${k.rules[kind].map(r => `<li>${rich(pick(r))}</li>`).join('')}</ul>
+          </div>
+        </li>`).join('')}
+      </ul>
+    </section>
     <section class="kit-usage" aria-labelledby="usage-title">
       <div class="kit-usage-head">
         <h2 class="label" id="usage-title">${esc(t('kit.usage'))}</h2>
@@ -232,12 +250,6 @@ function renderComponent(k) {
       <div class="editor-wrap" id="kitCode" role="tabpanel" aria-labelledby="tab-js"></div>
     </div>
       </div>
-    </div>
-    <div class="kit-rules">${RULE_KINDS.map(kind => `
-      <section class="kit-rule" data-kind="${kind}" aria-labelledby="rule-${kind}">
-        <h2 class="label" id="rule-${kind}">${esc(t(`kit.rule.${kind}`))}</h2>
-        <ul>${k.rules[kind].map(r => `<li>${rich(pick(r))}</li>`).join('')}</ul>
-      </section>`).join('')}
     </div>
     <nav class="pager" aria-label="${esc(t('kit.pagerLabel'))}">${
       (prev ? `<a class="prev" href="kit.html?c=${prev.id}"><small class="label">← ${t('work.prev')}</small><span>${esc(nameOf(prev))}</span></a>` : '') +
@@ -332,6 +344,25 @@ function renderComponent(k) {
       gsap.to(srcBody, { height: 0, opacity: 0, duration: 0.4, ease: 'expo.out', onComplete: () => { srcBody.hidden = true; gsap.set(srcBody, { clearProps: 'height,opacity' }); } });
     } else srcBody.hidden = true;
   });
+
+  // ── 規則：每類一行摘要，點開看完整規則；高度補間（減少動態時直接切換）──
+  const ruleBtns = [...view.querySelectorAll('.kit-rule-toggle')];
+  const allBtn = document.getElementById('rulesAll');
+  const setRule = (btn, open) => {
+    const body = document.getElementById(btn.getAttribute('aria-controls'));
+    btn.setAttribute('aria-expanded', open);
+    if (window.gsap) gsap.killTweensOf(body);
+    if (open) {
+      body.hidden = false;
+      if (!reduce() && window.gsap) gsap.fromTo(body, { height: 0 }, { height: 'auto', duration: 0.5, ease: 'expo.out', clearProps: 'height' });
+    } else if (!reduce() && window.gsap) {
+      gsap.to(body, { height: 0, duration: 0.4, ease: 'expo.out', onComplete: () => { body.hidden = true; gsap.set(body, { clearProps: 'height' }); } });
+    } else body.hidden = true;
+  };
+  const allOpen = () => ruleBtns.every(b => b.getAttribute('aria-expanded') === 'true');
+  const syncAll = () => { allBtn.textContent = t(allOpen() ? 'making.collapseAll' : 'making.expandAll'); };
+  ruleBtns.forEach(b => b.addEventListener('click', () => { setRule(b, b.getAttribute('aria-expanded') !== 'true'); syncAll(); }));
+  allBtn.addEventListener('click', () => { const open = !allOpen(); ruleBtns.forEach(b => setRule(b, open)); syncAll(); });
 
   // 預覽：一頁只有一個元件，直接載入；重設＝重新載入
   const load = async () => { frame.srcdoc = buildPage(k, await codeP, await tokensP); };
