@@ -9,7 +9,7 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
 回報一律用繁體中文；提到練習用側欄的短名稱（short），不用編號。
 
 ## 0. 開始前
-- **先讀 `.claude/skills/motion-lab-pitfalls/SKILL.md`**：使用者回報過的錯誤（假圖片一律 `--surface-2`、浮層要 `data-lenis-prevent`、首頁段落固定與間距、換頁 View Transitions、iframe 預覽的連結、瀏覽器面板隱藏時動畫不跑…），做完照它自查。
+- **開工第一步**：先呼叫這份 skill，再讀 `~/.claude/skills/web-motion-pitfalls/SKILL.md`（通用陷阱）和 `.claude/skills/motion-lab-pitfalls/SKILL.md`（專案規則）的相關段落；不要做到一半才想起來。做完照兩份的「怎麼檢查」自查。
 1. **確認不重複**：列出現有練習的名稱，看要做的效果是不是已經有了（或可以併進既有練習）。
    ```bash
    python3 -c "import json,glob;[print(p.split('/')[1], json.load(open(p))['short']['zh-TW']) for p in sorted(glob.glob('works/[0-9]*/meta.json'))]"
@@ -17,6 +17,7 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
 2. **待做清單**：使用者沒指定時，照 `待做練習.md` 的順序做第一個。開工前用一句話說要做哪一個、打算怎麼做（效果、GSAP 功能、互動方式）。
 3. 伺服器由使用者自己開（`開啟 Motion Lab.command` 或 `python3 tools/serve.py`），網址 http://localhost:5173 。`preview_start` 跑不了它，直接用瀏覽器面板 `navigate`。
 4. 開分支：`git checkout -b practice-<slug>`。
+5. 這個練習之後要收進元件包（清單 B 的項目）→ 同時呼叫 `motion-lab-new-component`，練習和元件一起做。
 
 ## 1. 建資料夾
 - 編號＝目前最大編號＋1（兩位數），名稱用英文小寫加連字號：`works/58-otp-input`。

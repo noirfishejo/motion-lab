@@ -9,7 +9,7 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
 回報一律用繁體中文，先說結果，再說檢查了什麼、沒檢查到什麼。
 
 ## 0. 準備
-- **先讀 `.claude/skills/motion-lab-pitfalls/SKILL.md`**：使用者回報過的錯誤（假圖片一律 `--surface-2`、浮層要 `data-lenis-prevent`、首頁段落固定與間距、換頁 View Transitions、iframe 預覽的連結、瀏覽器面板隱藏時動畫不跑…），做完照它自查。
+- **開工第一步**：先呼叫這份 skill，再讀 `~/.claude/skills/web-motion-pitfalls/SKILL.md`（通用陷阱）和 `.claude/skills/motion-lab-pitfalls/SKILL.md`（專案規則）的相關段落；不要做到一半才想起來。做完照兩份的「怎麼檢查」自查。
 - 伺服器由使用者自己開（雙擊 `開啟 Motion Lab.command` 或 `python3 tools/serve.py`），網址 http://localhost:5173 。
   `preview_start` 不能跑這個伺服器，直接用瀏覽器面板 `navigate` 到 localhost:5173。
 - 先跑靜態檢查（不用開瀏覽器）：

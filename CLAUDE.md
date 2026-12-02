@@ -64,4 +64,4 @@
 - 完成一個改版主題就自動 commit 並合併回 main，不用先問使用者（使用者 2026-11-20 指定）。回覆中說明存了哪個版本。
 
 ## 檢視網站
-**改首頁、元件包、浮層、換頁、假圖片，或做新練習、新元件之前，先讀專案的 skill `motion-lab-pitfalls`（`.claude/skills/motion-lab-pitfalls/SKILL.md`）：使用者回報過的錯誤清單，做完照它自查。** 新增練習用專案的 skill `motion-lab-new-practice`（`.claude/skills/motion-lab-new-practice/SKILL.md`）。改版後或要驗收時，用專案的 skill `motion-lab-review`（`.claude/skills/motion-lab-review/SKILL.md`）：先跑 `python3 tools/check_site.py` 靜態檢查，再照清單看各寬度（含矮手機 375×667）、中英文、亮暗色，有固定（pin）的段落一定要用平滑捲動真的捲過去量位置。
+**改首頁、元件包、浮層、換頁、假圖片，或做新練習、新元件之前，先讀兩份錯誤清單：通用的 `~/.claude/skills/web-motion-pitfalls/SKILL.md`（使用者層級，所有專案共用）和專案的 `.claude/skills/motion-lab-pitfalls/SKILL.md`，做完照它們自查。新增元件包的元件用 `motion-lab-new-component`（`.claude/skills/motion-lab-new-component/SKILL.md`）。** 新增練習用專案的 skill `motion-lab-new-practice`（`.claude/skills/motion-lab-new-practice/SKILL.md`）。改版後或要驗收時，用專案的 skill `motion-lab-review`（`.claude/skills/motion-lab-review/SKILL.md`）：先跑 `python3 tools/check_site.py` 靜態檢查，再照清單看各寬度（含矮手機 375×667）、中英文、亮暗色，有固定（pin）的段落一定要用平滑捲動真的捲過去量位置。
