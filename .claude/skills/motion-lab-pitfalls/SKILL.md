@@ -37,5 +37,5 @@ description: Motion Lab 專屬的錯誤清單（假圖片底色、首頁段落�
 
 ## 6. 專案工具
 - check_site.py 會把 `js/*.js` 裡的 `icon: '名稱'` 當成要有 SVG 的會動圖示；用 Phosphor 圖示字型時寫成 `icon: ph('house')`。
-- 縮圖工具（tools/capture.html）依 `meta.thumb` 元素的外框放大；之後才打開的 absolute 浮層不會算進去 → 在容器下方留空間或改 thumb 目標。`thumbAt` 最多約 4 秒。
+- 縮圖工具（tools/capture.html）依 `meta.thumb` 元素的外框放大，absolute／fixed 的元素不算；之後才打開的浮層（對話框、固定在角落的通知、下拉面板）會被切掉或根本不在畫面裡 → 用 `"thumb": "body"`（框整個畫面），或在容器下方留空間。`thumbAt` 最多約 4 秒。產生後一定要用 Read 打開縮圖看一次。
 - 練習裡示範不呼叫 `focus()`（會搶走作品頁的焦點），`<dialog>.showModal()` 也會搶焦點，示範要用一般的 div 浮層。

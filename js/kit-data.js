@@ -307,6 +307,31 @@ export const KIT = [
     }
   },
   {
+    id: 'calendar', height: 460,
+    topic: 'forms',
+    name: L('日期選擇器', 'Calendar'),
+    text: L('換月份時整個月份左右滑、高度補間；選範圍時中間的底色從開始那一側依序延伸，還沒選結束前滑過就先預覽。', 'Months slide sideways with the height tweening; when picking a range, the band fills in from the start side, previewing on hover before you pick the end.'),
+    from: ['88-calendar', '29-segmented-control'],
+    rules: {
+      use: [
+        L('要看得到星期幾、前後幾天的日期選擇：訂房、排程、報表區間。', 'Date picks where weekdays and neighbouring days matter: bookings, scheduling, report ranges.'),
+        L('只知道生日這類「一個固定日期」，直接讓人打字（或用原生 input type="date"）比較快。', 'For a known fixed date like a birthday, typing (or a native date input) is faster.')
+      ],
+      avoid: [
+        L('換月份不要直接換掉格子：看不出往前還是往後；整個月份往移動方向滑。', 'Don’t swap the grid instantly when changing months — you can’t tell forward from back; slide the month in the direction of travel.'),
+        L('範圍的底色不要用大面積實心強調色：開始、結束用實心，中間用淡色。', 'Don’t fill the range with solid accent: solid ends, a light tint between.')
+      ],
+      motion: [
+        L('換月：舊的往反方向、新的從移動方向滑進來（0.45 秒 expo 快出），外框高度一起補間；月份名稱上下捲。', 'Month change: the old month slides out, the new slides in from the direction of travel (0.45s expo out) while the frame height tweens and the title rolls.'),
+        L('範圍：新加進來的格子底色 scaleX 0 → 1，從開始那一側每格錯開 0.02 秒；選中那天的方塊從 0.8 倍彈出來（0.35 秒）。', 'Range: newly included cells grow scaleX 0 → 1 from the start side, staggered 0.02s; the picked day pops from 0.8 (0.35s).')
+      ],
+      a11y: [
+        L('role="grid"＋每週一個 row；只有焦點那天 tabindex 0（roving tabindex），每天的按鈕有完整的日期名稱。', 'role="grid" with a row per week; only the focused day has tabindex 0 (roving tabindex), and each day button carries the full date as its name.'),
+        L('←／→ 一天、↑／↓ 一週、Home／End 週頭週尾、PageUp／PageDown 換月、Enter 選取；月份名稱 aria-live 唸出換到哪個月。', '←/→ a day, ↑/↓ a week, Home/End the week ends, PageUp/PageDown the month, Enter to pick; the month title is aria-live.')
+      ]
+    }
+  },
+  {
     id: 'select', height: 420,
     topic: 'forms',
     name: L('下拉選擇', 'Select'),

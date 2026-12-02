@@ -1,0 +1,13 @@
+<!-- data-k-calendar：載入後自動初始化；data-range：選範圍（不寫就是單選）
+     data-value="2026-12-08/2026-12-11"：起始的範圍；data-week-start="1"：週一開頭；data-locale="zh-TW"：月份和星期的語言 -->
+<div class="k-cal" data-k-calendar data-range data-value="2026-12-08/2026-12-11">
+  <div class="k-cal-head">
+    <button class="k-cal-nav" type="button" data-k-prev aria-label="Previous month"><i class="ph-light ph-caret-left" aria-hidden="true"></i></button>
+    <!-- 月份名稱：換月時上下捲；aria-live 讓讀屏唸出換到哪個月 -->
+    <p class="k-cal-title" aria-live="polite"><span class="k-cal-month"></span></p>
+    <button class="k-cal-nav" type="button" data-k-next aria-label="Next month"><i class="ph-light ph-caret-right" aria-hidden="true"></i></button>
+  </div>
+  <div class="k-cal-weekdays"></div>
+  <div class="k-cal-viewport"></div>
+  <p class="k-cal-status" aria-live="polite">Pick a start and an end date</p>
+</div>
