@@ -15,7 +15,8 @@ const NAV = [
   { key: 'works', href: 'works.html', page: 'works' },
   { key: 'guide', href: 'guide.html', page: 'guide' },
   { key: 'kit', href: 'kit.html', page: 'kit' },
-  { key: 'lab', href: 'ease.html', page: 'ease' }
+  { key: 'lab', href: 'ease.html', page: 'ease' },
+  { key: 'making', href: 'making.html', page: 'making' }
 ];
 const FILL_KEY = 'navFill'; // 上一頁亮線停在哪裡（佔頁首寬度的比例）
 
@@ -329,7 +330,7 @@ function setupCommand(header) {
     const ph = name => `ph-${name}`;
     const page = (key, href, icon) => ({ label: key === 'home' ? t('cmd.home') : t(`nav.${key}`), href, icon, keywords: href.replace('.html', '') });
     cmd.setItems([
-      { title: t('cmd.pages'), items: [page('home', 'index.html', ph('house')), page('works', 'works.html', ph('squares-four')), page('guide', 'guide.html', ph('book-open')), page('kit', 'kit.html', ph('package')), page('lab', 'ease.html', ph('wave-sine'))] },
+      { title: t('cmd.pages'), items: [page('home', 'index.html', ph('house')), page('works', 'works.html', ph('squares-four')), page('guide', 'guide.html', ph('book-open')), page('kit', 'kit.html', ph('package')), page('lab', 'ease.html', ph('wave-sine')), page('making', 'making.html', ph('notebook'))] },
       { title: t('cmd.works'), items: WORKS.map(w => ({ label: pick(w.title), href: `work.html?id=${w.id}`, icon: ph('play-circle'), hint: w.tech, keywords: searchText(w, t(`topic.${w.topic}`)) })) },
       // 元件用英文名稱（和元件包一致），中文、別名、互動方式都搜得到
       { title: t('cmd.kit'), items: KIT.map(k => ({ label: k.name.en, href: `kit.html?c=${k.id}`, icon: ph('cube'), hint: lang === 'zh-TW' ? k.name['zh-TW'] : '', keywords: `${k.name['zh-TW']} ${k.name.en} ${k.id} ${k.aka || ''} ${(k.ix || []).join(' ')}` })) },
