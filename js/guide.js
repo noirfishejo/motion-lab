@@ -8,6 +8,7 @@
 import { initI18n, t, pick } from './i18n.js';
 import { WORKS } from './works.js';
 import { initHeader } from './header.js';
+import { takeawaysPanel, initTakeaways } from './takeaways.js';
 import { initSmooth, scrollToY } from './smooth.js';
 import { initCursor, initTooltips, magnetic, pageReveal } from './interactions.js';
 import { initSideNav } from './side-nav.js';
@@ -58,12 +59,7 @@ const section = (s, i, inner) => `
     ${inner}
   </section>`;
 // 重點摘要：一節一行，前面是那一節的標題，整列連到那一節（同製作紀錄頁）
-const summary = () => `
-  <section class="panel guide-summary" aria-labelledby="summary-title">
-    <h2 class="label" id="summary-title">${esc(t('guide.summary'))}</h2>
-    <ul class="takeaways">${SECTIONS.map(s => `
-      <li><a href="#${s.id}" data-jump="${s.id}"><span class="take-sec">${esc(pick(s.title))}</span><span class="take-title">${rich(pick(s.take))}</span><i class="ph-light ph-arrow-down take-arrow" aria-hidden="true"></i></a></li>`).join('')}</ul>
-  </section>`;
+const summary = () => takeawaysPanel({ id: 'summary', title: t('guide.summary'), rows: SECTIONS.map(s => ({ to: s.id, sec: pick(s.title), html: rich(pick(s.take)) })) });
 
 // ── 各節的內容 ─────────────────────────────────
 const RENDER = {
@@ -178,6 +174,7 @@ const sideNav = initSideNav({
     }))
   }]
 });
+initTakeaways();
 pageReveal(); // 進場：和作品頁相同（標題、側欄浮上來，面板捲到時一批一批浮出）
 
 // ── Ease 曲線：直接取樣 GSAP 的 ease 畫出來（elastic、back 會超出方框，所以 y 不裁切） ──

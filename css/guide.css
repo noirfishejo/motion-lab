@@ -48,8 +48,17 @@ h3 code{font-size:.82em;line-height:1.4}
 }
 
 /* 動態規範的重點摘要面板：標題用小標，摘要裡的數值不換成程式碼色 */
-.guide-summary{gap:12px}
-.guide-summary .label{font-size:var(--fs-label)}
+.guide-summary{gap:0}
+.guide-summary .label{font-size:var(--fs-label);margin:0}
+/* 標題列整條是開關：標題｜條數｜箭頭；預設收合 */
+.sum-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;color:var(--text);text-align:left}
+.sum-toggle > span:first-child{flex:1}
+.sum-count{font:400 12px/1 var(--font-mono);color:var(--muted)}
+.sum-toggle i{font-size:16px;color:var(--muted);transition:transform var(--dur-fast) var(--ease-out),color var(--dur-fast)}
+.sum-toggle:hover i{color:var(--accent-fg)}
+.sum-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
+.sum-body{margin-top:12px}
+@media (prefers-reduced-motion:reduce){.sum-toggle i{transition:none}}
 .take-title code{color:inherit;font-size:.92em}
 
 /* ── 每條規則：短語預設顯示，完整說明（.more）按「看說明」才打開 ── */

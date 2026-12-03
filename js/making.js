@@ -9,6 +9,7 @@ import { initI18n, t, pick } from './i18n.js';
 import { WORKS } from './works.js';
 import { KIT } from './kit-data.js';
 import { initHeader } from './header.js';
+import { takeawaysPanel, initTakeaways } from './takeaways.js';
 import { initSmooth, scrollToY } from './smooth.js';
 import { initCursor, initTooltips, magnetic, pageReveal } from './interactions.js';
 import { initSideNav } from './side-nav.js';
@@ -62,13 +63,6 @@ const fold = (head, body) => `
 const foldAll = () => `<div class="mk-fold-tools"><button class="btn btn-ghost btn-sm" type="button" data-fold-all></button></div>`;
 
 const RENDER = {
-  takeaways: () => {
-    const name = id => esc(pick(SECTIONS.find(s => s.id === id).title));
-    return `
-    <ul class="takeaways">${TAKEAWAYS.map(k => `
-      <li><a href="#${k.to}" data-jump="${k.to}"><span class="take-sec">${name(k.to)}</span><span class="take-title">${esc(pick(k.title))}</span><i class="ph-light ph-arrow-down take-arrow" aria-hidden="true"></i></a></li>`).join('')}</ul>`;
-  },
-
   start: () => `
     <div class="mk-start">
       <div class="mk-prose">${START.map(p => `<p>${esc(pick(p))}</p>`).join('')}</div>
@@ -169,7 +163,9 @@ const RENDER = {
     </div>`
 };
 
-document.getElementById('makingBody').innerHTML = SECTIONS.map(s => section(s, RENDER[s.id]())).join('');
+document.getElementById('makingBody').innerHTML = SECTIONS.map(s => s.id === 'takeaways'
+  ? takeawaysPanel({ id: s.id, title: pick(s.title), rows: TAKEAWAYS.map(k => ({ to: k.to, sec: pick(SECTIONS.find(x => x.id === k.to).title), html: esc(pick(k.title)) })) })
+  : section(s, RENDER[s.id]())).join('');
 // ── 目錄側欄（和動態規範同一套） ──
 const sideNav = initSideNav({
   scrollKey: 'makingNavScroll',
@@ -222,6 +218,7 @@ document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click'
   // 面板還沒浮上來時帶著進場的位移（y），要扣掉，不然第一次會捲過頭被頁首蓋住
   if (el) scrollToY(el.getBoundingClientRect().top + scrollY - (window.gsap ? gsap.getProperty(el, 'y') : 0) - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h') || 56) - 16, { immediate: reduce() });
 }));
+initTakeaways();
 pageReveal();
 
 // ── 設計系統：即時讀 token、算對比 ──
