@@ -26,7 +26,7 @@
 .works-nav-list{flex:1;overflow-y:auto;scrollbar-width:none;padding:20px calc(var(--gutter) - 8px) 32px} /* 連結本身有 8px 內距 → 文字剛好在 gutter 上 */
 .works-nav-list::-webkit-scrollbar{display:none}
 .works-nav-group + .works-nav-group{margin-top:20px}
-.works-nav-group h3{padding:0 8px 6px;font:400 var(--fs-label)/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.works-nav-group h3{padding:0 8px 6px;font:400 var(--fs-label)/1.4 var(--font-mono);letter-spacing:.02em;color:var(--muted)}
 .works-nav-group ul{list-style:none;display:grid;gap:2px}
 .works-nav-group a{
   display:flex;align-items:center;min-height:32px;padding:4px 8px;

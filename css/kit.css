@@ -24,7 +24,7 @@
 
 /* 相關練習（和動態規範頁相同的樣式） */
 .ex{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:var(--fs-small)}
-.ex-label{font:400 var(--fs-label)/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ex-label{font:400 var(--fs-label)/1 var(--font-mono);letter-spacing:.02em;color:var(--muted)}
 .ex-link{display:inline-flex;align-items:center;min-height:28px;color:var(--text);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:4px;transition:text-decoration-color var(--dur-fast)}
 .ex-link::after{content:"→";margin-left:4px;color:var(--muted)}
 .ex-link:hover{text-decoration-color:var(--accent-fg)}
