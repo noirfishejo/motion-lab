@@ -82,6 +82,9 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
 - 只動 transform／opacity／clip-path；跟著游標的用 `quickTo`；捲出畫面就暫停；resize 要 debounce。
 - 主控台：`read_console_messages`（onlyErrors）。View Transition 的 InvalidStateError 是瀏覽器層級、可忽略；其他錯誤都要處理。
 
+## 6b. AI 感
+- 跑專案的 skill `motion-lab-ai-look`（裝飾編號、kicker、模板感、漸層玻璃、說明太多），結果併進下面的回報。
+
 ## 7. 回報格式
 1. 結果：通過幾項、發現幾個問題（嚴重的先說）。
 2. 每個問題：在哪一頁、哪個寬度／語言、怎麼重現、原因、建議怎麼修（或已修好）。
