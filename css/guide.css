@@ -27,7 +27,12 @@ h3 code{font-size:.82em;line-height:1.4}
 .note{font-size:var(--fs-small)}
 /* 「全部播放」放在節標題的同一列右邊（手機只有圖示） */
 .section-tools{position:absolute;top:20px;right:20px;display:flex;gap:4px}
-@media (max-width:599px){.section-tools{top:9px;right:16px}} /* 手機：和標題（約 30px 高）垂直置中 */
+@media (max-width:599px){.section-tools{top:9px;right:16px}
+  /* 有「全部播放」的節（Ease、時長）按鈕有兩顆，放不進標題右邊：改排在標題下面，標題不用留右邊的空 */
+  .guide-section.has-play h2{padding-right:0}
+  .guide-section.has-play .section-tools{position:static;margin-top:8px}} /* 手機：和標題（約 30px 高）垂直置中 */
+/* 很窄（320px 級）：「Performance」這類長單字加上右邊的按鈕放不下，所有節的按鈕都排到標題下面 */
+@media (max-width:419px){.guide-section h2{padding-right:0}.guide-section .section-tools{position:static;margin-top:8px}}
 @media (min-width:1024px){.section-tools{top:28px;right:32px}}
 /* 左右兩欄（依序出現、減少動態）：寬的時候說明在左、示範在右 */
 .split{display:grid;gap:24px;align-items:start}
