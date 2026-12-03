@@ -145,10 +145,13 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
   .logo-text{display:none} /* 手機：logo 只留方塊 */
   .site-header .header-end .icon-toggle{width:48px}
   .site-nav{display:none}
+  /* 語言、配色按鈕靜態寫在頁首，JS 才搬進選單：搬之前先藏起來，不要在頁首閃一下；右邊先留好搜尋＋選單兩顆的寬度，按鈕長出來時不會擠動版面 */
+  .site-header .header-end > #langToggle,.site-header .header-end > #themeToggle{display:none}
+  .site-header .header-end{min-width:96px}
   .menu-toggle{display:grid;color:var(--text)}
 }
 /* 很窄的視窗：手機頁首只剩搜尋、（有滑鼠時的）游標、（localhost 的）管理和選單，語言、配色收進選單；這裡再縮成 40px 寬 */
-@media (max-width:419px){.site-header .header-end .icon-toggle{width:40px}}
+@media (max-width:419px){.site-header .header-end .icon-toggle{width:40px}.site-header .header-end{min-width:80px}}
 /* 寬度夠、但選單文字放不下時（例如較長的語系、右邊按鈕比較多）：header.js 在 <html> 加 nav-compact，改用漢堡選單
    尺規選單只是藏起來（visibility），仍然佔著位置：header.js 才量得到每一格的寬度，判斷什麼時候放得下、可以換回來 */
 html.nav-compact .site-nav{visibility:hidden}

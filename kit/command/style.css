@@ -37,6 +37,10 @@
 .k-cmd-field > i { font-size: 18px; color: var(--muted); }
 /* 16px：iPhone 聚焦時不會自動放大頁面 */
 .k-cmd-input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font: 400 16px/1 var(--font-body); color: var(--text); }
+/* 關閉鈕：只在窄螢幕（沒有 Esc 鍵的手機）出現，取代 Esc 提示 */
+.k-cmd-close { display: none; flex: none; width: 36px; height: 36px; margin-right: -6px; place-items: center; color: var(--muted); transition: color var(--dur-fast); }
+.k-cmd-close:hover { color: var(--text); }
+.k-cmd-close i { font-size: 20px; }
 .k-cmd-input::placeholder { color: var(--muted); }
 
 /* 結果列表：自己捲動（overscroll-behavior：捲到底不會帶動後面的頁面） */
@@ -68,4 +72,6 @@
 @media (max-width: 599.98px) {
   .k-cmd-panel { margin-top: 8px; width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
   .k-cmd-foot { display: none; }
+  .k-cmd-field .k-cmd-kbd { display: none; }
+  .k-cmd-close { display: grid; }
 }

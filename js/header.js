@@ -328,6 +328,7 @@ function setupCommand(header) {
           <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
           <input class="k-cmd-input" type="text" placeholder="${esc(t('cmd.placeholder'))}" aria-label="${esc(t('cmd.inputLabel'))}" autocomplete="off" spellcheck="false">
           <kbd class="k-cmd-kbd">Esc</kbd>
+          <button class="k-cmd-close" type="button" data-k-close aria-label="${esc(t('cmd.close'))}"><i class="ph-light ph-x" aria-hidden="true"></i></button>
         </div>
         <div class="k-cmd-list"></div>
         <p class="k-cmd-empty" hidden>${esc(emptyBefore)}<span></span>${esc(emptyAfter || '')}</p>
