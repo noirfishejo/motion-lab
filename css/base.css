@@ -28,7 +28,7 @@ main:focus{outline:none} /* 「跳到主要內容」把焦點移到 main，不�
 .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .container{width:100%;max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
-.label{font:400 var(--fs-label)/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.label{font:400 var(--fs-label)/1.2 var(--font-mono);letter-spacing:.02em;color:var(--muted)}
 
 /* ── 頁首：所有頁面、所有尺寸都固定置頂 ── */
 .site-header{

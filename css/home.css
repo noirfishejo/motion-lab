@@ -88,7 +88,7 @@
 .statement{max-width:22em;font:500 clamp(26px,3.6vw,52px)/1.3 var(--font-display);letter-spacing:-.02em}
 .stats{display:flex;flex-wrap:wrap;gap:16px 56px;padding-top:24px;border-top:1px solid var(--line)}
 .stats div{display:grid;gap:6px}
-.stats dt{font:400 var(--fs-label)/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stats dt{font:400 var(--fs-label)/1 var(--font-mono);letter-spacing:.02em;color:var(--muted)}
 .stats dd{font:500 clamp(36px,4.4vw,64px)/1 var(--font-display);font-variant-numeric:tabular-nums}
 
 /* 會動的圖示（js/icons.js）：Phosphor SVG，先描外框再填滿 */

@@ -34,7 +34,7 @@
 .mk-site:hover{text-decoration-color:var(--accent-fg)}
 .mk-refs dl{display:grid;gap:10px}
 .mk-refs dl > div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px}
-.mk-refs dt{font:400 var(--fs-label)/1.9 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mk-refs dt{font:400 var(--fs-label)/1.9 var(--font-mono);letter-spacing:.02em;color:var(--muted)}
 .mk-refs dd{color:var(--muted);line-height:1.7}
 .mk-refs .ex{margin-top:0}
 
@@ -116,7 +116,7 @@
 .mk-pf-head h3{font-size:var(--fs-body,16px)}
 .mk-pf-problem{color:var(--muted);font-size:var(--fs-small);line-height:1.6}
 .mk-pf-cols{display:grid;gap:14px;padding-top:8px}
-.mk-pf-cols dt{margin-bottom:2px;font:400 var(--fs-label)/1.6 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mk-pf-cols dt{margin-bottom:2px;font:400 var(--fs-label)/1.6 var(--font-mono);letter-spacing:.02em;color:var(--muted)}
 .mk-pf-cols dd{color:var(--muted);line-height:1.7;font-size:var(--fs-small)}
 @media (min-width:1024px){.mk-pf-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
 .mk-guards{display:grid;gap:16px;padding-top:24px;border-top:1px solid var(--line)}
