@@ -1,6 +1,6 @@
 ---
 name: motion-lab-new-component
-description: 在 Motion Lab 的動態元件包（kit/）新增一個元件的完整流程：先有來源練習、寫 kit/<元件>/ 三個檔案（initXxx(root, options)、data-k-*、destroy）、填 js/kit-data.js 的規則、元件頁驗收、更新待做清單與文件、commit 合併。使用者說「做元件」「收進元件包」「做清單 B 的○○」時使用；通常和 motion-lab-new-practice 一起用（先練習、再元件）。
+description: 在 Motion Lab 的動態元件包（kit/）新增一個元件的完整流程：先有來源練習、寫 kit/<元件>/ 三個檔案（initXxx(root, options)、data-k-*、destroy）、填 js/kit-data.js 的規則、元件頁驗收、更新待做清單與文件、commit 合併。使用者說「做元件」「收進元件包」「做元件包待做的○○」時使用；通常和 motion-lab-new-practice 一起用（先練習、再元件）。
 ---
 
 # 新增一個動態元件包的元件
@@ -40,7 +40,7 @@ description: 在 Motion Lab 的動態元件包（kit/）新增一個元件的完
 - 減少動態：srcdoc 在 head 最前面把 matchMedia 的 `prefers-reduced-motion: reduce` 換成 `min-width: 0px`，確認直接到結果。
 
 ## 4. 收尾
-- `待做練習.md`：清單 B 刪掉這一項，「A」段補一行「日期＋練習＋元件＋共 N 個元件」。
+- `待做練習.md`：從「元件包待做」刪掉這一項；那份只放還沒做的，完成紀錄看 git。
 - `docs/kit.md` 的「目前 N 個」改數字；動態規則有變時 DESIGN.md 第 8 節、`js/guide-data.js` 一起改。
 - `python3 tools/check_site.py` 和 `node tools/check_pages.mjs 'kit.html?c=<id>' kit.html` 通過 → commit（訊息寫做了什麼，結尾 Co-Authored-By）→ 合併回 main（不要 push）。
 - 使用者回報的新問題寫進 pitfalls（通用或專案那一份）。
