@@ -17,6 +17,14 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
   python3 tools/check_site.py
   ```
   檢查語系 key 兩邊一致、練習資料完整（中英文、short 長度、分類、縮圖）、CSS 不寫死顏色和圓角、連結的頁面都存在。
+- 再跑畫面檢查（伺服器沒開會自己啟動，約 1 分鐘）：
+  ```bash
+  node tools/check_pages.mjs
+  ```
+  自動量第 2 節的寬度 × 中英文：橫向溢出、文字裁切或超出按鈕、按鈕被擠到下一列、主控台錯誤；有問題的畫面會存截圖。
+  改到共用的頁首、側欄、版面時加 `--all`（每個練習和元件頁，約 3 分鐘，在背景跑）。
+  **它量過的就不用再手動換寬度量一次**，瀏覽器的時間留給它看不到的：捲動固定的段落、動畫手感、浮層打開後、亮暗色、整體好不好看。
+- 新的版面問題如果是量得出來的，除了修好，也把檢查加進 check_pages.mjs（並在 `--self-test` 加一個案例）。
 
 ## 1. 要看的頁面
 | 頁面 | 網址 | 重點 |
@@ -34,7 +42,7 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
   用 `resize_window`；手機一定要看「矮」的（375×667、橫拿），固定住的區塊只有一個螢幕高，最容易擠壓、重疊。
 - 每個寬度：中文、英文（網址加 `?lang=en`／`?lang=zh-TW`）各看一次。
 - 亮色、暗色各看一次（`resize_window` 的 colorScheme，或把 `html[data-theme]` 改掉）。
-- 快速檢查多個頁面×寬度：用 iframe（`position:fixed; left:0; top:0; opacity:.01; pointer-events:none; width:<寬度>`，要在畫面內）載入各頁量 `scrollWidth`，比一個一個 resize 快；記得分批跑，單次 javascript_tool 最多 45 秒。
+- 溢出、裁切由 check_pages.mjs 量；要量打開浮層或特定狀態時才手動用 iframe（`position:fixed; left:0; top:0; opacity:.01; pointer-events:none; width:<寬度>`，要在畫面內）載入各頁量 `scrollWidth`，比一個一個 resize 快；記得分批跑，單次 javascript_tool 最多 45 秒。
 - 每個寬度都要確認：`document.documentElement.scrollWidth === innerWidth`（沒有橫向溢出）、文字沒被裁切、沒有元件互相重疊。
 
 ## 3. 捲動與動態：一定要「真的捲」
