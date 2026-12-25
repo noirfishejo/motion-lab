@@ -83,7 +83,7 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
 - 自動示範會播，而且一按滑鼠或鍵盤就停。
 - 預覽右上角的全螢幕、程式碼分頁、「複製完整頁面」打開後能跑（示範那段被拿掉後不能出錯）。
 - 作品頁的卡片、搜尋（中英文名稱、tech、tags）找得到。
-- 用 `javascript_tool` 量預覽 iframe 裡 `scrollWidth` 沒有橫向溢出。
+- 用 `javascript_tool` 量預覽 iframe 裡 `scrollWidth` 沒有橫向溢出（check_pages.mjs 只量外框，不量預覽裡面）。
 
 ## 5. 縮圖、分享圖、清單
 ```bash
@@ -104,6 +104,7 @@ python3 tools/make_og.py <id>
 ## 6. 檢查並存檔
 ```bash
 python3 tools/check_site.py
+node tools/check_pages.mjs 'work.html?id=<id>' works.html index.html
 ```
 全部通過後 commit（訊息寫「新增練習『短名稱』：做了什麼」，結尾加 Co-Authored-By），合併回 main、刪掉分支；**不要 push**（使用者用 GitHub Desktop 推）。
 
