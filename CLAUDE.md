@@ -73,7 +73,7 @@
 - 作品頁側欄有搜尋，比對中英文名稱、分類、tech、tags。
 
 ## 新增作品
-待做的練習依序列在 `待做練習.md`。請照 `新增作品.md` 的步驟：複製 `works/_template`，填該資料夾的 `meta.json`（serve.py 會自動把列表用的欄位合成 `js/works-data.js`，不要直接改它；重點筆記、適用情境、縮圖設定不放進去，作品頁打開時才讀該練習的 meta.json，所以每頁載入的資料不會隨練習數暴增），再執行 `python3 tools/make_thumbs.py <練習>` 產生首頁縮圖。
+步驟和規則都在 skill `motion-lab-new-practice`（元件是 `motion-lab-new-component`）；還沒做的列在 `待做練習.md`。練習的資料寫在該資料夾的 `meta.json`，serve.py 會把列表用的欄位合成 `js/works-data.js`；重點筆記、適用情境、縮圖設定不放進去，作品頁打開時才讀該練習的 meta.json，所以每頁載入的資料不會隨練習數暴增。
 
 縮圖和分享圖怎麼產生見 `docs/tools.md`。
 

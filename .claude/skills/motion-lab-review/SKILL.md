@@ -10,8 +10,7 @@ description: 檢視 Motion Lab 網站（首頁、作品頁、練習頁、動態�
 
 ## 0. 準備
 - **開工第一步**：先呼叫這份 skill，再讀 `~/.claude/skills/web-motion-pitfalls/SKILL.md`（通用陷阱）和 `.claude/skills/motion-lab-pitfalls/SKILL.md`（專案規則）的相關段落；不要做到一半才想起來。做完照兩份的「怎麼檢查」自查。
-- 伺服器由使用者自己開（雙擊 `開啟 Motion Lab.command` 或 `python3 tools/serve.py`），網址 http://localhost:5173 。
-  `preview_start` 不能跑這個伺服器，直接用瀏覽器面板 `navigate` 到 localhost:5173。
+- 伺服器用 `preview_start`（name：`motion-lab`）啟動，網址 http://localhost:5173 。回報連接埠已被使用時，代表使用者已經開著，直接用瀏覽器面板 `navigate` 過去就好。
 - 先跑靜態檢查（不用開瀏覽器）：
   ```bash
   python3 tools/check_site.py

@@ -5,7 +5,7 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
 
 # 新增一個 Motion Lab 練習
 
-把「新增作品.md」的步驟加上過去踩過的坑，變成一次做完的流程。
+新增練習的步驟和規則**只寫在這一份**（根目錄的 `新增作品.md` 是給使用者看的簡短說明，不放規則）。
 回報一律用繁體中文；提到練習用側欄的短名稱（short），不用編號。
 
 ## 0. 開始前
@@ -15,9 +15,9 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
    python3 -c "import json,glob;[print(p.split('/')[1], json.load(open(p))['short']['zh-TW']) for p in sorted(glob.glob('works/[0-9]*/meta.json'))]"
    ```
 2. **待做清單**：使用者沒指定時，照 `待做練習.md` 的順序做第一個。開工前用一句話說要做哪一個、打算怎麼做（效果、GSAP 功能、互動方式）。
-3. 伺服器由使用者自己開（`開啟 Motion Lab.command` 或 `python3 tools/serve.py`），網址 http://localhost:5173 。`preview_start` 跑不了它，直接用瀏覽器面板 `navigate`。
+3. 伺服器用 `preview_start`（name：`motion-lab`）啟動，網址 http://localhost:5173 。回報連接埠已被使用時，代表使用者已經開著，直接用瀏覽器面板 `navigate` 過去就好。
 4. 開分支：`git checkout -b practice-<slug>`。
-5. 這個練習之後要收進元件包（清單 B 的項目）→ 同時呼叫 `motion-lab-new-component`，練習和元件一起做。
+5. 這個練習之後要收進元件包（`待做練習.md`「元件包待做」的項目）→ 同時呼叫 `motion-lab-new-component`，練習和元件一起做。
 
 ## 1. 建資料夾
 - 編號＝目前最大編號＋1（兩位數），名稱用英文小寫加連字號：`works/58-otp-input`。
@@ -69,7 +69,7 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
 | `title` | 「元件＋效果（＋情境）」的名詞片語，元件放最前面，用設計師會搜尋的詞，不用 GSAP 名詞開頭。英文也是名詞片語、句首大寫（例：輸入框浮動標籤／Input floating label） |
 | `short` | 側欄名稱，中文 8 個字以內（英文一個詞算一個字） |
 | `summary` | 一兩句：看得到什麼、怎麼互動、示範會播什麼 |
-| `topic` | 依用途：`forms`／`overlays`／`feedback`／`pointer`／`transitions`／`scroll`／`graphics` |
+| `topic` | 依用途：`forms` 表單／`overlays` 導覽與浮層／`feedback` 回饋與狀態／`pointer` 拖曳與游標／`transitions` 進場與轉場／`scroll` 捲動／`graphics` 文字與視覺效果 |
 | `tech` | 主要的 GSAP 功能（Tween、Timeline、ScrollTrigger、Flip、Draggable、SplitText、DrawSVG…）；`tags` 放細節技巧 |
 | `date` | 今天的日期（YYYY-MM-DD）。首頁「最新練習」照日期排 |
 | `useCases` | 從 `ecommerce`、`saas`、`brand`、`launch`、`content`、`app`、`trust` 挑 |
@@ -86,6 +86,7 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
 - 用 `javascript_tool` 量預覽 iframe 裡 `scrollWidth` 沒有橫向溢出（check_pages.mjs 只量外框，不量預覽裡面）。
 
 ## 5. 縮圖、分享圖、清單
+縮圖和分享圖都是必要的（check_site.py 會檢查）；之後改了練習的畫面或名稱，也要重跑這兩個指令。
 ```bash
 python3 tools/make_thumbs.py <id>
 ```
@@ -98,7 +99,7 @@ python3 tools/make_og.py <id>
 - 產生這個練習的分享圖 `works/<id>/og.jpg`、`og-en.jpg`（版面 `tools/og-work.html`，要先有縮圖），並更新全站分享圖（og.png、og-en.png）的練習數，最後重建分享頁 `share/<id>/`、`share/<id>/en/`。
 - 用 Read 打開 `works/<id>/og.jpg`、`og-en.jpg` 看：名稱沒有被截斷、縮圖看得出效果。
 - `share/<id>/` 是 `tools/build_works.py` 產生的，和分享圖一起 commit，不要手改。
-- 從 `待做練習.md` 刪掉這一項（或在開頭的說明補一句「清單外另做了…」）。
+- 從 `待做練習.md` 刪掉這一項；那份只放還沒做的，完成紀錄看 git。
 - 新用到的 GSAP 技巧如果改變了動態規則，DESIGN.md 第 8 節和 `js/guide-data.js` 一起更新。
 
 ## 6. 檢查並存檔
