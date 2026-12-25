@@ -92,7 +92,9 @@ for css in sorted(list((ROOT / 'css').glob('*.css')) + list((ROOT / 'works').glo
 # ── 3c. 中文文字不能混到日文（假名、日文中點「・」；分隔請用「·」） ──
 JP = re.compile(r'[\u3040-\u30ff]')
 zh_texts = [('locales/zh-TW.json', (ROOT / 'locales' / 'zh-TW.json').read_text(encoding='utf-8'))]
-zh_texts += [(str(p.relative_to(ROOT)), json.dumps(json.loads(p.read_text(encoding='utf-8')), ensure_ascii=False)) for p in (ROOT / 'works').glob('*/meta.json')]
+for p in (ROOT / 'works').glob('*/meta.json'):
+    try: zh_texts.append((str(p.relative_to(ROOT)), json.dumps(json.loads(p.read_text(encoding='utf-8')), ensure_ascii=False)))
+    except ValueError: continue  # 格式寫錯的，第 2 項已經列出來了
 for name, text in zh_texts:
     m = JP.search(text)
     if m: bad(f'{name} 有日文字元「{m.group()}」（中文的分隔請用「·」）')

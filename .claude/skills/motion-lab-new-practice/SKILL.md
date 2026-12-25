@@ -85,29 +85,22 @@ description: 在 Motion Lab 新增一個 GSAP 練習的完整流程：確認不�
 - 作品頁的卡片、搜尋（中英文名稱、tech、tags）找得到。
 - 用 `javascript_tool` 量預覽 iframe 裡 `scrollWidth` 沒有橫向溢出（check_pages.mjs 只量外框，不量預覽裡面）。
 
-## 5. 縮圖、分享圖、清單
-縮圖和分享圖都是必要的（check_site.py 會檢查）；之後改了練習的畫面或名稱，也要重跑這兩個指令。
+## 5. 收尾指令：縮圖、分享圖、檢查
 ```bash
-python3 tools/make_thumbs.py <id>
+python3 tools/finish.py <id>
 ```
-- 用 Read 打開 `works/<id>/thumb-dark.jpg`、`thumb-light.jpg` 看：截到的是不是效果最好看的那一刻；不是的話調 `thumb`／`thumbAt`／`thumbEnd` 再重跑。
+一次做完縮圖 → 分享圖和分享頁 → 檔案檢查 → 畫面檢查（主要頁面＋這個練習），伺服器沒開會自己啟動。之後改了練習的畫面或名稱也重跑；只想重做縮圖時用 `python3 tools/make_thumbs.py <id>`。
+- 用 Read 打開 `works/<id>/thumb-dark.jpg`、`thumb-light.jpg` 看：截到的是不是效果最好看的那一刻；不是的話調 `thumb`／`thumbAt`／`thumbEnd` 再重跑收尾指令（分享圖裡也有縮圖，要一起更新）。
   沒設 `thumbAt` 時是等約 4.5 秒（虛擬時間）後截圖，示範不一定播得到，示範中段最好看的練習直接設 `thumbAt`。
   **`thumbAt` 最多約 4 秒**：工具每 16ms 推一格、整個截圖只有約 4.5 秒，設更大也推不到（「打字效果」踩過）。想截的畫面要排在示範的前 4 秒內。
-```bash
-python3 tools/make_og.py <id>
-```
-- 產生這個練習的分享圖 `works/<id>/og.jpg`、`og-en.jpg`（版面 `tools/og-work.html`，要先有縮圖），並更新全站分享圖（og.png、og-en.png）的練習數，最後重建分享頁 `share/<id>/`、`share/<id>/en/`。
+- 分享圖是 `works/<id>/og.jpg`、`og-en.jpg`（版面 `tools/og-work.html`），同時會更新全站分享圖（og.png、og-en.png）的練習數，並重建分享頁 `share/<id>/`、`share/<id>/en/`。
 - 用 Read 打開 `works/<id>/og.jpg`、`og-en.jpg` 看：名稱沒有被截斷、縮圖看得出效果。
 - `share/<id>/` 是 `tools/build_works.py` 產生的，和分享圖一起 commit，不要手改。
 - 從 `待做練習.md` 刪掉這一項；那份只放還沒做的，完成紀錄看 git。
 - 新用到的 GSAP 技巧如果改變了動態規則，DESIGN.md 第 8 節和 `js/guide-data.js` 一起更新。
 
-## 6. 檢查並存檔
-```bash
-python3 tools/check_site.py
-node tools/check_pages.mjs 'work.html?id=<id>' works.html index.html
-```
-全部通過後 commit（訊息寫「新增練習『短名稱』：做了什麼」，結尾加 Co-Authored-By），合併回 main、刪掉分支；**不要 push**（使用者用 GitHub Desktop 推）。
+## 6. 存檔
+收尾指令全部通過、圖片也看過後 commit（訊息寫「新增練習『短名稱』：做了什麼」，結尾加 Co-Authored-By），合併回 main、刪掉分支；**不要 push**（使用者用 GitHub Desktop 推）。
 
 ## 7. 回報
 1. 結果：新增了哪個練習（短名稱）、在哪裡看（作品頁網址）、存成哪個版本。

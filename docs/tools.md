@@ -12,6 +12,14 @@
 ## 存回檔案
 - 作品頁的程式碼可以在網頁上直接編輯、即時預覽；按「存回檔案」會透過 serve.py 寫回 `works/<id>/` 的檔案（只接受 localhost 網址、帶 X-Motion-Lab 標頭的本機請求，只能寫既有練習的 index.html／style.css／script.js；區網讀不到 .git 這類隱藏檔）。
 
+## 收尾指令
+- `python3 tools/finish.py`：改完之後跑這一個，依序做縮圖 → 分享圖和分享頁 → check_site.py → check_pages.mjs（主要頁面＋改過的練習和元件），約 1 分鐘。前一個檢查沒過，後一個還是會跑；有問題回傳 1。
+- 改過哪些：和 main 比，再加上還沒 commit 的。圖片比程式碼新就不重做，所以修完檢查的問題再跑一次很快；指定練習（`python3 tools/finish.py <練習>`）則一定重做。
+- 刪除或隱藏練習時，也會更新全站分享圖的練習數。
+- `--check` 只跑檢查；`--all` 畫面檢查加上每個練習頁和元件頁（約 3 分鐘）。
+- 不會自動 commit，圖片要先打開看過。
+- 需要截圖的工具共用 `tools/local_server.py`：5173 開著就用，沒開就自己啟動一個、用完關掉（以前沒開時會把 Chrome 的錯誤頁截成縮圖）。
+
 ## 縮圖與分享圖
 - 首頁縮圖是靜態圖片（每個練習 `thumb-dark.jpg`／`thumb-light.jpg`），滑鼠停在卡片上才載入真的練習。
 - 分享預覽圖是根目錄的 `og.png`（中文）和 `og-en.png`（英文），執行 `python3 tools/make_og.py` 產生（練習數量自動帶入）。

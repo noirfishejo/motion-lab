@@ -3,6 +3,7 @@
 // 網站畫面檢查：用背景的 Chrome 打開各頁 × 各寬度 × 中英文，量出版面問題
 //   node tools/check_pages.mjs                       主要頁面 × 6 種寬度 × 中英文（約 1 分鐘，每次改版跑這個）
 //   node tools/check_pages.mjs works.html            只檢查指定的頁（可以寫好幾個，可帶 ?參數）
+//   node tools/check_pages.mjs --plus 'kit.html?c=tabs'   主要頁面，再加上指定的頁（tools/finish.py 用這個）
 //   node tools/check_pages.mjs --all                 再加上每個練習頁、每個元件頁（外框都一樣，只看最窄 320 和最寬 1440；
 //                                                    約 3 分鐘，改到共用的頁首、側欄、版面時在背景跑）
 //   node tools/check_pages.mjs --widths=320,375      只看指定寬度
@@ -46,7 +47,7 @@ const IGNORE = [
 // ── 參數 ──
 const args = process.argv.slice(2);
 const has = f => args.includes(f);
-const KNOWN = ['--all', '--shots', '--light', '--self-test'];
+const KNOWN = ['--all', '--plus', '--shots', '--light', '--self-test'];
 const unknown = args.filter(a => a.startsWith('--') && !KNOWN.includes(a) && !a.startsWith('--widths='));
 if (unknown.length) { console.error(`不認得的參數：${unknown.join(' ')}（用法見檔案開頭）`); process.exit(2); }
 const widths = (args.find(a => a.startsWith('--widths='))?.slice(9).split(',') ?? Object.keys(SIZES)).map(Number);
@@ -55,7 +56,7 @@ if (widths.some(w => !(w >= 200))) { console.error('--widths 要是數字，例�
 const extra = new Set(); // --all 多加的頁：沒指定寬度時只看 EXTRA_WIDTHS
 const EXTRA_WIDTHS = [320, 1440];
 let pages = args.filter(a => !a.startsWith('--'));
-if (!pages.length) pages = [...PAGES];
+if (!pages.length || has('--plus')) pages = [...new Set([...PAGES, ...pages])];
 if (has('--all')) {
   const works = readdirSync(join(ROOT, 'works')).filter(d => /^\d/.test(d) && existsSync(join(ROOT, 'works', d, 'meta.json'))
     && !JSON.parse(readFileSync(join(ROOT, 'works', d, 'meta.json'), 'utf8')).hidden);
