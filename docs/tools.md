@@ -20,6 +20,11 @@
 - 不會自動 commit，圖片要先打開看過。
 - 需要截圖的工具共用 `tools/local_server.py`：5173 開著就用，沒開就自己啟動一個、用完關掉（以前沒開時會把 Chrome 的錯誤頁截成縮圖）。
 
+## 畫面檢查
+- 程式是所有專案共用的 `~/.claude/skills/web-qa-checklist/scripts/check_pages.mjs`；`tools/check_pages.mjs` 只是入口，指令不變。換電腦時要連同那個 skill 一起搬。
+- 要檢查哪些頁、寬度、哪些要同一列、哪些不算問題、`--self-test` 的案例：改 `tools/check-pages.config.mjs`。
+- 改共用程式前先讀該 skill 的「自動畫面檢查」，改完跑 `--self-test` 和這個專案的檢查。
+
 ## 縮圖與分享圖
 - 首頁縮圖是靜態圖片（每個練習 `thumb-dark.jpg`／`thumb-light.jpg`），滑鼠停在卡片上才載入真的練習。
 - 分享預覽圖是根目錄的 `og.png`（中文）和 `og-en.png`（英文），執行 `python3 tools/make_og.py` 產生（練習數量自動帶入）。
