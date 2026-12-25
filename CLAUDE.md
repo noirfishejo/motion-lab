@@ -75,15 +75,15 @@
 ## 新增作品
 步驟和規則都在 skill `motion-lab-new-practice`（元件是 `motion-lab-new-component`）；還沒做的列在 `待做練習.md`。練習的資料寫在該資料夾的 `meta.json`，serve.py 會把列表用的欄位合成 `js/works-data.js`；重點筆記、適用情境、縮圖設定不放進去，作品頁打開時才讀該練習的 meta.json，所以每頁載入的資料不會隨練習數暴增。
 
-縮圖和分享圖怎麼產生見 `docs/tools.md`。
+縮圖、分享圖和檢查用收尾指令 `python3 tools/finish.py` 一次做完，細節見 `docs/tools.md`。
 
 ## 版本管理
 - 使用 git，每個改版主題開一個分支。
 - 完成一個改版主題就自動 commit 並合併回 main，不用先問使用者（使用者 2026-11-20 指定）。回覆中說明存了哪個版本。
 
 ## 檢視網站
-每次改完都跑這兩個檢查，通過才 commit：
+每次改完都跑收尾指令，通過才 commit：`python3 tools/finish.py`。它會自動找出這個分支改過的練習和元件，重做過期的縮圖、分享圖，再跑下面兩個檢查（改到共用的頁首、側欄、版面時加 `--all`）。產生的圖片要打開看過。
 - `python3 tools/check_site.py`：檔案（語系、練習資料、設計規範、連結）。
-- `node tools/check_pages.mjs`：畫面（各寬度 × 中英文的溢出、文字裁切、按鈕換行、主控台錯誤）；改到某個練習或元件時再加跑那一頁，例如 `node tools/check_pages.mjs 'kit.html?c=tabs'`。它看不到動畫手感、固定段落和浮層，這些還是要用瀏覽器看。
+- `node tools/check_pages.mjs`：畫面（各寬度 × 中英文的溢出、文字裁切、按鈕換行、主控台錯誤）；改一半想單獨看某一頁時用 `node tools/check_pages.mjs 'kit.html?c=tabs'`。它看不到動畫手感、固定段落和浮層，這些還是要用瀏覽器看。
 
 **改首頁、元件包、浮層、換頁、假圖片，或做新練習、新元件之前，先讀兩份錯誤清單：通用的 `~/.claude/skills/web-motion-pitfalls/SKILL.md`（使用者層級，所有專案共用）和專案的 `.claude/skills/motion-lab-pitfalls/SKILL.md`，做完照它們自查。新增元件包的元件用 `motion-lab-new-component`（`.claude/skills/motion-lab-new-component/SKILL.md`）。** 新增練習用專案的 skill `motion-lab-new-practice`（`.claude/skills/motion-lab-new-practice/SKILL.md`）。畫面有沒有太像 AI 設計用 `motion-lab-ai-look`。改版後或要驗收時，用專案的 skill `motion-lab-review`（`.claude/skills/motion-lab-review/SKILL.md`）：先跑 `python3 tools/check_site.py` 靜態檢查，再照清單看各寬度（含矮手機 375×667）、中英文、亮暗色，有固定（pin）的段落一定要用平滑捲動真的捲過去量位置。

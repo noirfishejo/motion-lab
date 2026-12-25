@@ -42,5 +42,5 @@ description: 在 Motion Lab 的動態元件包（kit/）新增一個元件的完
 ## 4. 收尾
 - `待做練習.md`：從「元件包待做」刪掉這一項；那份只放還沒做的，完成紀錄看 git。
 - `docs/kit.md` 的「目前 N 個」改數字；動態規則有變時 DESIGN.md 第 8 節、`js/guide-data.js` 一起改。
-- `python3 tools/check_site.py` 和 `node tools/check_pages.mjs 'kit.html?c=<id>' kit.html` 通過 → commit（訊息寫做了什麼，結尾 Co-Authored-By）→ 合併回 main（不要 push）。
+- `python3 tools/finish.py` 通過（會自動加上改過的元件頁和練習，過期的縮圖、分享圖也一起重做，要打開看過）→ commit（訊息寫做了什麼，結尾 Co-Authored-By）→ 合併回 main（不要 push）。
 - 使用者回報的新問題寫進 pitfalls（通用或專案那一份）。
